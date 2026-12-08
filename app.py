@@ -86,11 +86,11 @@ def get_wall_posts():
 # 初始化資料庫
 init_db()
 
-# 初始化 Session State
+# 初始化 Session State（初始積分歸 0，已通關單元清空）
 if 'user_id' not in st.session_state:
     st.session_state.user_id = f"Student-{random.randint(10000, 99999)}"
 if 'user_points' not in st.session_state:
-    st.session_state.user_points = 210
+    st.session_state.user_points = 0
 
 if 'cookie_count' not in st.session_state:
     st.session_state.cookie_count = 0
@@ -98,14 +98,14 @@ if 'cookie_history' not in st.session_state:
     st.session_state.cookie_history = []
 
 if 'completed_units' not in st.session_state:
-    st.session_state.completed_units = ["unit_1"]
+    st.session_state.completed_units = []
 
 # 頂部導覽列與即時積分狀態
 st.title("📌 數位資產素養與社群防詐推廣平台")
 st.markdown("### 結合影音內容與社群媒體之新興數位資產素養平台設計與經營")
 st.success("📌 **115學年度元培醫事科技大學資訊管理系畢業專題** | 指導老師：杜建志 老師 | 組員：林俊磊、吳品毅、林建愷、楊杰斯")
 
-# 計算當前素養等級與模擬排名
+# 計算當前素養等級與模擬排名（配合 0 分起跳）
 pts = st.session_state.user_points
 if pts >= 400:
     level_str = "🏆 資安防禦專家 (Lv.4)"
@@ -113,9 +113,12 @@ if pts >= 400:
 elif pts >= 250:
     level_str = "🥈 資安進階防護生 (Lv.3)"
     rank_str = "全國排名 Top 18% (校內排名前 12名)"
+elif pts >= 100:
+    level_str = "🥉 資安防護新手 (Lv.2)"
+    rank_str = "全國排名 Top 45% (持續累積防護經驗)"
 else:
-    level_str = "🥉 資安新手 (Lv.2)"
-    rank_str = "全國排名 Top 45% (建議加強微學習)"
+    level_str = "🌱 資安見習生 (Lv.1)"
+    rank_str = "剛加入平台，快透過微學習測驗、通報網址或幸運餅乾賺取積分！"
 
 # 積分與動態身分看板
 st.markdown("---")
@@ -133,7 +136,7 @@ with st.expander("📊 【點我展開】查看詳細資安防禦等級、同儕
     * **累積學習積分**：`{st.session_state.user_points} 點 Coins`
     * **當前資安素養階級**：`{level_str}`
     * **即時同儕防禦排名**：`{rank_str}`
-    * **積分特權說明**：積分可用於解鎖高級防詐白名單查詢權限與專屬測驗勳章！
+    * **積分獲取方式**：完成短影音隨堂測驗（+50 點/單元）、提交防詐網址審核通報（+100 點/次）、開啟幸運餅乾盲盒（+30 點/次）
     """)
 
 st.markdown("---")
