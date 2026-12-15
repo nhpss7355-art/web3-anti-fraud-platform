@@ -2,14 +2,186 @@ import streamlit as st
 import random
 import sqlite3
 import os
+import re
+from urllib.parse import urlparse
 from datetime import datetime
 
 # 頁面配置
 st.set_page_config(
     page_title="數位資產素養與社群防詐平台",
-    page_icon="📌",
+    page_icon="🛡️",
     layout="wide"
 )
+
+# ==========================================
+# 🎨 全局生動活潑 CSS 視覺設計（圓角、漸層、懸浮動效、開箱卡片）
+# ==========================================
+st.markdown("""
+<style>
+    /* 全局字體與背景微調 */
+    .stApp {
+        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+        color: #f8fafc;
+    }
+
+    /* 讓所有預設 Alert 提示框變成大圓角、柔和陰影與微懸浮效果 */
+    div[data-testid="stAlert"] {
+        border-radius: 18px !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+        transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+    }
+    div[data-testid="stAlert"]:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px rgba(99, 102, 241, 0.25) !important;
+    }
+
+    /* 按鈕改成生動漸層膠囊按鈕 */
+    .stButton > button, div[data-testid="stFormSubmitButton"] > button {
+        background: linear-gradient(90deg, #6366f1 0%, #ec4899 100%) !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 999px !important;
+        padding: 0.6rem 1.6rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.5px !important;
+        box-shadow: 0 6px 20px rgba(236, 72, 153, 0.35) !important;
+        transition: all 0.25s ease !important;
+    }
+    .stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover {
+        transform: scale(1.03) translateY(-2px) !important;
+        box-shadow: 0 10px 26px rgba(99, 102, 241, 0.5) !important;
+    }
+
+    /* 輸入框與表單圓角化 */
+    div[data-testid="stForm"] {
+        border-radius: 22px !important;
+        border: 1px solid rgba(148, 163, 184, 0.2) !important;
+        background: rgba(30, 41, 59, 0.65) !important;
+        backdrop-filter: blur(10px);
+        padding: 1.5rem !important;
+    }
+    input, textarea, div[data-baseweb="select"] > div {
+        border-radius: 14px !important;
+    }
+
+    /* 側邊欄美化 */
+    section[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #111827 0%, #1e1b4b 100%) !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* 頂部主視覺 Hero 橫幅 */
+    .hero-banner {
+        background: linear-gradient(120deg, #312e81 0%, #6d28d9 50%, #be185d 100%);
+        padding: 28px 32px;
+        border-radius: 24px;
+        box-shadow: 0 14px 36px rgba(109, 40, 217, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        margin-bottom: 20px;
+    }
+    .hero-title {
+        font-size: 2.1rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin: 0 0 8px 0;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    .hero-sub {
+        font-size: 1.08rem;
+        color: #e0e7ff;
+        margin: 0 0 14px 0;
+    }
+    .hero-tag {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(6px);
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        color: #fff;
+        font-weight: 600;
+    }
+
+    /* 狀態數據圓角玻璃卡片 */
+    .stat-card {
+        background: rgba(30, 41, 59, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 20px;
+        padding: 18px 22px;
+        text-align: center;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        transition: transform 0.25s ease;
+    }
+    .stat-card:hover {
+        transform: translateY(-4px);
+    }
+    .stat-label {
+        font-size: 0.92rem;
+        color: #cbd5e1;
+        margin-bottom: 6px;
+    }
+    .stat-value {
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: #ffffff;
+    }
+
+    /* 🥠 幸運餅乾開箱卡片與彈出動畫 */
+    @keyframes popInCard {
+        0% { opacity: 0; transform: scale(0.85) translateY(15px); }
+        70% { opacity: 1; transform: scale(1.02) translateY(-2px); }
+        100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .gacha-card {
+        animation: popInCard 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        border-radius: 24px;
+        padding: 24px;
+        margin: 14px 0;
+        color: #ffffff;
+        position: relative;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.35);
+    }
+    .gacha-ssr {
+        background: linear-gradient(135deg, #b45309 0%, #f59e0b 50%, #d97706 100%);
+        box-shadow: 0 12px 32px rgba(245, 158, 11, 0.45);
+    }
+    .gacha-sr {
+        background: linear-gradient(135deg, #065f46 0%, #10b981 50%, #059669 100%);
+        box-shadow: 0 12px 32px rgba(16, 185, 129, 0.4);
+    }
+    .gacha-r {
+        background: linear-gradient(135deg, #3730a3 0%, #6366f1 50%, #4f46e5 100%);
+        box-shadow: 0 12px 32px rgba(99, 102, 241, 0.4);
+    }
+    .gacha-warn {
+        background: linear-gradient(135deg, #9f1239 0%, #e11d48 50%, #be123c 100%);
+        box-shadow: 0 12px 32px rgba(225, 29, 72, 0.4);
+    }
+    .gacha-badge {
+        display: inline-block;
+        background: rgba(0, 0, 0, 0.28);
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    .gacha-title {
+        font-size: 1.4rem;
+        font-weight: 800;
+        margin: 6px 0 10px 0;
+    }
+    .gacha-desc {
+        font-size: 1rem;
+        line-height: 1.55;
+        background: rgba(255, 255, 255, 0.14);
+        padding: 12px 16px;
+        border-radius: 14px;
+    }
+</style>
+""", unsafe_allow_html=True)
 
 DB_PATH = "anti_scam.db"
 UPLOAD_DIR = "uploads"
@@ -32,7 +204,6 @@ def init_db():
     """)
     conn.commit()
 
-    # 若資料表完全沒有資料，寫入預設範例資料
     c.execute("SELECT COUNT(*) FROM wall_posts")
     count = c.fetchone()[0]
     if count == 0:
@@ -40,7 +211,7 @@ def init_db():
             (
                 "https://www.lbank.com/bonus/center?icode=66I9H",
                 "這是 LBank 官方合法行銷活動連結，經系統審核為安全白名單。",
-                "🟢 合法官方活動/推廣網址",
+                "🟢 合法官方活動/推廣網址 (風險指數: 5/100)",
                 "Student-32808",
                 None,
                 datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -48,7 +219,7 @@ def init_db():
             (
                 "https://fake-uniswap-rewards.com",
                 "假冒 Uniswap 官方發放空投獎勵，要求 Permit 授權，點擊後錢包資產全數被清空！",
-                "🔴 高風險釣魚 (AI自動審核)",
+                "🔴 高風險釣魚 / 詐騙 (風險指數: 85/100)",
                 "Student-88219",
                 None,
                 datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -83,10 +254,174 @@ def get_wall_posts():
     return rows
 
 
+def normalize_url(raw_url: str) -> str:
+    u = raw_url.strip()
+    if not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", u):
+        u = "https://" + u
+    return u
+
+
+def extract_registered_domain(hostname: str) -> str:
+    host = hostname.lower().strip(".")
+    if not host:
+        return ""
+    parts = host.split(".")
+    if len(parts) < 2:
+        return host
+    common_second_level = {"com", "co", "org", "net", "gov", "edu", "ac"}
+    if len(parts) >= 3 and parts[-2] in common_second_level and len(parts[-1]) == 2:
+        return ".".join(parts[-3:])
+    return ".".join(parts[-2:])
+
+
+def analyze_url_comprehensive(raw_url: str, comment: str = "") -> dict:
+    full_url = normalize_url(raw_url)
+    parsed = urlparse(full_url)
+    hostname = (parsed.hostname or "").lower()
+    path_and_query = f"{parsed.path}?{parsed.query}".lower()
+    reg_domain = extract_registered_domain(hostname)
+    comment_lower = (comment or "").lower()
+
+    tw_stock_trusted = {
+        "twse.com.tw", "tpex.org.tw", "mops.twse.com.tw", "tdcc.com.tw",
+        "yuanta.com", "esunbank.com", "ctbcbank.com", "fubon.com",
+        "cathaybk.com.tw", "sinopack.com", "kgi.com.tw", "capital.com.tw",
+        "masterlink.com.tw", "taishinbank.com.tw", "goodinfo.tw", "cnyes.com",
+        "wantgoo.com", "cmoney.tw"
+    }
+    us_stock_trusted = {
+        "sec.gov", "nasdaq.com", "nyse.com", "investor.gov", "finra.org",
+        "interactivebrokers.com", "charles-schwab.com", "schwab.com",
+        "fidelity.com", "robinhood.com", "webull.com", "firstrade.com",
+        "finance.yahoo.com", "marketwatch.com", "seekingalpha.com", "investopedia.com"
+    }
+    crypto_trusted = {
+        "lbank.com", "binance.com", "okx.com", "bybit.com", "coinbase.com",
+        "kraken.com", "etherscan.io", "bscscan.com", "polygonscan.com",
+        "arbiscan.io", "uniswap.org", "metamask.io", "coinmarketcap.com", "coingecko.com"
+    }
+
+    domain_category = "🌐 一般網站 / 綜合連結"
+    if reg_domain in tw_stock_trusted or any(k in full_url.lower() for k in ["twse", "tpex", "stock", "台股", "證券", "期貨", "投信", "權證"]):
+        domain_category = "📈 台股 / 證券金融領域"
+    elif reg_domain in us_stock_trusted or any(k in full_url.lower() for k in ["nasdaq", "nyse", "sec.gov", "us-stock", "美股", "etf"]):
+        domain_category = "🇺🇸 美股 / 海外投資領域"
+    elif reg_domain in crypto_trusted or any(k in full_url.lower() for k in ["usdt", "btc", "eth", "wallet", "defi", "airdrop", "swap", "nft", "crypto", "幣安", "錢包"]):
+        domain_category = "🪙 加密貨幣 / Web3 領域"
+
+    score = 10
+    reasons = []
+
+    if reg_domain in tw_stock_trusted:
+        score -= 10
+        reasons.append(f"命中台股／證券常見合法網域（{reg_domain}），請仍留意是否為仿冒子網域或非官方導流頁。")
+    elif reg_domain in us_stock_trusted:
+        score -= 10
+        reasons.append(f"命中美股／金融常見合法網域（{reg_domain}），請確認是否為官方主站。")
+    elif reg_domain in crypto_trusted:
+        score -= 5
+        reasons.append(f"命中加密貨幣／區塊鏈常見平台網域（{reg_domain}），推廣或活動連結仍須核對是否為官方網域。")
+
+    if not hostname or "." not in hostname:
+        score += 40
+        reasons.append("網址主機名稱格式不完整或缺少頂級網域（TLD）。")
+
+    if re.match(r"^\d{1,3}(\.\d{1,3}){3}$", hostname):
+        score += 45
+        reasons.append("直接使用 IP 位址而非網域名稱，釣魚或惡意跳轉風險較高。")
+
+    if "xn--" in hostname:
+        score += 45
+        reasons.append("偵測到 Punycode（xn--）國際化網域編碼，常見於視覺相似字元仿冒（同形異義字釣魚）。")
+
+    hyphen_count = hostname.count("-")
+    if hyphen_count >= 2:
+        score += 25
+        reasons.append(f"網域包含多個連字號（共 {hyphen_count} 個 '-'），常見於仿冒品牌或假冒活動網域。")
+    elif hyphen_count == 1 and reg_domain not in (tw_stock_trusted | us_stock_trusted | crypto_trusted):
+        score += 12
+        reasons.append("網域包含連字號 '-'，建議核對是否為刻意拼湊的仿冒網域。")
+
+    if len(hostname) >= 32:
+        score += 15
+        reasons.append("網域名稱過長，可能夾帶多餘字詞混淆視聽。")
+
+    high_risk_tlds = (".xyz", ".top", ".click", ".vip", ".loan", ".gq", ".tk", ".ml", ".ga", ".cf", ".shop", ".live", ".icu", ".cyou")
+    shortener_domains = {"bit.ly", "tinyurl.com", "t.co", "goo.gl", "reurl.cc", "pse.is", "is.gd", "ow.ly"}
+    if reg_domain in shortener_domains:
+        score += 25
+        reasons.append(f"使用短網址服務（{reg_domain}），實際最終跳轉網址被隱藏，點擊前宜謹慎。")
+    elif any(hostname.endswith(tld) for tld in high_risk_tlds):
+        score += 25
+        reasons.append("使用較常見於促銷、免洗或高風險活動的網域後綴。")
+
+    brand_impersonation_terms = [
+        "uniswap", "metamask", "binance", "okx", "bybit", "coinbase", "trustwallet",
+        "yuanta", "fubon", "cathay", "esun", "ctbc", "kgi", "sinopac", "twse",
+        "schwab", "fidelity", "robinhood", "interactivebrokers", "nasdaq"
+    ]
+    all_trusted = tw_stock_trusted | us_stock_trusted | crypto_trusted
+    if reg_domain not in all_trusted:
+        hit_brands = [b for b in brand_impersonation_terms if b in hostname]
+        if hit_brands:
+            score += 35
+            reasons.append(f"非官方主網域卻包含知名金融／交易平台名稱（{', '.join(hit_brands)}），高度疑似仿冒釣魚網域。")
+
+    suspicious_url_keywords = [
+        "airdrop", "claim", "free-crypto", "connect-wallet", "verify-account",
+        "wallet-fix", "reward", "bonus", "vip-stock", "insider", "ipo-alloc",
+        "login-verify", "seed", "mnemonic", "private-key", "unlock"
+    ]
+    hit_url_kw = [kw for kw in suspicious_url_keywords if kw in full_url.lower()]
+    if hit_url_kw:
+        score += min(35, 15 * len(hit_url_kw))
+        reasons.append(f"網址或參數包含高風險誘餌／驗證詞彙（{', '.join(hit_url_kw)}）。")
+
+    scam_comment_patterns = [
+        ("保證獲利", 20), ("穩賺", 20), ("零風險", 20), ("內線", 25),
+        ("飆股", 20), ("明牌", 18), ("帶單", 25), ("老師", 15),
+        ("群組", 12), ("line", 10), ("空投", 15), ("助記詞", 35),
+        ("私鑰", 35), ("無限授權", 30), ("permit", 20), ("抽籤中籤", 20),
+        ("代操", 25), ("入金", 18), ("出金困難", 30), ("凍結", 25)
+    ]
+    hit_comment_kw = []
+    for phrase, pts_add in scam_comment_patterns:
+        if phrase in comment_lower or phrase in path_and_query:
+            score += pts_add
+            hit_comment_kw.append(phrase)
+    if hit_comment_kw:
+        reasons.append(f"留言或連結語意出現常見投資／釣魚話術線索（{', '.join(hit_comment_kw)}）。")
+
+    score = max(0, min(100, score))
+
+    if score >= 65:
+        badge = f"🔴 高風險釣魚 / 詐騙預警 (風險指數: {score}/100)"
+        level_label = "高風險"
+    elif score >= 35:
+        badge = f"🟡 中度疑慮 / 需謹慎查證 (風險指數: {score}/100)"
+        level_label = "中度疑慮"
+    else:
+        badge = f"🟢 低風險 / 初步結構正常 (風險指數: {score}/100)"
+        level_label = "低風險"
+
+    if not reasons:
+        reasons.append("未發現明顯高風險網域特徵或詐騙話術，但仍建議透過官方管道再次確認。")
+
+    return {
+        "normalized_url": full_url,
+        "reg_domain": reg_domain or "未知網域",
+        "category": domain_category,
+        "score": score,
+        "badge": badge,
+        "level_label": level_label,
+        "reasons": reasons
+    }
+
+
 # 初始化資料庫
 init_db()
 
-# 初始化 Session State（初始積分歸 0，已通關單元清空）
+# 初始化 Session State（初始積分歸 0）
 if 'user_id' not in st.session_state:
     st.session_state.user_id = f"Student-{random.randint(10000, 99999)}"
 if 'user_points' not in st.session_state:
@@ -96,16 +431,22 @@ if 'cookie_count' not in st.session_state:
     st.session_state.cookie_count = 0
 if 'cookie_history' not in st.session_state:
     st.session_state.cookie_history = []
+if 'latest_cookie' not in st.session_state:
+    st.session_state.latest_cookie = None
 
 if 'completed_units' not in st.session_state:
     st.session_state.completed_units = []
 
-# 頂部導覽列與即時積分狀態
-st.title("📌 數位資產素養與社群防詐推廣平台")
-st.markdown("### 結合影音內容與社群媒體之新興數位資產素養平台設計與經營")
-st.success("📌 **115學年度元培醫事科技大學資訊管理系畢業專題** | 指導老師：杜建志 老師 | 組員：林俊磊、吳品毅、林建愷、楊杰斯")
+# 頂部 Hero 漸層主視覺橫幅
+st.markdown("""
+<div class="hero-banner">
+    <div class="hero-title">🛡️ 數位資產素養與社群防詐推廣平台</div>
+    <div class="hero-sub">結合短影音微學習、台美股與加密貨幣多維度識詐引擎之新興互動生態系</div>
+    <div class="hero-tag">🎓 115學年度元培醫事科技大學資管系畢業專題 ｜ 指導老師：杜建志 ｜ 組員：林俊磊、吳品毅、林建愷、楊杰斯</div>
+</div>
+""", unsafe_allow_html=True)
 
-# 計算當前素養等級與模擬排名（配合 0 分起跳）
+# 計算當前素養等級與模擬排名
 pts = st.session_state.user_points
 if pts >= 400:
     level_str = "🏆 資安防禦專家 (Lv.4)"
@@ -120,34 +461,49 @@ else:
     level_str = "🌱 資安見習生 (Lv.1)"
     rank_str = "剛加入平台，快透過微學習測驗、通報網址或幸運餅乾賺取積分！"
 
-# 積分與動態身分看板
-st.markdown("---")
+# 圓角玻璃數據看板
 col_s1, col_s2, col_s3 = st.columns(3)
 with col_s1:
-    st.info(f"👤 **當前登入訪客編號**\n\n`{st.session_state.user_id}` (動態生成)")
+    st.markdown(f"""
+    <div class="stat-card">
+        <div class="stat-label">👤 當前登入訪客編號</div>
+        <div class="stat-value">{st.session_state.user_id}</div>
+    </div>
+    """, unsafe_allow_html=True)
 with col_s2:
-    st.warning(f"⭐ **平台學習積分 (Coins)**\n\n`{st.session_state.user_points} 點`")
+    st.markdown(f"""
+    <div class="stat-card">
+        <div class="stat-label">⭐ 平台學習積分 (Coins)</div>
+        <div class="stat-value" style="color: #fbbf24;">{st.session_state.user_points} 點</div>
+    </div>
+    """, unsafe_allow_html=True)
 with col_s3:
-    st.success(f"📌 **資安素養防禦等級**\n\n{level_str}")
+    st.markdown(f"""
+    <div class="stat-card">
+        <div class="stat-label">🛡️ 資安素養防禦等級</div>
+        <div class="stat-value" style="color: #34d399;">{level_str}</div>
+    </div>
+    """, unsafe_allow_html=True)
 
-with st.expander("📊 【點我展開】查看詳細資安防禦等級、同儕排名與積分特權對照表"):
+st.write("")
+with st.expander("📊 【點我展開】查看詳細資安防禦等級、同儕排名與積分賺取攻略"):
     st.markdown(f"""
     * **訪客專屬代號**：`{st.session_state.user_id}`
     * **累積學習積分**：`{st.session_state.user_points} 點 Coins`
     * **當前資安素養階級**：`{level_str}`
     * **即時同儕防禦排名**：`{rank_str}`
-    * **積分獲取方式**：完成短影音隨堂測驗（+50 點/單元）、提交防詐網址審核通報（+100 點/次）、開啟幸運餅乾盲盒（+30 點/次）
+    * **積分獲取攻略**：完成短影音隨堂測驗（`+50 點`/單元）、提交防詐網址審核通報（`+100 點`/次）、開啟幸運餅乾盲盒（`+30 點`/次）
     """)
 
 st.markdown("---")
 
 # 🧭 側邊欄導覽選單
-st.sidebar.title("🧭 系統功能導覽選單")
-menu = st.sidebar.radio("選擇功能分頁：", [
+st.sidebar.title("🧭 探索平台功能")
+menu = st.sidebar.radio("請選擇互動專區：", [
     "🏠 專題核心與數位資產素養總覽",
     "🎬 短影音微學習專區",
     "🔍 防詐網址審核與留言牆",
-    "🥠 幸運餅乾盲盒",
+    "🥠 幸運餅乾盲盒開箱",
     "👥 團隊成員與 WBS 分工"
 ])
 
@@ -183,10 +539,10 @@ if menu == "🏠 專題核心與數位資產素養總覽":
         st.markdown("### 🎬 模組一：直立式短影音微學習")
         st.info("參考刑事警察局與網紅合製之《30秒虛擬貨幣詐騙out！》概念，將複雜區塊鏈資安拆解為短影音，搭配防刷分隨堂測驗機制，解決傳統政宣過於枯燥的痛點。")
         st.markdown("### 🔍 模組二：社群防詐網址智慧審核牆")
-        st.warning("內建 AI 智慧白名單與知名交易所官方白名單過濾機制，支援使用者提交可疑網址、心得留言及詐騙現場截圖上傳，並透過資料庫保存通報紀錄。")
+        st.warning("支援台股、美股、加密貨幣與一般連結的多維度風險分析，並結合留言與截圖上傳，透過資料庫保存通報紀錄。")
     with col_c2:
-        st.markdown("### 🥠 模組三：Web3 幸運餅乾盲盒")
-        st.info("結合趣味盲盒機制，每位訪客每日享有 3 次抽獎機會，獲得防禦籤文與積分獎勵，大幅提升平台趣味性與黏著度。")
+        st.markdown("### 🥠 模組三：Web3 幸運餅乾盲盒開箱")
+        st.info("結合抽卡開箱動效與盲盒機制，每位訪客每日享有 3 次抽獎機會，獲得專屬防禦護身符卡片與積分獎勵。")
         st.markdown("### 👥 模組四：動態訪客身分與積分排位")
         st.warning("系統自動隨機生成專屬訪客代號，並根據累積積分動態計算資安防禦素養等級與同儕排位。")
 
@@ -266,39 +622,43 @@ elif menu == "🎬 短影音微學習專區":
                 "• **微學習精神**：呼應刑事警察局《30秒虛擬貨幣詐騙out！》短片概念，將複雜資安拆解為短平快宣導。\n"
                 "• **防刷分機制**：系統自動透過 Session State 記錄各單元通關狀態，已通關單元無法重複獲取積分，確保學習歷程真實有效。")
 
-# 3. 防詐動態牆（已改為 SQLite 儲存）
+# 3. 防詐動態牆（大範圍台股／美股／加密貨幣多維度審核）
 elif menu == "🔍 防詐網址審核與留言牆":
     st.header("🔍 社群防詐網址審核與實況截圖留言牆")
-    st.write("直接輸入可疑網址進行系統自動審核，並可留下心得留言與上傳詐騙現場截圖佐證！通報紀錄會存入資料庫保存。")
-    
+    st.write("支援**台股、美股、加密貨幣與一般網址**的多維度風險分析！輸入網址與心得留言後，系統會拆解網域結構、領域特徵與詐騙話術並存入資料庫。")
+
+    with st.expander("ℹ️ 查看大範圍審核涵蓋項目與指標說明"):
+        st.markdown("""
+        * **涵蓋領域**：台股／證券金融、美股／海外投資、加密貨幣／Web3，以及一般綜合連結。
+        * **分析維度**：
+          1. **網域與註冊主機**：辨識主網域、Punycode（`xn--`）、多連字號、IP 位址或短網址跳轉。
+          2. **仿冒品牌與路徑關鍵字**：偵測非官方網域卻含知名平台名稱，或網址帶有誘導領取／驗證字詞。
+          3. **留言語意線索**：比對「保證獲利、穩賺、內線、飆股、帶單、助記詞、無限授權」等高風險話術。
+        """)
+
     with st.form("report_form", clear_on_submit=True):
         st.subheader("🚨 提交新網址審核與留言通報")
-        input_url = st.text_input("輸入要審核的網址 (URL)：", placeholder="例如：https://fake-uniswap-airdrop.com")
-        input_comment = st.text_area("防詐心得留言 / 現場狀況說明：", placeholder="例如：點進去要求連接 Metamask 錢包，簽署後 USDT 瞬間被轉走！")
+        input_url = st.text_input(
+            "輸入要審核的網址 (URL)：",
+            placeholder="例如：https://twse-vip-stock.xyz 或 https://fake-uniswap-airdrop.com"
+        )
+        input_comment = st.text_area(
+            "防詐心得留言 / 現場狀況說明：",
+            placeholder="例如：群組老師傳連結說台股飆股內線、美股保證獲利，或要求連接錢包授權..."
+        )
         uploaded_file = st.file_uploader("上傳詐騙現場截圖 (選填，支援 PNG/JPG)：", type=["png", "jpg", "jpeg"])
-        
-        submitted = st.form_submit_button("🤖 執行網址審核並發布貼文 (賺取 +100 積分)")
-        
+
+        submitted = st.form_submit_button("🤖 執行多維度網址審核並發布貼文 (賺取 +100 積分)")
+
         if submitted:
             clean_url = input_url.strip()
             clean_comment = input_comment.strip()
-            
+
             if len(clean_url) < 4:
                 st.error("⚠️ 請輸入有效的完整網址（至少 4 個字元）！")
             else:
-                url_lower = clean_url.lower()
-                trusted_official_domains = ["lbank.com", "binance.com", "okx.com", "bybit.com", "coinbase.com"]
-                is_trusted = any(domain in url_lower for domain in trusted_official_domains)
-                
-                if is_trusted:
-                    auto_risk = "🟢 合法官方活動/推廣網址"
-                else:
-                    risk_keywords = ["airdrop-claim", "free-crypto", "connect-wallet", "verify-account", "wallet-fix", "reward-bonus"]
-                    match_count = sum(1 for kw in risk_keywords if kw in url_lower)
-                    if match_count >= 1 or ("-" in url_lower and "lbank" not in url_lower):
-                        auto_risk = "🔴 高風險釣魚 (AI自動審核)"
-                    else:
-                        auto_risk = "🟡 中度疑慮 (需注意)"
+                analysis = analyze_url_comprehensive(clean_url, clean_comment)
+                auto_risk = analysis["badge"]
 
                 saved_image_path = None
                 if uploaded_file is not None:
@@ -310,77 +670,141 @@ elif menu == "🔍 防詐網址審核與留言牆":
                     with open(saved_image_path, "wb") as f:
                         f.write(uploaded_file.getbuffer())
 
+                detail_comment = (
+                    f"{clean_comment if clean_comment else '無額外留言說明。'}\n\n"
+                    f"**[系統分析摘要]** 領域：{analysis['category']}｜主網域：`{analysis['reg_domain']}`\n"
+                    f"**[分析依據]** " + "；".join(analysis["reasons"])
+                )
+
                 add_wall_post(
-                    url=clean_url,
-                    comment=clean_comment if clean_comment else "無額外留言說明。",
+                    url=analysis["normalized_url"],
+                    comment=detail_comment,
                     risk=auto_risk,
                     reporter=st.session_state.user_id,
                     image_path=saved_image_path
                 )
                 st.session_state.user_points += 100
-                st.success(f"✅ 審核完成！系統判定：**{auto_risk}**。貼文已存入資料庫，積分 +100 點已入帳！")
+                st.success(f"✅ 審核完成！領域：**{analysis['category']}**｜判定：**{auto_risk}**。貼文已存入資料庫，積分 +100 點已入帳！")
                 st.rerun()
 
     st.markdown("---")
     st.subheader("🔥 全校防詐動態與審核通報牆（完整公開列表）")
     wall_posts = get_wall_posts()
     st.write(f"當前共有 **{len(wall_posts)}** 筆通報與審核紀錄：")
-    
+
     for idx, post in enumerate(wall_posts, 1):
         risk_badge = post.get('risk', '⚠️ 需注意')
         reporter_id = post.get('reporter', '匿名學生')
         comment_text = post.get('comment', '')
         img_path = post.get('image_path', None)
         created_at = post.get('created_at', '')
-        
+
         st.markdown(f"### 📌 通報紀錄 #{idx} ({reporter_id}) — {created_at}")
         if "高風險" in risk_badge:
             st.error(f"**審核結果狀態：** {risk_badge}\n\n**檢測網址：** `{post['url']}`")
-        elif "合法" in risk_badge:
+        elif "低風險" in risk_badge or "合法" in risk_badge:
             st.success(f"**審核結果狀態：** {risk_badge}\n\n**檢測網址：** `{post['url']}`")
         else:
             st.warning(f"**審核結果狀態：** {risk_badge}\n\n**檢測網址：** `{post['url']}`")
-            
-        st.markdown(f"💬 **使用者留言說明**：\n> {comment_text}")
+
+        st.markdown(f"💬 **使用者留言與分析說明**：\n> {comment_text.replace(chr(10), chr(10) + '> ')}")
         if img_path and os.path.exists(img_path):
             st.image(img_path, caption=f"通報人 {reporter_id} 上傳的現場截圖佐證", use_container_width=True)
         st.markdown("---")
 
-# 4. 幸運餅乾
-elif menu == "🥠 幸運餅乾盲盒":
-    st.header("🥠 Lucky Cookie - 資安幸運餅乾與防禦運勢")
-    st.write("結合趣味盲盒機制的互動遊戲！每位訪客**每日享有 3 次**抽取幸運餅乾的機會。")
+# 4. 幸運餅乾（抽卡開箱視覺特效版）
+elif menu == "🥠 幸運餅乾盲盒開箱":
+    st.header("🥠 Lucky Cookie - 資安幸運餅乾盲盒開箱")
+    st.write("點擊咬開今日的防詐幸運餅乾，解鎖你的**專屬資安護身符卡片**與每日防禦運勢！每位訪客每日享有 **3 次** 開箱機會。")
     
-    col_g1, col_g2 = st.columns(2)
+    col_g1, col_g2 = st.columns([1.25, 0.75])
     with col_g1:
-        st.markdown(f"### 🥠 每日防詐盲盒 (剩餘次數: {3 - st.session_state.cookie_count} / 3)")
+        remaining = 3 - st.session_state.cookie_count
+        st.markdown(f"### 🎁 盲盒抽卡台（今日剩餘開箱次數：`{remaining} / 3` 次）")
         
-        if st.session_state.cookie_count < 3:
-            if st.button("✨ 咬開幸運餅乾 (獲得 +30 積分)"):
+        if remaining > 0:
+            if st.button("🥠✨ 立即敲開幸運餅乾盲盒！(賺取 +30 Coins)"):
                 fortunes = [
-                    ("🌟【極品大吉】資安防禦值爆表！", "今天沒有收到任何詐騙私訊，您的帳戶安全無虞，防禦力 +100！"),
-                    ("🍀【大吉】空投免疫達人！", "面對陌生私訊的免費空投保持高度警覺，成功守住資產不歸零！"),
-                    ("🎯【中吉】冷錢包守護神降臨！", "助記詞切記實體抄寫，絕對不要存放在手機相簿或雲端備份中！"),
-                    ("💡【小吉】授權檢視專家！", "每次在互動前，記得檢查授權額度與安全性。"),
-                    ("⚠️【小凶提醒】當心釣魚網址！", "近期群組常出現偽造授權網站，簽署交易前請務必核對網域正確性！")
+                    {
+                        "tier": "SSR 傳說金卡 ★★★★★",
+                        "style": "gacha-ssr",
+                        "title": "🌟【極品大吉】神級資安防禦護盾！",
+                        "buff": "防禦加成 +100% ｜ 詐騙絕緣體質",
+                        "desc": "今日您的資產結界穩如泰山！面對任何假冒老師帶單、高報酬空投誘惑都能一眼識破，守住每一分數位資產！"
+                    },
+                    {
+                        "tier": "SR 史詩翡翠卡 ★★★★☆",
+                        "style": "gacha-sr",
+                        "title": "🍀【大吉】空投釣魚免疫達人！",
+                        "buff": "釣魚識別力 +85% ｜ 零信任大師",
+                        "desc": "遇到 Discord、Telegram 陌生私訊送免費代幣時，您冷靜核對官方網域並直接檢舉，成功躲過惡意授權陷阱！"
+                    },
+                    {
+                        "tier": "SR 史詩翡翠卡 ★★★★☆",
+                        "style": "gacha-sr",
+                        "title": "🎯【中吉】冷錢包守護神降臨！",
+                        "buff": "私鑰安全值 +90% ｜ 離線金庫級",
+                        "desc": "助記詞實體手抄並妥善保管、絕不截圖上傳雲端，這就是 Web3 世界裡最頂級的資產保命符！"
+                    },
+                    {
+                        "tier": "R 稀有星耀卡 ★★★☆☆",
+                        "style": "gacha-r",
+                        "title": "💡【小吉】合約授權檢視專家！",
+                        "buff": "警覺心 +70% ｜ 精準授權控制",
+                        "desc": "每次連接錢包簽署前，記得先確認授權額度是否合理，拒絕無腦按確認（盲簽）！"
+                    },
+                    {
+                        "tier": "⚠️ 特別警戒卡 ★★★☆☆",
+                        "style": "gacha-warn",
+                        "title": "🔥【防詐提醒】當心仿冒投資與釣魚連結！",
+                        "buff": "防護預警啟動 ｜ 務必雙重查證",
+                        "desc": "近期常出現偽造券商、交易所與假冒空投網站，點擊任何連結前請先丟進本平台的『防詐網址審核牆』驗明正身！"
+                    }
                 ]
-                res_title, res_desc = random.choice(fortunes)
+                chosen = random.choice(fortunes)
                 st.session_state.cookie_count += 1
                 st.session_state.user_points += 30
-                st.session_state.cookie_history.append((res_title, res_desc))
+                st.session_state.latest_cookie = chosen
+                st.session_state.cookie_history.insert(0, chosen)
                 st.balloons()
                 st.rerun()
         else:
-            st.warning("🔒 您今日的 3 次幸運餅乾額度已全部使用完畢！")
-            
-        if st.session_state.cookie_history:
-            st.markdown("### 📜 您今日抽到的防詐籤文紀錄：")
-            for i, (t, d) in enumerate(st.session_state.cookie_history, 1):
-                st.info(f"**第 {i} 次抽獎**：{t}\n*{d}*")
+            st.warning("🔒 您今日的 3 次幸運餅乾盲盒額度已全部開啟完畢，明天再來試試手氣吧！")
+
+        # 顯示最新抽出的華麗動態開箱卡片
+        if st.session_state.latest_cookie:
+            card = st.session_state.latest_cookie
+            st.markdown("#### ✨ 最新開箱護身符卡片：")
+            st.markdown(f"""
+            <div class="gacha-card {card['style']}">
+                <div class="gacha-badge">{card['tier']} ｜ {card['buff']}</div>
+                <div class="gacha-title">{card['title']}</div>
+                <div class="gacha-desc">📜 <b>防詐錦囊籤文：</b>{card['desc']}</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        # 顯示歷史抽卡紀錄（精緻縮圖卡片）
+        if len(st.session_state.cookie_history) > 1:
+            st.markdown("#### 🗂️ 您今日已收集的護身符圖鑑：")
+            for idx, item in enumerate(st.session_state.cookie_history[1:], 2):
+                st.markdown(f"""
+                <div class="gacha-card {item['style']}" style="padding: 16px 20px; opacity: 0.92;">
+                    <div class="gacha-badge">{item['tier']}</div>
+                    <div style="font-size: 1.15rem; font-weight: 700; margin-bottom: 6px;">{item['title']}</div>
+                    <div style="font-size: 0.93rem;">{item['desc']}</div>
+                </div>
+                """, unsafe_allow_html=True)
     
     with col_g2:
-        st.markdown("### 🏆 幸運餅乾機制設計說明")
-        st.info("• **次數限制**：每位訪客每日限制 **3 次** 抽獎機會。\n• **多元籤文序列**：內含 5 種不同資安防禦等級的盲盒籤文與積分獎勵。")
+        st.markdown("### 🏆 盲盒獎池與機制說明")
+        st.info("""
+        * **每日抽卡額度**：每位訪客每日限開 **3 次** 盲盒，每次必得 **+30 Coins** 學習積分。
+        * **四大卡片稀有度**：
+          * 🌟 **SSR 傳說金卡**：神級防禦護盾
+          * 🍀 **SR 史詩翡翠卡**：空投免疫 / 冷錢包守護
+          * 💡 **R 稀有星耀卡**：合約授權檢視專家
+          * 🔥 **特別警戒卡**：即時防詐預警提醒
+        """)
 
 # 5. 團隊分工
 elif menu == "👥 團隊成員與 WBS 分工":
