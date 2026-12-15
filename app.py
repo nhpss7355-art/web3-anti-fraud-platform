@@ -1,8 +1,10 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import random
 import sqlite3
 import os
 import re
+import html
 from urllib.parse import urlparse
 from datetime import datetime
 
@@ -14,17 +16,15 @@ st.set_page_config(
 )
 
 # ==========================================
-# 🎨 全局生動活潑 CSS 視覺設計（圓角、漸層、懸浮動效、開箱卡片）
+# 🎨 全局生動活潑 CSS 視覺設計（圓角、漸層、懸浮動效）
 # ==========================================
 st.markdown("""
 <style>
-    /* 全局字體與背景微調 */
     .stApp {
         background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
         color: #f8fafc;
     }
 
-    /* 讓所有預設 Alert 提示框變成大圓角、柔和陰影與微懸浮效果 */
     div[data-testid="stAlert"] {
         border-radius: 18px !important;
         border: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -36,24 +36,22 @@ st.markdown("""
         box-shadow: 0 12px 28px rgba(99, 102, 241, 0.25) !important;
     }
 
-    /* 按鈕改成生動漸層膠囊按鈕 */
     .stButton > button, div[data-testid="stFormSubmitButton"] > button {
         background: linear-gradient(90deg, #6366f1 0%, #ec4899 100%) !important;
         color: white !important;
         border: none !important;
         border-radius: 999px !important;
-        padding: 0.6rem 1.6rem !important;
+        padding: 0.65rem 1.7rem !important;
         font-weight: 700 !important;
         letter-spacing: 0.5px !important;
         box-shadow: 0 6px 20px rgba(236, 72, 153, 0.35) !important;
         transition: all 0.25s ease !important;
     }
     .stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover {
-        transform: scale(1.03) translateY(-2px) !important;
-        box-shadow: 0 10px 26px rgba(99, 102, 241, 0.5) !important;
+        transform: scale(1.04) translateY(-2px) !important;
+        box-shadow: 0 10px 26px rgba(99, 102, 241, 0.55) !important;
     }
 
-    /* 輸入框與表單圓角化 */
     div[data-testid="stForm"] {
         border-radius: 22px !important;
         border: 1px solid rgba(148, 163, 184, 0.2) !important;
@@ -65,13 +63,11 @@ st.markdown("""
         border-radius: 14px !important;
     }
 
-    /* 側邊欄美化 */
     section[data-testid="stSidebar"] {
         background: linear-gradient(180deg, #111827 0%, #1e1b4b 100%) !important;
         border-right: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    /* 頂部主視覺 Hero 橫幅 */
     .hero-banner {
         background: linear-gradient(120deg, #312e81 0%, #6d28d9 50%, #be185d 100%);
         padding: 28px 32px;
@@ -103,7 +99,6 @@ st.markdown("""
         font-weight: 600;
     }
 
-    /* 狀態數據圓角玻璃卡片 */
     .stat-card {
         background: rgba(30, 41, 59, 0.72);
         border: 1px solid rgba(255, 255, 255, 0.14);
@@ -126,66 +121,184 @@ st.markdown("""
         font-weight: 800;
         color: #ffffff;
     }
-
-    /* 🥠 幸運餅乾開箱卡片與彈出動畫 */
-    @keyframes popInCard {
-        0% { opacity: 0; transform: scale(0.85) translateY(15px); }
-        70% { opacity: 1; transform: scale(1.02) translateY(-2px); }
-        100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .gacha-card {
-        animation: popInCard 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        border-radius: 24px;
-        padding: 24px;
-        margin: 14px 0;
-        color: #ffffff;
-        position: relative;
-        overflow: hidden;
-        border: 2px solid rgba(255, 255, 255, 0.35);
-    }
-    .gacha-ssr {
-        background: linear-gradient(135deg, #b45309 0%, #f59e0b 50%, #d97706 100%);
-        box-shadow: 0 12px 32px rgba(245, 158, 11, 0.45);
-    }
-    .gacha-sr {
-        background: linear-gradient(135deg, #065f46 0%, #10b981 50%, #059669 100%);
-        box-shadow: 0 12px 32px rgba(16, 185, 129, 0.4);
-    }
-    .gacha-r {
-        background: linear-gradient(135deg, #3730a3 0%, #6366f1 50%, #4f46e5 100%);
-        box-shadow: 0 12px 32px rgba(99, 102, 241, 0.4);
-    }
-    .gacha-warn {
-        background: linear-gradient(135deg, #9f1239 0%, #e11d48 50%, #be123c 100%);
-        box-shadow: 0 12px 32px rgba(225, 29, 72, 0.4);
-    }
-    .gacha-badge {
-        display: inline-block;
-        background: rgba(0, 0, 0, 0.28);
-        padding: 4px 12px;
-        border-radius: 999px;
-        font-size: 0.85rem;
-        font-weight: 700;
-        margin-bottom: 10px;
-    }
-    .gacha-title {
-        font-size: 1.4rem;
-        font-weight: 800;
-        margin: 6px 0 10px 0;
-    }
-    .gacha-desc {
-        font-size: 1rem;
-        line-height: 1.55;
-        background: rgba(255, 255, 255, 0.14);
-        padding: 12px 16px;
-        border-radius: 14px;
-    }
 </style>
 """, unsafe_allow_html=True)
 
 DB_PATH = "anti_scam.db"
 UPLOAD_DIR = "uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+
+def render_cookie_popup_effect(card: dict, draw_seq: int):
+    """
+    使用獨立 HTML/CSS/JS 元件渲染「一抽即跳出」的盲盒裂開與卡片彈跳光效，
+    避免 Streamlit 重繪時動畫被吃掉。
+    """
+    tier = html.escape(card["tier"])
+    buff = html.escape(card["buff"])
+    title = html.escape(card["title"])
+    desc = html.escape(card["desc"])
+    icon = html.escape(card["icon"])
+    grad = card["grad"]
+    glow = card["glow"]
+
+    html_code = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8">
+    <style>
+        * {{ box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }}
+        body {{ margin: 0; padding: 8px 4px; background: transparent; color: #fff; overflow: hidden; }}
+
+        @keyframes cookiePop {{
+            0% {{
+                opacity: 0;
+                transform: scale(0.45) rotate(-8deg);
+                filter: brightness(2.2);
+            }}
+            55% {{
+                opacity: 1;
+                transform: scale(1.06) rotate(2deg);
+                filter: brightness(1.35);
+            }}
+            80% {{
+                transform: scale(0.98) rotate(-1deg);
+            }}
+            100% {{
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+                filter: brightness(1);
+            }}
+        }}
+
+        @keyframes pulseRing {{
+            0% {{ transform: scale(0.9); opacity: 0.85; }}
+            100% {{ transform: scale(1.35); opacity: 0; }}
+        }}
+
+        @keyframes shineSweep {{
+            0% {{ left: -120%; }}
+            60%, 100% {{ left: 160%; }}
+        }}
+
+        @keyframes floatIcon {{
+            0%, 100% {{ transform: translateY(0px) scale(1); }}
+            50% {{ transform: translateY(-6px) scale(1.12); }}
+        }}
+
+        .stage {{
+            position: relative;
+            animation: cookiePop 0.65s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+        }}
+
+        .burst-ring {{
+            position: absolute;
+            inset: -6px;
+            border-radius: 28px;
+            border: 3px solid {glow};
+            animation: pulseRing 0.9s ease-out forwards;
+            pointer-events: none;
+        }}
+
+        .card {{
+            position: relative;
+            overflow: hidden;
+            background: {grad};
+            border-radius: 24px;
+            padding: 22px 24px;
+            border: 2px solid rgba(255,255,255,0.45);
+            box-shadow: 0 14px 36px {glow};
+        }}
+
+        .shine {{
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.38), transparent);
+            transform: skewX(-22deg);
+            animation: shineSweep 2.2s ease-in-out infinite;
+            pointer-events: none;
+        }}
+
+        .top-row {{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }}
+
+        .badge {{
+            background: rgba(0, 0, 0, 0.32);
+            padding: 5px 13px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+        }}
+
+        .crack-tag {{
+            background: rgba(255, 255, 255, 0.24);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }}
+
+        .main-line {{
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 8px 0 12px 0;
+        }}
+
+        .big-icon {{
+            font-size: 42px;
+            line-height: 1;
+            animation: floatIcon 1.8s ease-in-out infinite;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.25));
+        }}
+
+        .title {{
+            font-size: 21px;
+            font-weight: 800;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.25);
+        }}
+
+        .desc {{
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(4px);
+            padding: 12px 16px;
+            border-radius: 15px;
+            font-size: 14.5px;
+            line-height: 1.6;
+        }}
+    </style>
+    </head>
+    <body>
+        <div class="stage" id="box-{draw_seq}">
+            <div class="burst-ring"></div>
+            <div class="card">
+                <div class="shine"></div>
+                <div class="top-row">
+                    <span class="badge">{tier} ｜ {buff}</span>
+                    <span class="crack-tag">🥠 喀滋！餅乾開箱 #{draw_seq}</span>
+                </div>
+                <div class="main-line">
+                    <div class="big-icon">{icon}</div>
+                    <div class="title">{title}</div>
+                </div>
+                <div class="desc">📜 <b>防詐錦囊：</b>{desc}</div>
+            </div>
+        </div>
+    </body>
+    </html>
+    """
+    components.html(html_code, height=225)
 
 
 def init_db():
@@ -418,10 +531,8 @@ def analyze_url_comprehensive(raw_url: str, comment: str = "") -> dict:
     }
 
 
-# 初始化資料庫
 init_db()
 
-# 初始化 Session State（初始積分歸 0）
 if 'user_id' not in st.session_state:
     st.session_state.user_id = f"Student-{random.randint(10000, 99999)}"
 if 'user_points' not in st.session_state:
@@ -446,7 +557,6 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# 計算當前素養等級與模擬排名
 pts = st.session_state.user_points
 if pts >= 400:
     level_str = "🏆 資安防禦專家 (Lv.4)"
@@ -461,7 +571,6 @@ else:
     level_str = "🌱 資安見習生 (Lv.1)"
     rank_str = "剛加入平台，快透過微學習測驗、通報網址或幸運餅乾賺取積分！"
 
-# 圓角玻璃數據看板
 col_s1, col_s2, col_s3 = st.columns(3)
 with col_s1:
     st.markdown(f"""
@@ -497,7 +606,6 @@ with st.expander("📊 【點我展開】查看詳細資安防禦等級、同儕
 
 st.markdown("---")
 
-# 🧭 側邊欄導覽選單
 st.sidebar.title("🧭 探索平台功能")
 menu = st.sidebar.radio("請選擇互動專區：", [
     "🏠 專題核心與數位資產素養總覽",
@@ -507,7 +615,7 @@ menu = st.sidebar.radio("請選擇互動專區：", [
     "👥 團隊成員與 WBS 分工"
 ])
 
-# 1. 核心總覽與豐富的數位資產素養專論
+# 1. 核心總覽
 if menu == "🏠 專題核心與數位資產素養總覽":
     st.header("🏠 新興數位資產素養平台設計與教育核心總覽")
     st.write("""
@@ -622,7 +730,7 @@ elif menu == "🎬 短影音微學習專區":
                 "• **微學習精神**：呼應刑事警察局《30秒虛擬貨幣詐騙out！》短片概念，將複雜資安拆解為短平快宣導。\n"
                 "• **防刷分機制**：系統自動透過 Session State 記錄各單元通關狀態，已通關單元無法重複獲取積分，確保學習歷程真實有效。")
 
-# 3. 防詐動態牆（大範圍台股／美股／加密貨幣多維度審核）
+# 3. 防詐動態牆
 elif menu == "🔍 防詐網址審核與留言牆":
     st.header("🔍 社群防詐網址審核與實況截圖留言牆")
     st.write("支援**台股、美股、加密貨幣與一般網址**的多維度風險分析！輸入網址與心得留言後，系統會拆解網域結構、領域特徵與詐騙話術並存入資料庫。")
@@ -712,51 +820,61 @@ elif menu == "🔍 防詐網址審核與留言牆":
             st.image(img_path, caption=f"通報人 {reporter_id} 上傳的現場截圖佐證", use_container_width=True)
         st.markdown("---")
 
-# 4. 幸運餅乾（抽卡開箱視覺特效版）
+# 4. 幸運餅乾（一抽即跳出動態特效版）
 elif menu == "🥠 幸運餅乾盲盒開箱":
     st.header("🥠 Lucky Cookie - 資安幸運餅乾盲盒開箱")
-    st.write("點擊咬開今日的防詐幸運餅乾，解鎖你的**專屬資安護身符卡片**與每日防禦運勢！每位訪客每日享有 **3 次** 開箱機會。")
-    
-    col_g1, col_g2 = st.columns([1.25, 0.75])
+    st.write("按下去那一刻直接彈出護身符光效卡片！每位訪客每日享有 **3 次** 開箱機會，每次可得 **+30 Coins**。")
+
+    col_g1, col_g2 = st.columns([1.3, 0.7])
     with col_g1:
         remaining = 3 - st.session_state.cookie_count
         st.markdown(f"### 🎁 盲盒抽卡台（今日剩餘開箱次數：`{remaining} / 3` 次）")
-        
+
         if remaining > 0:
-            if st.button("🥠✨ 立即敲開幸運餅乾盲盒！(賺取 +30 Coins)"):
+            if st.button("🥠✨ 咬開幸運餅乾！（一抽即開箱 +30 Coins）"):
                 fortunes = [
                     {
                         "tier": "SSR 傳說金卡 ★★★★★",
-                        "style": "gacha-ssr",
-                        "title": "🌟【極品大吉】神級資安防禦護盾！",
+                        "icon": "🌟",
+                        "grad": "linear-gradient(135deg, #b45309 0%, #f59e0b 55%, #ea580c 100%)",
+                        "glow": "rgba(245, 158, 11, 0.55)",
+                        "title": "【極品大吉】神級資安防禦護盾！",
                         "buff": "防禦加成 +100% ｜ 詐騙絕緣體質",
                         "desc": "今日您的資產結界穩如泰山！面對任何假冒老師帶單、高報酬空投誘惑都能一眼識破，守住每一分數位資產！"
                     },
                     {
                         "tier": "SR 史詩翡翠卡 ★★★★☆",
-                        "style": "gacha-sr",
-                        "title": "🍀【大吉】空投釣魚免疫達人！",
+                        "icon": "🍀",
+                        "grad": "linear-gradient(135deg, #065f46 0%, #10b981 55%, #0d9488 100%)",
+                        "glow": "rgba(16, 185, 129, 0.5)",
+                        "title": "【大吉】空投釣魚免疫達人！",
                         "buff": "釣魚識別力 +85% ｜ 零信任大師",
                         "desc": "遇到 Discord、Telegram 陌生私訊送免費代幣時，您冷靜核對官方網域並直接檢舉，成功躲過惡意授權陷阱！"
                     },
                     {
                         "tier": "SR 史詩翡翠卡 ★★★★☆",
-                        "style": "gacha-sr",
-                        "title": "🎯【中吉】冷錢包守護神降臨！",
+                        "icon": "🎯",
+                        "grad": "linear-gradient(135deg, #047857 0%, #34d399 55%, #059669 100%)",
+                        "glow": "rgba(52, 211, 153, 0.5)",
+                        "title": "【中吉】冷錢包守護神降臨！",
                         "buff": "私鑰安全值 +90% ｜ 離線金庫級",
                         "desc": "助記詞實體手抄並妥善保管、絕不截圖上傳雲端，這就是 Web3 世界裡最頂級的資產保命符！"
                     },
                     {
                         "tier": "R 稀有星耀卡 ★★★☆☆",
-                        "style": "gacha-r",
-                        "title": "💡【小吉】合約授權檢視專家！",
+                        "icon": "💡",
+                        "grad": "linear-gradient(135deg, #3730a3 0%, #6366f1 55%, #8b5cf6 100%)",
+                        "glow": "rgba(99, 102, 241, 0.5)",
+                        "title": "【小吉】合約授權檢視專家！",
                         "buff": "警覺心 +70% ｜ 精準授權控制",
                         "desc": "每次連接錢包簽署前，記得先確認授權額度是否合理，拒絕無腦按確認（盲簽）！"
                     },
                     {
                         "tier": "⚠️ 特別警戒卡 ★★★☆☆",
-                        "style": "gacha-warn",
-                        "title": "🔥【防詐提醒】當心仿冒投資與釣魚連結！",
+                        "icon": "🔥",
+                        "grad": "linear-gradient(135deg, #9f1239 0%, #e11d48 55%, #db2777 100%)",
+                        "glow": "rgba(225, 29, 72, 0.5)",
+                        "title": "【防詐提醒】當心仿冒投資與釣魚連結！",
                         "buff": "防護預警啟動 ｜ 務必雙重查證",
                         "desc": "近期常出現偽造券商、交易所與假冒空投網站，點擊任何連結前請先丟進本平台的『防詐網址審核牆』驗明正身！"
                     }
@@ -766,44 +884,26 @@ elif menu == "🥠 幸運餅乾盲盒開箱":
                 st.session_state.user_points += 30
                 st.session_state.latest_cookie = chosen
                 st.session_state.cookie_history.insert(0, chosen)
-                st.balloons()
                 st.rerun()
         else:
             st.warning("🔒 您今日的 3 次幸運餅乾盲盒額度已全部開啟完畢，明天再來試試手氣吧！")
 
-        # 顯示最新抽出的華麗動態開箱卡片
+        # 一抽即跳出的動態特效卡片
         if st.session_state.latest_cookie:
-            card = st.session_state.latest_cookie
-            st.markdown("#### ✨ 最新開箱護身符卡片：")
-            st.markdown(f"""
-            <div class="gacha-card {card['style']}">
-                <div class="gacha-badge">{card['tier']} ｜ {card['buff']}</div>
-                <div class="gacha-title">{card['title']}</div>
-                <div class="gacha-desc">📜 <b>防詐錦囊籤文：</b>{card['desc']}</div>
-            </div>
-            """, unsafe_allow_html=True)
+            render_cookie_popup_effect(st.session_state.latest_cookie, st.session_state.cookie_count)
 
-        # 顯示歷史抽卡紀錄（精緻縮圖卡片）
+        # 歷史紀錄列表
         if len(st.session_state.cookie_history) > 1:
-            st.markdown("#### 🗂️ 您今日已收集的護身符圖鑑：")
+            st.markdown("#### 🗂️ 本次工作階段已抽出的籤文紀錄：")
             for idx, item in enumerate(st.session_state.cookie_history[1:], 2):
-                st.markdown(f"""
-                <div class="gacha-card {item['style']}" style="padding: 16px 20px; opacity: 0.92;">
-                    <div class="gacha-badge">{item['tier']}</div>
-                    <div style="font-size: 1.15rem; font-weight: 700; margin-bottom: 6px;">{item['title']}</div>
-                    <div style="font-size: 0.93rem;">{item['desc']}</div>
-                </div>
-                """, unsafe_allow_html=True)
-    
+                st.info(f"**{item['icon']} {item['title']}**（{item['tier']}）\n\n{item['desc']}")
+
     with col_g2:
         st.markdown("### 🏆 盲盒獎池與機制說明")
         st.info("""
         * **每日抽卡額度**：每位訪客每日限開 **3 次** 盲盒，每次必得 **+30 Coins** 學習積分。
-        * **四大卡片稀有度**：
-          * 🌟 **SSR 傳說金卡**：神級防禦護盾
-          * 🍀 **SR 史詩翡翠卡**：空投免疫 / 冷錢包守護
-          * 💡 **R 稀有星耀卡**：合約授權檢視專家
-          * 🔥 **特別警戒卡**：即時防詐預警提醒
+        * **抽卡特效**：點擊後會以彈跳光環與流光卡片方式立即呈現抽中結果。
+        * **卡片陣容**：涵蓋 SSR 金卡、SR 翡翠卡、R 星耀卡與防詐特別警戒卡。
         """)
 
 # 5. 團隊分工
