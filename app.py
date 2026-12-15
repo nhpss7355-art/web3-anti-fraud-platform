@@ -16,13 +16,46 @@ st.set_page_config(
 )
 
 # ==========================================
-# 🎨 全局生動活潑 CSS 視覺設計（圓角、漸層、懸浮動效）
+# 🎨 全局生動活潑 CSS 視覺設計（字體放大 + 圓角漸層 + 懸浮動效）
 # ==========================================
 st.markdown("""
 <style>
     .stApp {
         background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
         color: #f8fafc;
+        font-size: 17px !important;
+    }
+
+    /* 放大一般段落、列表、標籤與輸入文字 */
+    p, li, label, .stMarkdown, .stText, div[data-testid="stMarkdownContainer"] p, div[data-testid="stMarkdownContainer"] li {
+        font-size: 17.5px !important;
+        line-height: 1.72 !important;
+    }
+
+    h1 {
+        font-size: 2.35rem !important;
+    }
+    h2, .stHeading h2 {
+        font-size: 1.85rem !important;
+    }
+    h3, .stHeading h3 {
+        font-size: 1.45rem !important;
+    }
+
+    /* 側邊欄字體放大 */
+    section[data-testid="stSidebar"] * {
+        font-size: 16.5px !important;
+    }
+    section[data-testid="stSidebar"] .stMarkdown h1,
+    section[data-testid="stSidebar"] .stMarkdown h2,
+    section[data-testid="stSidebar"] .stMarkdown h3 {
+        font-size: 1.4rem !important;
+    }
+
+    /* 輸入框與下拉選單文字放大 */
+    input, textarea, div[data-baseweb="select"] > div {
+        border-radius: 14px !important;
+        font-size: 16.5px !important;
     }
 
     div[data-testid="stAlert"] {
@@ -41,7 +74,8 @@ st.markdown("""
         color: white !important;
         border: none !important;
         border-radius: 999px !important;
-        padding: 0.65rem 1.7rem !important;
+        padding: 0.72rem 1.8rem !important;
+        font-size: 17px !important;
         font-weight: 700 !important;
         letter-spacing: 0.5px !important;
         box-shadow: 0 6px 20px rgba(236, 72, 153, 0.35) !important;
@@ -57,10 +91,7 @@ st.markdown("""
         border: 1px solid rgba(148, 163, 184, 0.2) !important;
         background: rgba(30, 41, 59, 0.65) !important;
         backdrop-filter: blur(10px);
-        padding: 1.5rem !important;
-    }
-    input, textarea, div[data-baseweb="select"] > div {
-        border-radius: 14px !important;
+        padding: 1.6rem !important;
     }
 
     section[data-testid="stSidebar"] {
@@ -70,31 +101,31 @@ st.markdown("""
 
     .hero-banner {
         background: linear-gradient(120deg, #312e81 0%, #6d28d9 50%, #be185d 100%);
-        padding: 28px 32px;
+        padding: 30px 34px;
         border-radius: 24px;
         box-shadow: 0 14px 36px rgba(109, 40, 217, 0.35);
         border: 1px solid rgba(255, 255, 255, 0.18);
-        margin-bottom: 20px;
+        margin-bottom: 22px;
     }
     .hero-title {
-        font-size: 2.1rem;
+        font-size: 2.35rem;
         font-weight: 800;
         color: #ffffff;
-        margin: 0 0 8px 0;
+        margin: 0 0 10px 0;
         text-shadow: 0 2px 10px rgba(0,0,0,0.3);
     }
     .hero-sub {
-        font-size: 1.08rem;
+        font-size: 1.2rem;
         color: #e0e7ff;
-        margin: 0 0 14px 0;
+        margin: 0 0 16px 0;
     }
     .hero-tag {
         display: inline-block;
         background: rgba(255, 255, 255, 0.18);
         backdrop-filter: blur(6px);
-        padding: 6px 14px;
+        padding: 8px 16px;
         border-radius: 999px;
-        font-size: 0.9rem;
+        font-size: 1.02rem;
         color: #fff;
         font-weight: 600;
     }
@@ -103,7 +134,7 @@ st.markdown("""
         background: rgba(30, 41, 59, 0.72);
         border: 1px solid rgba(255, 255, 255, 0.14);
         border-radius: 20px;
-        padding: 18px 22px;
+        padding: 20px 24px;
         text-align: center;
         box-shadow: 0 8px 24px rgba(0,0,0,0.25);
         transition: transform 0.25s ease;
@@ -112,12 +143,12 @@ st.markdown("""
         transform: translateY(-4px);
     }
     .stat-label {
-        font-size: 0.92rem;
+        font-size: 1.05rem;
         color: #cbd5e1;
-        margin-bottom: 6px;
+        margin-bottom: 8px;
     }
     .stat-value {
-        font-size: 1.45rem;
+        font-size: 1.65rem;
         font-weight: 800;
         color: #ffffff;
     }
@@ -131,8 +162,7 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 def render_cookie_popup_effect(card: dict, draw_seq: int):
     """
-    使用獨立 HTML/CSS/JS 元件渲染「一抽即跳出」的盲盒裂開與卡片彈跳光效，
-    避免 Streamlit 重繪時動畫被吃掉。
+    使用獨立 HTML/CSS/JS 元件渲染「一抽即跳出」的盲盒裂開與卡片彈跳光效（字體放大版）。
     """
     tier = html.escape(card["tier"])
     buff = html.escape(card["buff"])
@@ -149,7 +179,7 @@ def render_cookie_popup_effect(card: dict, draw_seq: int):
     <meta charset="utf-8">
     <style>
         * {{ box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }}
-        body {{ margin: 0; padding: 8px 4px; background: transparent; color: #fff; overflow: hidden; }}
+        body {{ margin: 0; padding: 10px 6px; background: transparent; color: #fff; overflow: hidden; }}
 
         @keyframes cookiePop {{
             0% {{
@@ -206,7 +236,7 @@ def render_cookie_popup_effect(card: dict, draw_seq: int):
             overflow: hidden;
             background: {grad};
             border-radius: 24px;
-            padding: 22px 24px;
+            padding: 24px 26px;
             border: 2px solid rgba(255,255,255,0.45);
             box-shadow: 0 14px 36px {glow};
         }}
@@ -229,42 +259,42 @@ def render_cookie_popup_effect(card: dict, draw_seq: int):
             justify-content: space-between;
             gap: 12px;
             flex-wrap: wrap;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
         }}
 
         .badge {{
             background: rgba(0, 0, 0, 0.32);
-            padding: 5px 13px;
+            padding: 6px 15px;
             border-radius: 999px;
-            font-size: 13px;
+            font-size: 15px;
             font-weight: 700;
             letter-spacing: 0.4px;
         }}
 
         .crack-tag {{
             background: rgba(255, 255, 255, 0.24);
-            padding: 4px 12px;
+            padding: 5px 14px;
             border-radius: 999px;
-            font-size: 12px;
+            font-size: 14px;
             font-weight: 700;
         }}
 
         .main-line {{
             display: flex;
             align-items: center;
-            gap: 14px;
-            margin: 8px 0 12px 0;
+            gap: 16px;
+            margin: 10px 0 14px 0;
         }}
 
         .big-icon {{
-            font-size: 42px;
+            font-size: 48px;
             line-height: 1;
             animation: floatIcon 1.8s ease-in-out infinite;
             filter: drop-shadow(0 4px 10px rgba(0,0,0,0.25));
         }}
 
         .title {{
-            font-size: 21px;
+            font-size: 24px;
             font-weight: 800;
             text-shadow: 0 2px 8px rgba(0,0,0,0.25);
         }}
@@ -272,10 +302,10 @@ def render_cookie_popup_effect(card: dict, draw_seq: int):
         .desc {{
             background: rgba(255, 255, 255, 0.16);
             backdrop-filter: blur(4px);
-            padding: 12px 16px;
+            padding: 14px 18px;
             border-radius: 15px;
-            font-size: 14.5px;
-            line-height: 1.6;
+            font-size: 16.5px;
+            line-height: 1.65;
         }}
     </style>
     </head>
@@ -298,7 +328,7 @@ def render_cookie_popup_effect(card: dict, draw_seq: int):
     </body>
     </html>
     """
-    components.html(html_code, height=225)
+    components.html(html_code, height=255)
 
 
 def init_db():
@@ -888,11 +918,9 @@ elif menu == "🥠 幸運餅乾盲盒開箱":
         else:
             st.warning("🔒 您今日的 3 次幸運餅乾盲盒額度已全部開啟完畢，明天再來試試手氣吧！")
 
-        # 一抽即跳出的動態特效卡片
         if st.session_state.latest_cookie:
             render_cookie_popup_effect(st.session_state.latest_cookie, st.session_state.cookie_count)
 
-        # 歷史紀錄列表
         if len(st.session_state.cookie_history) > 1:
             st.markdown("#### 🗂️ 本次工作階段已抽出的籤文紀錄：")
             for idx, item in enumerate(st.session_state.cookie_history[1:], 2):
