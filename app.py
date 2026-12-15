@@ -5,8 +5,18 @@ import sqlite3
 import os
 import re
 import html
+import io
+import base64
+import json
 from urllib.parse import urlparse
+from urllib.request import Request, urlopen
 from datetime import datetime
+
+try:
+    from PIL import Image, ImageStat
+    HAS_PIL = True
+except ImportError:
+    HAS_PIL = False
 
 # 頁面配置
 st.set_page_config(
@@ -191,9 +201,6 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
 def render_quiz_win_effect(stage_num: int, unit_title: str, praise_msg: str):
-    """
-    答對隨堂測驗時跳出的情緒價值通關特效卡。
-    """
     s_num = html.escape(str(stage_num))
     u_title = html.escape(unit_title)
     praise = html.escape(praise_msg)
@@ -569,6 +576,43 @@ def normalize_url(raw_url: str) -> str:
     return u
 
 
+def is_valid_url_input(raw_url: str) -> tuple[bool, str]:
+    s = raw_url.strip()
+    if not s or " " in s:
+        return False, "網址不可為空白或包含空格。"
+    if s.startswith(".") or s.endswith("."):
+        return False, "網址不可直接以「.」開頭或結尾（若只有截圖而沒有完整網址，可留空網址欄並直接上傳截圖分析）。"
+
+    full_url = normalize_url(s)
+    parsed = urlparse(full_url)
+    if parsed.scheme not in ("http", "https"):
+        return False, "僅支援 http:// 或 https:// 開頭的網頁連結。"
+
+    hostname = (parsed.hostname or "").lower()
+    if not hostname or "." not in hostname:
+        return False, "請輸入包含完整網域的網址（例如 `https://www.twse.com.tw`），或留空改用截圖分析。"
+
+    if re.match(r"^\d{1,3}(\.\d{1,3}){3}$", hostname):
+        octets = hostname.split(".")
+        if all(0 <= int(o) <= 255 for o in octets):
+            return True, ""
+        return False, "IP 位址數值不合法。"
+
+    labels = hostname.split(".")
+    if any(not lbl for lbl in labels):
+        return False, "網域格式不正確（不可包含連續的點）。"
+
+    for lbl in labels:
+        if not re.match(r"^[a-z0-9-]+$", lbl) or lbl.startswith("-") or lbl.endswith("-"):
+            return False, "網域名稱包含不合法字元。"
+
+    tld = labels[-1]
+    if not (re.match(r"^[a-z]{2,24}$", tld) or tld.startswith("xn--")):
+        return False, f"頂級網域（`.{tld}`）格式不正確，請確認是否拼寫錯誤。"
+
+    return True, ""
+
+
 def extract_registered_domain(hostname: str) -> str:
     host = hostname.lower().strip(".")
     if not host:
@@ -580,6 +624,113 @@ def extract_registered_domain(hostname: str) -> str:
     if len(parts) >= 3 and parts[-2] in common_second_level and len(parts[-1]) == 2:
         return ".".join(parts[-3:])
     return ".".join(parts[-2:])
+
+
+def analyze_uploaded_image(image_bytes: bytes, file_name: str, api_key: str = "") -> dict:
+    """
+    對上傳的截圖進行品質檢測、OCR 文字萃取（若有安裝）與選填 Gemini 視覺分析。
+    當圖片過於模糊、缺少文字線索時，回傳 needs_more_info=True 與具體補充建議。
+    """
+    width, height = 0, 0
+    quality_notes = []
+    if HAS_PIL:
+        try:
+            img = Image.open(io.BytesIO(image_bytes))
+            width, height = img.size
+            if width < 260 or height < 180:
+                quality_notes.append(f"圖片解析度偏低（{width}×{height} px），細節與網址文字可能難以辨認。")
+            gray = img.convert("L")
+            stat = ImageStat.Stat(gray)
+            if stat.stddev[0] < 12:
+                quality_notes.append("圖片畫面對比度極低（可能為全黑、全白或過度模糊截圖）。")
+        except Exception:
+            quality_notes.append("無法讀取圖片完整尺寸資訊。")
+
+    extracted_text = ""
+    vision_summary = ""
+    extracted_urls = []
+    engine_used = "本機影像結構與關鍵字掃描"
+
+    # 1. 若有提供 Gemini API Key，直接進行多模態視覺解析
+    clean_key = (api_key or "").strip()
+    if clean_key:
+        try:
+            b64_data = base64.b64encode(image_bytes).decode("utf-8")
+            mime_type = "image/png" if file_name.lower().endswith(".png") else "image/jpeg"
+            prompt = (
+                "你是一位台灣數位資產與網路防詐分析師。請檢視這張截圖並用繁體中文簡潔回答："
+                "1. 截圖顯示什麼平台、網站或對話情境（用途介紹）？"
+                "2. 畫面中是否有網址、交易所名稱、投資帶單、授權請求或官方通報資訊？"
+                "3. 若畫面過於模糊、裁切不全或缺少關鍵網址/對話上下文，請明確列出需要使用者補充哪些資訊。"
+            )
+            payload = {
+                "contents": [{
+                    "parts": [
+                        {"text": prompt},
+                        {"inline_data": {"mime_type": mime_type, "data": b64_data}}
+                    ]
+                }]
+            }
+            req = Request(
+                f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={clean_key}",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST"
+            )
+            with urlopen(req, timeout=15) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                vision_summary = "".join(p.get("text", "") for p in parts).strip()
+                if vision_summary:
+                    extracted_text = vision_summary
+                    engine_used = "Gemini 視覺多模態識詐引擎"
+        except Exception as e:
+            quality_notes.append(f"雲端視覺模型連線失敗，已自動切換為本機圖片分析（{str(e)[:40]}）。")
+
+    # 2. 本機 OCR 文字萃取備援（支援 easyocr 或 pytesseract，若未安裝則安全略過）
+    if not extracted_text and HAS_PIL:
+        try:
+            import pytesseract
+            img = Image.open(io.BytesIO(image_bytes))
+            extracted_text = pytesseract.image_to_string(img, lang="chi_tra+eng").strip()
+            if extracted_text:
+                engine_used = "本機 OCR 圖文辨識引擎"
+        except Exception:
+            pass
+
+    if not extracted_text:
+        try:
+            import easyocr
+            reader = easyocr.Reader(["ch_tra", "en"], gpu=False, verbose=False)
+            results = reader.readtext(image_bytes, detail=0)
+            extracted_text = " ".join(results).strip()
+            if extracted_text:
+                engine_used = "本機 EasyOCR 圖文辨識引擎"
+        except Exception:
+            pass
+
+    if extracted_text:
+        extracted_urls = re.findall(r"https?://[^\s\)\]\>\"']+", extracted_text)
+
+    # 評估圖片是否「資訊不足、難以判斷」
+    missing_reasons = list(quality_notes)
+    if len(extracted_text.strip()) < 12 and not vision_summary:
+        missing_reasons.append(
+            "無法從截圖中自動萃取出足夠的文字或完整網址（可能是純照片、截圖裁切過小，或本機尚未啟用 OCR／視覺模型）。"
+        )
+
+    needs_more_info = len(missing_reasons) > 0 and len(extracted_text.strip()) < 15
+
+    return {
+        "width": width,
+        "height": height,
+        "engine_used": engine_used,
+        "extracted_text": extracted_text,
+        "vision_summary": vision_summary,
+        "extracted_urls": extracted_urls,
+        "needs_more_info": needs_more_info,
+        "missing_reasons": missing_reasons
+    }
 
 
 def describe_site_purpose(
@@ -594,17 +745,26 @@ def describe_site_purpose(
     in_crypto: bool,
     in_shopping: bool,
     in_social: bool,
-    hit_brands: list[str]
+    hit_brands: list[str],
+    has_image_only: bool = False,
+    combined_text: str = ""
 ) -> str:
-    """
-    根據網域與結構特徵，用白話文介紹「這個網址是什麼用途的網站」。
-    """
     url_lower = full_url.lower()
+    txt_lower = combined_text.lower()
+
+    if has_image_only:
+        if any(k in txt_lower for k in ["交易所", "合約交易", "現貨", "usdt", "btc", "eth"]):
+            return "根據上傳截圖與說明內容，這是一則與**加密貨幣交易所／數位資產交易**相關的頁面或通報畫面，常見手法為標榜『低手續費、快速註冊、全天候客服』誘導入金。"
+        if any(k in txt_lower for k in ["飆股", "帶單", "內線", "老師", "群組", "保證獲利"]):
+            return "根據上傳截圖與說明內容，這是一則**投資群組／老師帶單**相關畫面，通常透過社群軟體拉人入群並誘導匯款或操作假平台。"
+        if any(k in txt_lower for k in ["空投", "airdrop", "permit", "助記詞", "私鑰", "錢包"]):
+            return "根據上傳截圖與說明內容，這是一則**Web3 錢包／空投授權**相關畫面，須嚴防惡意合約授權或竊取助記詞之釣魚陷阱。"
+        return "這是一份**純截圖通報紀錄**，系統已結合您提供的截圖與文字說明進行風險檢視。"
 
     if "findbiz.nat.gov.tw" in hostname:
         return "這是經濟部商業發展署『商工登記公示資料查詢服務』官方頁面，用途是查詢台灣公司行號、統編與商業登記狀態，常用於核實投資公司或機構是否合法立案。"
     if is_gov:
-        return f"這是政府官方機關或公共服務網站（`{reg_domain}`），通常用於政策公告、行政申辦或官方資料查證，民眾常藉此核實機構真偽。"
+        return f"這是政府官方機關或公共服務網站（`{reg_domain}`），通常用於政策公告、行政申辦或官方資料查證。"
     if is_edu:
         return f"這是大專院校或學術教育機構網站（`{reg_domain}`），用於教學研究、校園行政或教育資源發布。"
     if is_shortener:
@@ -615,7 +775,7 @@ def describe_site_purpose(
             f"常見於活動導流頁，但也高度可能是偽裝成官方客服、空投領獎或投資登入頁的釣魚網站。"
         )
     if in_tw_stock:
-        return f"這是台灣證券、銀行或金融投資相關官方／合規網站（`{reg_domain}`），主要提供台股行情、公開資訊查詢、金融業務或證券交易服務。"
+        return f"這是台灣證券、銀行或金融投資相關官方／合規網站（`{reg_domain}`），主要提供台股行情、公開資訊查詢或證券交易服務。"
     if in_us_stock:
         return f"這是美股市場、海外券商或國際財經資訊網站（`{reg_domain}`），主要提供美股與 ETF 報價、金融監管查詢或海外投資交易服務。"
     if in_crypto:
@@ -632,13 +792,17 @@ def describe_site_purpose(
     return f"這是一般公開網頁或資訊入口連結（主網域：`{reg_domain}`），可能為企業官網、資訊文章或活動頁面，在輸入帳號密碼、個資或連接錢包前建議先核對來源。"
 
 
-def analyze_url_comprehensive(raw_url: str, comment: str = "") -> dict:
-    full_url = normalize_url(raw_url)
-    parsed = urlparse(full_url)
-    hostname = (parsed.hostname or "").lower()
-    path_and_query = f"{parsed.path}?{parsed.query}".lower()
-    reg_domain = extract_registered_domain(hostname)
-    comment_lower = (comment or "").lower()
+def analyze_url_comprehensive(raw_url: str, comment: str = "", image_info: dict | None = None) -> dict:
+    has_url = bool(raw_url.strip())
+    full_url = normalize_url(raw_url) if has_url else ""
+    parsed = urlparse(full_url) if has_url else None
+    hostname = (parsed.hostname or "").lower() if parsed else ""
+    path_and_query = f"{parsed.path}?{parsed.query}".lower() if parsed else ""
+    reg_domain = extract_registered_domain(hostname) if hostname else "純圖片／無網址通報"
+
+    img_text = (image_info or {}).get("extracted_text", "")
+    combined_text = f"{comment}\n{img_text}".strip()
+    comment_lower = combined_text.lower()
 
     tw_stock_trusted = {
         "twse.com.tw", "tpex.org.tw", "mops.twse.com.tw", "tdcc.com.tw",
@@ -679,7 +843,9 @@ def analyze_url_comprehensive(raw_url: str, comment: str = "") -> dict:
     in_social = reg_domain in social_trusted
 
     domain_category = "🌐 一般網站 / 綜合連結"
-    if is_gov:
+    if not has_url:
+        domain_category = "🖼️ 截圖證據 / 情境通報"
+    elif is_gov:
         domain_category = "🏛️ 政府機關 / 官方查詢網站"
     elif is_edu:
         domain_category = "🎓 學術教育機構網站"
@@ -696,91 +862,90 @@ def analyze_url_comprehensive(raw_url: str, comment: str = "") -> dict:
     elif in_social:
         domain_category = "💬 社群媒體 / 通訊平台"
 
-    score = 10
+    score = 15 if not has_url else 10
     reasons = []
-
-    if is_gov:
-        score -= 10
-        reasons.append(f"命中政府官方網域（{reg_domain}），屬官方查證或公共服務網站。")
-    elif is_edu:
-        score -= 8
-        reasons.append(f"命中學術教育網域（{reg_domain}），屬學校或教育機構官方站台。")
-    elif in_tw_stock:
-        score -= 10
-        reasons.append(f"命中台股／證券常見合法網域（{reg_domain}），請仍留意是否為仿冒子網域或非官方導流頁。")
-    elif in_us_stock:
-        score -= 10
-        reasons.append(f"命中美股／金融常見合法網域（{reg_domain}），請確認是否為官方主站。")
-    elif in_crypto:
-        score -= 5
-        reasons.append(f"命中加密貨幣／區塊鏈常見平台網域（{reg_domain}），推廣或活動連結仍須核對是否為官方網域。")
-    elif in_shopping:
-        score -= 5
-        reasons.append(f"命中常見電商購物平台網域（{reg_domain}），若為賣家私訊提供之結帳頁仍須確認網址拼字。")
-    elif in_social:
-        reasons.append(f"命中常見社群／通訊平台網域（{reg_domain}），社群貼文或群組邀請本身不代表背書，須留意內容話術。")
-
-    if not hostname or "." not in hostname:
-        score += 40
-        reasons.append("網址主機名稱格式不完整或缺少頂級網域（TLD）。")
-
-    if re.match(r"^\d{1,3}(\.\d{1,3}){3}$", hostname):
-        score += 45
-        reasons.append("直接使用 IP 位址而非網域名稱，釣魚或惡意跳轉風險較高。")
-
-    if "xn--" in hostname:
-        score += 45
-        reasons.append("偵測到 Punycode（xn--）國際化網域編碼，常見於視覺相似字元仿冒（同形異義字釣魚）。")
-
-    all_trusted = tw_stock_trusted | us_stock_trusted | crypto_trusted | shopping_trusted | social_trusted
-    hyphen_count = hostname.count("-")
-    if hyphen_count >= 2:
-        score += 25
-        reasons.append(f"網域包含多個連字號（共 {hyphen_count} 個 '-'），常見於仿冒品牌或假冒活動網域。")
-    elif hyphen_count == 1 and reg_domain not in all_trusted and not is_gov:
-        score += 12
-        reasons.append("網域包含連字號 '-'，建議核對是否為刻意拼湊的仿冒網域。")
-
-    if len(hostname) >= 32:
-        score += 15
-        reasons.append("網域名稱過長，可能夾帶多餘字詞混淆視聽。")
-
-    high_risk_tlds = (".xyz", ".top", ".click", ".vip", ".loan", ".gq", ".tk", ".ml", ".ga", ".cf", ".shop", ".live", ".icu", ".cyou")
-    if is_shortener:
-        score += 25
-        reasons.append(f"使用短網址服務（{reg_domain}），實際最終跳轉網址被隱藏，點擊前宜謹慎。")
-    elif any(hostname.endswith(tld) for tld in high_risk_tlds):
-        score += 25
-        reasons.append("使用較常見於促銷、免洗或高風險活動的網域後綴。")
-
-    brand_impersonation_terms = [
-        "uniswap", "metamask", "binance", "okx", "bybit", "coinbase", "trustwallet",
-        "yuanta", "fubon", "cathay", "esun", "ctbc", "kgi", "sinopac", "twse",
-        "schwab", "fidelity", "robinhood", "interactivebrokers", "nasdaq", "shopee", "momo"
-    ]
     hit_brands = []
-    if reg_domain not in all_trusted and not is_gov:
-        hit_brands = [b for b in brand_impersonation_terms if b in hostname]
-        if hit_brands:
-            score += 35
-            reasons.append(f"非官方主網域卻包含知名金融／交易平台名稱（{', '.join(hit_brands)}），高度疑似仿冒釣魚網域。")
 
-    suspicious_url_keywords = [
-        "airdrop", "claim", "free-crypto", "connect-wallet", "verify-account",
-        "wallet-fix", "reward", "bonus", "vip-stock", "insider", "ipo-alloc",
-        "login-verify", "seed", "mnemonic", "private-key", "unlock"
-    ]
-    hit_url_kw = [kw for kw in suspicious_url_keywords if kw in full_url.lower()]
-    if hit_url_kw:
-        score += min(35, 15 * len(hit_url_kw))
-        reasons.append(f"網址或參數包含高風險誘餌／驗證詞彙（{', '.join(hit_url_kw)}）。")
+    if has_url:
+        if is_gov:
+            score -= 10
+            reasons.append(f"命中政府官方網域（{reg_domain}），屬官方查證或公共服務網站。")
+        elif is_edu:
+            score -= 8
+            reasons.append(f"命中學術教育網域（{reg_domain}），屬學校或教育機構官方站台。")
+        elif in_tw_stock:
+            score -= 10
+            reasons.append(f"命中台股／證券常見合法網域（{reg_domain}），請仍留意是否為仿冒子網域或非官方導流頁。")
+        elif in_us_stock:
+            score -= 10
+            reasons.append(f"命中美股／金融常見合法網域（{reg_domain}），請確認是否為官方主站。")
+        elif in_crypto:
+            score -= 5
+            reasons.append(f"命中加密貨幣／區塊鏈常見平台網域（{reg_domain}），推廣或活動連結仍須核對是否為官方網域。")
+        elif in_shopping:
+            score -= 5
+            reasons.append(f"命中常見電商購物平台網域（{reg_domain}），若為賣家私訊提供之結帳頁仍須確認網址拼字。")
+        elif in_social:
+            reasons.append(f"命中常見社群／通訊平台網域（{reg_domain}），社群貼文或群組邀請本身不代表背書，須留意內容話術。")
+
+        if re.match(r"^\d{1,3}(\.\d{1,3}){3}$", hostname):
+            score += 45
+            reasons.append("直接使用 IP 位址而非網域名稱，釣魚或惡意跳轉風險較高。")
+
+        if "xn--" in hostname:
+            score += 45
+            reasons.append("偵測到 Punycode（xn--）國際化網域編碼，常見於視覺相似字元仿冒（同形異義字釣魚）。")
+
+        all_trusted = tw_stock_trusted | us_stock_trusted | crypto_trusted | shopping_trusted | social_trusted
+        hyphen_count = hostname.count("-")
+        if hyphen_count >= 2:
+            score += 25
+            reasons.append(f"網域包含多個連字號（共 {hyphen_count} 個 '-'），常見於仿冒品牌或假冒活動網域。")
+        elif hyphen_count == 1 and reg_domain not in all_trusted and not is_gov:
+            score += 12
+            reasons.append("網域包含連字號 '-'，建議核對是否為刻意拼湊的仿冒網域。")
+
+        if len(hostname) >= 32:
+            score += 15
+            reasons.append("網域名稱過長，可能夾帶多餘字詞混淆視聽。")
+
+        high_risk_tlds = (".xyz", ".top", ".click", ".vip", ".loan", ".gq", ".tk", ".ml", ".ga", ".cf", ".shop", ".live", ".icu", ".cyou", ".ljs")
+        if is_shortener:
+            score += 25
+            reasons.append(f"使用短網址服務（{reg_domain}），實際最終跳轉網址被隱藏，點擊前宜謹慎。")
+        elif any(hostname.endswith(tld) for tld in high_risk_tlds):
+            score += 30
+            reasons.append("使用較常見於免洗、促銷或高風險活動的非常見網域後綴。")
+
+        brand_impersonation_terms = [
+            "uniswap", "metamask", "binance", "okx", "bybit", "coinbase", "trustwallet",
+            "yuanta", "fubon", "cathay", "esun", "ctbc", "kgi", "sinopac", "twse",
+            "schwab", "fidelity", "robinhood", "interactivebrokers", "nasdaq", "shopee", "momo"
+        ]
+        if reg_domain not in all_trusted and not is_gov:
+            hit_brands = [b for b in brand_impersonation_terms if b in hostname]
+            if hit_brands:
+                score += 35
+                reasons.append(f"非官方主網域卻包含知名金融／交易平台名稱（{', '.join(hit_brands)}），高度疑似仿冒釣魚網域。")
+
+        suspicious_url_keywords = [
+            "airdrop", "claim", "free-crypto", "connect-wallet", "verify-account",
+            "wallet-fix", "reward", "bonus", "vip-stock", "insider", "ipo-alloc",
+            "login-verify", "seed", "mnemonic", "private-key", "unlock"
+        ]
+        hit_url_kw = [kw for kw in suspicious_url_keywords if kw in full_url.lower()]
+        if hit_url_kw:
+            score += min(35, 15 * len(hit_url_kw))
+            reasons.append(f"網址或參數包含高風險誘餌／驗證詞彙（{', '.join(hit_url_kw)}）。")
 
     scam_comment_patterns = [
         ("保證獲利", 20), ("穩賺", 20), ("零風險", 20), ("內線", 25),
         ("飆股", 20), ("明牌", 18), ("帶單", 25), ("老師", 15),
         ("群組", 12), ("line", 10), ("空投", 15), ("助記詞", 35),
         ("私鑰", 35), ("無限授權", 30), ("permit", 20), ("抽籤中籤", 20),
-        ("代操", 25), ("入金", 18), ("出金困難", 30), ("凍結", 25)
+        ("代操", 25), ("入金", 18), ("出金困難", 30), ("凍結", 25),
+        ("快速註冊", 18), ("立即開戶", 18), ("合約交易", 15), ("全天候客服", 12),
+        ("金管會確認", 35), ("高風險訊息", 35), ("網路詐騙通報", 30)
     ]
     hit_comment_kw = []
     for phrase, pts_add in scam_comment_patterns:
@@ -788,11 +953,25 @@ def analyze_url_comprehensive(raw_url: str, comment: str = "") -> dict:
             score += pts_add
             hit_comment_kw.append(phrase)
     if hit_comment_kw:
-        reasons.append(f"留言或連結語意出現常見投資／釣魚話術線索（{', '.join(hit_comment_kw)}）。")
+        reasons.append(f"截圖文字或留言出現高風險投資／交易所／官方通報線索（{', '.join(hit_comment_kw)}）。")
 
     score = max(0, min(100, score))
 
-    if score >= 65:
+    # 判斷是否「資訊太少導致難以精準分析」，主動要求使用者補充
+    needs_clarification = False
+    clarification_prompts = []
+    if image_info and image_info.get("needs_more_info") and not has_url and len(comment.strip()) < 15:
+        needs_clarification = True
+        clarification_prompts.extend(image_info.get("missing_reasons", []))
+        clarification_prompts.append("建議補充：(1) 對方傳送的完整或部分網址／LINE ID；(2) 對話或宣傳文案內容；(3) 對方是否要求轉帳、入金或簽署錢包授權。")
+    elif not has_url and not image_info and len(comment.strip()) < 15:
+        needs_clarification = True
+        clarification_prompts.append("目前提供的描述過短，請補充網址、截圖或更完整的對話／平台說明，以便精準判斷風險。")
+
+    if needs_clarification:
+        badge = "🟡 資訊不足 / 難以單憑目前畫面判定（請補充線索）"
+        level_label = "需補充資訊"
+    elif score >= 65:
         badge = f"🔴 高風險釣魚 / 詐騙預警 (風險指數: {score}/100)"
         level_label = "高風險"
     elif score >= 35:
@@ -817,18 +996,23 @@ def analyze_url_comprehensive(raw_url: str, comment: str = "") -> dict:
         in_crypto=in_crypto,
         in_shopping=in_shopping,
         in_social=in_social,
-        hit_brands=hit_brands
+        hit_brands=hit_brands,
+        has_image_only=(not has_url),
+        combined_text=combined_text
     )
 
     return {
-        "normalized_url": full_url,
-        "reg_domain": reg_domain or "未知網域",
+        "normalized_url": full_url if has_url else "（純截圖通報・未提供完整網址）",
+        "reg_domain": reg_domain,
         "category": domain_category,
         "purpose_intro": purpose_intro,
         "score": score,
         "badge": badge,
         "level_label": level_label,
-        "reasons": reasons
+        "reasons": reasons,
+        "needs_clarification": needs_clarification,
+        "clarification_prompts": clarification_prompts,
+        "image_info": image_info
     }
 
 
@@ -908,7 +1092,7 @@ with st.expander("📊 【點我展開】查看詳細資安防禦等級、同儕
     * **累積學習積分**：`{st.session_state.user_points} 點 Coins`
     * **當前資安素養階級**：`{level_str}`
     * **即時同儕防禦排名**：`{rank_str}`
-    * **積分獲取攻略**：完成短影音隨堂測驗（`+50 點`/單元）、提交防詐網址審核通報（`+100 點`/次）、開啟幸運餅乾盲盒（`+30 點`/次）
+    * **積分獲取攻略**：完成短影音隨堂測驗（`+50 點`/單元）、提交防詐網址／截圖審核通報（`+100 點`/次）、開啟幸運餅乾盲盒（`+30 點`/次）
     """)
 
 st.markdown("---")
@@ -921,6 +1105,13 @@ menu = st.sidebar.radio("請選擇互動專區：", [
     "🥠 幸運餅乾盲盒開箱",
     "👥 團隊成員與 WBS 分工"
 ])
+
+with st.sidebar.expander("⚙️ 進階視覺辨識設定（選填）"):
+    gemini_vision_key = st.text_input(
+        "Gemini API Key（啟用 AI 看圖識詐）：",
+        type="password",
+        placeholder="選填，未填仍可使用本機 OCR 與關鍵字分析"
+    )
 
 # 1. 核心總覽
 if menu == "🏠 專題核心與數位資產素養總覽":
@@ -953,15 +1144,15 @@ if menu == "🏠 專題核心與數位資產素養總覽":
     with col_c1:
         st.markdown("### 🎬 模組一：直立式短影音微學習")
         st.info("參考刑事警察局與網紅合製之《30秒虛擬貨幣詐騙out！》概念，將複雜區塊鏈資安拆解為短影音，搭配闖關式隨堂測驗與防刷分機制。")
-        st.markdown("### 🔍 模組二：社群防詐網址智慧審核牆")
-        st.warning("支援台股、美股、加密貨幣、政府查證與各類連結的多維度風險分析，自動介紹網站用途並說明風險依據。")
+        st.markdown("### 🔍 模組二：社群防詐網址與截圖智慧審核牆")
+        st.warning("支援網址與現場截圖雙軌分析！自動辨識網站用途與畫面文字，若截圖線索不足還會主動引導補充資訊。")
     with col_c2:
         st.markdown("### 🥠 模組三：Web3 幸運餅乾盲盒開箱")
         st.info("結合抽卡開箱動效與盲盒機制，每位訪客每日享有 3 次抽獎機會，獲得專屬防禦護身符卡片與積分獎勵。")
         st.markdown("### 👥 模組四：動態訪客身分與積分排位")
         st.warning("系統自動隨機生成專屬訪客代號，並根據累積積分動態計算資安防禦素養等級與同儕排位。")
 
-# 2. 短影音學習（關卡按鈕列 + 答對出現情緒價值動畫卡與「前往下一題」按鈕）
+# 2. 短影音學習
 elif menu == "🎬 短影音微學習專區":
     st.header("🎬 直立式短影音微學習與隨堂測驗專區")
     st.write("參考國家打詐政策與刑事局《30秒虛擬貨幣詐騙out！》宣導精神，完成每關短影音學習與隨堂測驗即可領取 **+50 Coins** 並解鎖下一關！")
@@ -1120,82 +1311,119 @@ elif menu == "🎬 短影音微學習專區":
             "• **防刷分保護**：已通關單元會自動鎖定積分發放，不可重複刷分，確保學習紀錄真實有效。"
         )
 
-# 3. 防詐動態牆（新增：自動辨識網站用途並白話介紹）
+# 3. 防詐動態牆（支援純圖片分析＋資訊不足要求補充）
 elif menu == "🔍 防詐網址審核與留言牆":
     st.header("🔍 社群防詐網址審核與實況截圖留言牆")
-    st.write("支援**台股、美股、加密貨幣、政府查詢、購物／社群與各類連結**！輸入網址後，系統會先介紹**「這是什麼用途的網站」**，再拆解風險指數與判斷依據。")
+    st.write("支援**網址審核**與**截圖直接上傳分析**！就算手邊沒有完整網址，也能直接上傳截圖讓系統解析；若截圖過於模糊或線索不足，系統會主動提示您需要補充哪些資訊。")
 
     with st.expander("ℹ️ 查看大範圍審核涵蓋項目與指標說明"):
         st.markdown("""
-        * **自動辨識與用途介紹**：能辨識政府機關（`.gov.tw`）、台股／證券金融、美股／海外券商、加密貨幣／Web3、電商購物、社群平台、短網址或疑似仿冒釣魚網站，並用白話文說明該網站的常見用途。
-        * **多維度風險拆解**：
-          1. **網域與註冊主機**：辨識主網域、Punycode（`xn--`）、多連字號、IP 位址或短網址跳轉。
-          2. **仿冒品牌與路徑關鍵字**：偵測非官方網域卻含知名平台名稱，或網址帶有誘導領取／驗證字詞。
-          3. **留言語意線索**：比對「保證獲利、穩賺、內線、飆股、帶單、助記詞、無限授權」等高風險話術。
+        * **雙軌輸入模式**：可同時輸入網址＋截圖，也可**只上傳截圖（網址留空）**直接進行圖片內容與情境分析。
+        * **圖片解析與主動追問機制**：系統會檢查截圖清晰度並萃取畫面文字（或透過側邊欄選填的 Gemini API Key 進行視覺理解）；若畫面線索不足以判斷，會列出具體問題引導補充。
+        * **多維度風險指標**：涵蓋政府查詢（`.gov.tw`）、台美股券商、加密貨幣交易所、短網址、仿冒網域與高風險話術比對。
         """)
 
     with st.form("report_form", clear_on_submit=True):
-        st.subheader("🚨 提交新網址審核與留言通報")
+        st.subheader("🚨 提交網址或截圖進行智慧審核")
         input_url = st.text_input(
-            "輸入要審核的網址 (URL)：",
-            placeholder="例如：https://findbiz.nat.gov.tw/fts/company/03559500 或 https://fake-uniswap-airdrop.com"
+            "輸入要審核的網址 (若只有截圖而無完整網址，可留空)：",
+            placeholder="例如：https://findbiz.nat.gov.tw/fts/company/03559500（沒有完整網址可不填）"
+        )
+        uploaded_file = st.file_uploader(
+            "上傳詐騙或可疑網頁截圖 (支援 PNG/JPG，可直接針對圖片進行分析)：",
+            type=["png", "jpg", "jpeg"]
         )
         input_comment = st.text_area(
-            "防詐心得留言 / 現場狀況說明：",
-            placeholder="例如：群組老師傳連結說台股飆股內線、美股保證獲利，或想查詢這間公司是否合法..."
+            "防詐心得留言 / 補充說明 (若截圖文字較少，建議在此補充對話或平台背景)：",
+            placeholder="例如：這張截圖是網路詐騙通報查詢網的 Rustp 交易所案件，標榜 USDT/BTC 合約交易、30秒快速註冊..."
         )
-        uploaded_file = st.file_uploader("上傳詐騙現場截圖 (選填，支援 PNG/JPG)：", type=["png", "jpg", "jpeg"])
 
-        submitted = st.form_submit_button("🤖 執行多維度網址審核並發布貼文 (賺取 +100 積分)")
+        submitted = st.form_submit_button("🤖 執行網址／截圖智慧審核 (完整分析可賺取 +100 積分)")
 
         if submitted:
             clean_url = input_url.strip()
             clean_comment = input_comment.strip()
 
-            if len(clean_url) < 4:
-                st.error("⚠️ 請輸入有效的完整網址（至少 4 個字元）！")
+            if not clean_url and uploaded_file is None:
+                st.error("⚠️ 請至少輸入「網址」或「上傳一張截圖」其中一項，系統才能幫您分析喔！")
             else:
-                analysis = analyze_url_comprehensive(clean_url, clean_comment)
-                auto_risk = analysis["badge"]
+                url_ok = True
+                url_err = ""
+                if clean_url:
+                    url_ok, url_err = is_valid_url_input(clean_url)
 
-                saved_image_path = None
-                if uploaded_file is not None:
-                    ext = os.path.splitext(uploaded_file.name)[1].lower()
-                    if ext not in [".png", ".jpg", ".jpeg"]:
-                        ext = ".png"
-                    filename = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{random.randint(1000, 9999)}{ext}"
-                    saved_image_path = os.path.join(UPLOAD_DIR, filename)
-                    with open(saved_image_path, "wb") as f:
-                        f.write(uploaded_file.getbuffer())
+                if not url_ok:
+                    st.error(f"⚠️ {url_err}")
+                else:
+                    saved_image_path = None
+                    image_info = None
+                    if uploaded_file is not None:
+                        img_bytes = uploaded_file.getvalue()
+                        ext = os.path.splitext(uploaded_file.name)[1].lower()
+                        if ext not in [".png", ".jpg", ".jpeg"]:
+                            ext = ".png"
+                        filename = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{random.randint(1000, 9999)}{ext}"
+                        saved_image_path = os.path.join(UPLOAD_DIR, filename)
+                        with open(saved_image_path, "wb") as f:
+                            f.write(img_bytes)
 
-                detail_comment = (
-                    f"{clean_comment if clean_comment else '無額外留言說明。'}\n\n"
-                    f"**[網站用途介紹]** {analysis['purpose_intro']}\n\n"
-                    f"**[系統分析摘要]** 領域：{analysis['category']}｜主網域：`{analysis['reg_domain']}`\n\n"
-                    f"**[判斷依據與建議]** " + "；".join(analysis["reasons"])
-                )
+                        image_info = analyze_uploaded_image(img_bytes, uploaded_file.name, gemini_vision_key)
 
-                add_wall_post(
-                    url=analysis["normalized_url"],
-                    comment=detail_comment,
-                    risk=auto_risk,
-                    reporter=st.session_state.user_id,
-                    image_path=saved_image_path
-                )
-                st.session_state.user_points += 100
-                st.session_state.last_url_analysis = analysis
-                st.rerun()
+                    analysis = analyze_url_comprehensive(clean_url, clean_comment, image_info=image_info)
+                    st.session_state.last_url_analysis = analysis
 
-    # 提交後在上方顯示一張即時白話解說卡，讓使用者馬上看懂這個網址是什麼
+                    # 若系統判斷「資訊不足、難以分析」，先要求使用者補充，暫不寫入資料庫與發放積分
+                    if not analysis["needs_clarification"]:
+                        auto_risk = analysis["badge"]
+                        img_note_block = ""
+                        if image_info and image_info.get("extracted_text"):
+                            preview_txt = image_info["extracted_text"][:220].replace("\n", " ")
+                            img_note_block = f"\n\n**[圖片辨識摘要（{image_info['engine_used']}）]** {preview_txt}"
+
+                        detail_comment = (
+                            f"{clean_comment if clean_comment else '無額外留言說明。'}"
+                            f"{img_note_block}\n\n"
+                            f"**[網站／畫面用途介紹]** {analysis['purpose_intro']}\n\n"
+                            f"**[系統分析摘要]** 領域：{analysis['category']}｜主網域：`{analysis['reg_domain']}`\n\n"
+                            f"**[判斷依據與建議]** " + "；".join(analysis["reasons"])
+                        )
+
+                        add_wall_post(
+                            url=analysis["normalized_url"],
+                            comment=detail_comment,
+                            risk=auto_risk,
+                            reporter=st.session_state.user_id,
+                            image_path=saved_image_path
+                        )
+                        st.session_state.user_points += 100
+                    st.rerun()
+
+    # 提交後顯示即時分析結果（或主動要求補充的引導卡片）
     if st.session_state.last_url_analysis:
         res = st.session_state.last_url_analysis
-        st.success(
-            f"✅ **最新審核完成（+100 Coins 已入帳）！**\n\n"
-            f"• **判斷結果**：{res['badge']}\n\n"
-            f"• **這是什麼網站（用途介紹）**：{res['purpose_intro']}\n\n"
-            f"• **領域分類與主網域**：{res['category']}（`{res['reg_domain']}`）\n\n"
-            f"• **判斷依據**：" + "；".join(res["reasons"])
-        )
+        if res.get("needs_clarification"):
+            prompts_md = "\n".join(f"  - {p}" for p in res.get("clarification_prompts", []))
+            st.warning(
+                f"🤔 **截圖資訊目前較難完整判斷，請幫忙多補充一點線索！**\n\n"
+                f"• **系統偵測狀態**：{res['badge']}\n\n"
+                f"• **為什麼難以判斷 & 需要您補充的內容**：\n{prompts_md}\n\n"
+                f"👉 請在上方表單的「補充說明」欄位貼上畫面文字或背景情境後再按一次送出，即可完成精準分析並領取 `+100 Coins`！"
+            )
+        else:
+            img_info = res.get("image_info")
+            img_line = ""
+            if img_info:
+                extracted_preview = (img_info.get("extracted_text") or "已附截圖佐證")[:240]
+                img_line = f"\n\n• **圖片分析結果（{img_info['engine_used']}）**：{extracted_preview}"
+
+            st.success(
+                f"✅ **最新審核完成（+100 Coins 已入帳）！**\n\n"
+                f"• **判斷結果**：{res['badge']}\n\n"
+                f"• **這是什麼網站／畫面（用途介紹）**：{res['purpose_intro']}\n\n"
+                f"• **領域分類與主網域**：{res['category']}（`{res['reg_domain']}`）"
+                f"{img_line}\n\n"
+                f"• **判斷依據**：" + "；".join(res["reasons"])
+            )
 
     st.markdown("---")
     st.subheader("🔥 全校防詐動態與審核通報牆（完整公開列表）")
@@ -1211,11 +1439,11 @@ elif menu == "🔍 防詐網址審核與留言牆":
 
         st.markdown(f"### 📌 通報紀錄 #{idx} ({reporter_id}) — {created_at}")
         if "高風險" in risk_badge:
-            st.error(f"**審核結果狀態：** {risk_badge}\n\n**檢測網址：** `{post['url']}`")
+            st.error(f"**審核結果狀態：** {risk_badge}\n\n**檢測對象：** `{post['url']}`")
         elif "低風險" in risk_badge or "合法" in risk_badge:
-            st.success(f"**審核結果狀態：** {risk_badge}\n\n**檢測網址：** `{post['url']}`")
+            st.success(f"**審核結果狀態：** {risk_badge}\n\n**檢測對象：** `{post['url']}`")
         else:
-            st.warning(f"**審核結果狀態：** {risk_badge}\n\n**檢測網址：** `{post['url']}`")
+            st.warning(f"**審核結果狀態：** {risk_badge}\n\n**檢測對象：** `{post['url']}`")
 
         st.markdown(f"💬 **使用者留言與分析說明**：\n> {comment_text.replace(chr(10), chr(10) + '> ')}")
         if img_path and os.path.exists(img_path):
