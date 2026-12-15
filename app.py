@@ -26,10 +26,10 @@ st.markdown("""
         font-size: 17px !important;
     }
 
-    /* 放大一般段落、列表、標籤與輸入文字 */
     p, li, label, .stMarkdown, .stText, div[data-testid="stMarkdownContainer"] p, div[data-testid="stMarkdownContainer"] li {
         font-size: 17.5px !important;
         line-height: 1.72 !important;
+        overflow-wrap: break-word !important;
     }
 
     h1 {
@@ -42,7 +42,6 @@ st.markdown("""
         font-size: 1.45rem !important;
     }
 
-    /* 側邊欄字體放大 */
     section[data-testid="stSidebar"] * {
         font-size: 16.5px !important;
     }
@@ -52,7 +51,6 @@ st.markdown("""
         font-size: 1.4rem !important;
     }
 
-    /* 輸入框與下拉選單文字放大 */
     input, textarea, div[data-baseweb="select"] > div {
         border-radius: 14px !important;
         font-size: 16.5px !important;
@@ -63,6 +61,7 @@ st.markdown("""
         border: 1px solid rgba(255, 255, 255, 0.12) !important;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
         transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+        overflow-wrap: break-word !important;
     }
     div[data-testid="stAlert"]:hover {
         transform: translateY(-3px);
@@ -74,15 +73,15 @@ st.markdown("""
         color: white !important;
         border: none !important;
         border-radius: 999px !important;
-        padding: 0.72rem 1.8rem !important;
-        font-size: 17px !important;
+        padding: 0.65rem 1.35rem !important;
+        font-size: 16.5px !important;
         font-weight: 700 !important;
-        letter-spacing: 0.5px !important;
+        letter-spacing: 0.4px !important;
         box-shadow: 0 6px 20px rgba(236, 72, 153, 0.35) !important;
         transition: all 0.25s ease !important;
     }
     .stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover {
-        transform: scale(1.04) translateY(-2px) !important;
+        transform: scale(1.03) translateY(-2px) !important;
         box-shadow: 0 10px 26px rgba(99, 102, 241, 0.55) !important;
     }
 
@@ -152,6 +151,37 @@ st.markdown("""
         font-weight: 800;
         color: #ffffff;
     }
+
+    .stage-header-card {
+        background: linear-gradient(135deg, rgba(49, 46, 129, 0.85) 0%, rgba(30, 41, 59, 0.9) 100%);
+        border: 1px solid rgba(129, 140, 248, 0.45);
+        border-radius: 20px;
+        padding: 18px 22px;
+        margin: 14px 0 18px 0;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .stage-badge {
+        display: inline-block;
+        background: rgba(99, 102, 241, 0.35);
+        border: 1px solid rgba(165, 180, 252, 0.45);
+        color: #e0e7ff;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+    .stage-title {
+        font-size: 1.38rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 6px;
+    }
+    .stage-desc {
+        font-size: 1.05rem;
+        color: #cbd5e1;
+        line-height: 1.65;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -161,9 +191,6 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
 def render_cookie_popup_effect(card: dict, draw_seq: int):
-    """
-    使用獨立 HTML/CSS/JS 元件渲染「一抽即跳出」的盲盒裂開與卡片彈跳光效（字體放大版）。
-    """
     tier = html.escape(card["tier"])
     buff = html.escape(card["buff"])
     title = html.escape(card["title"])
@@ -577,6 +604,8 @@ if 'latest_cookie' not in st.session_state:
 
 if 'completed_units' not in st.session_state:
     st.session_state.completed_units = []
+if 'current_unit_idx' not in st.session_state:
+    st.session_state.current_unit_idx = 0
 
 # 頂部 Hero 漸層主視覺橫幅
 st.markdown("""
@@ -675,7 +704,7 @@ if menu == "🏠 專題核心與數位資產素養總覽":
     col_c1, col_c2 = st.columns(2)
     with col_c1:
         st.markdown("### 🎬 模組一：直立式短影音微學習")
-        st.info("參考刑事警察局與網紅合製之《30秒虛擬貨幣詐騙out！》概念，將複雜區塊鏈資安拆解為短影音，搭配防刷分隨堂測驗機制，解決傳統政宣過於枯燥的痛點。")
+        st.info("參考刑事警察局與網紅合製之《30秒虛擬貨幣詐騙out！》概念，將複雜區塊鏈資安拆解為短影音，搭配闖關式隨堂測驗與防刷分機制。")
         st.markdown("### 🔍 模組二：社群防詐網址智慧審核牆")
         st.warning("支援台股、美股、加密貨幣與一般連結的多維度風險分析，並結合留言與截圖上傳，透過資料庫保存通報紀錄。")
     with col_c2:
@@ -684,81 +713,157 @@ if menu == "🏠 專題核心與數位資產素養總覽":
         st.markdown("### 👥 模組四：動態訪客身分與積分排位")
         st.warning("系統自動隨機生成專屬訪客代號，並根據累積積分動態計算資安防禦素養等級與同儕排位。")
 
-# 2. 短影音學習
+# 2. 短影音學習（關卡按鈕列 + 答對出現「前往下一題」按鈕）
 elif menu == "🎬 短影音微學習專區":
     st.header("🎬 直立式短影音微學習與隨堂測驗專區")
-    st.write("參考國家打詐政策與刑事局《30秒虛擬貨幣詐騙out！》宣導精神，觀看下方防詐短片後，必須完成**隨堂防詐情境測驗**！答對即可獲得積分，每個單元限通關一次，杜絕重複刷分。")
-    
-    col_v1, col_v2 = st.columns([1.2, 0.8])
-    with col_v1:
-        st.markdown("### 📱 30秒防詐微影音播放器與測驗")
-        
-        with st.container():
-            unit_choice = st.selectbox("🎯 選擇學習單元：", [
-                "單元 1：30秒虛擬貨幣詐騙out！(刑事局聯名宣導)",
-                "單元 2：助記詞絕對不上雲端！",
-                "單元 3：識別 Discord 假官方空投",
-                "單元 4：小心 Permit2 無限授權合約",
-                "單元 5：私鑰保管與硬體錢包安全"
-            ])
-            
-            if "單元 1" in unit_choice:
-                u_key = "unit_1"
-                st.info("▶️ **[官方防詐短片播放中] 30秒虛擬貨幣詐騙out！**\n\n*核心觀念：內政部警政署刑事警察局與專業自媒體合作之 30 秒快節奏識詐短片，教您一眼識破虛擬貨幣假投資陷阱。*")
-                st.video("https://www.youtube.com/watch?v=kl5fjC2mrPE")
-                q_title = "隨堂考：根據 30 秒防詐短片與宣導，遇到宣稱『保證獲利、穩賺不賠』的虛擬貨幣投資群組，您應該？"
-                options = ["立刻投入小額資金試試看", "100% 是詐騙，應立即退出並封鎖檢舉", "把錢轉給群組管理員幫操作"]
-                correct_ans = "100% 是詐騙，應立即退出並封鎖檢舉"
-            elif "單元 2" in unit_choice:
-                u_key = "unit_2"
-                st.warning("▶️ **[微影音播放中] 助記詞絕對不上雲端**\n\n*核心觀念：私鑰與助記詞為資產完全控制權，絕對不可截圖存於手機相簿！*")
-                q_title = "隨堂考：如果朋友私訊跟你要助記詞幫忙解鎖錢包，你應該怎麼做？"
-                options = ["直接把助記詞截圖傳給他", "絕對不交出，助記詞等於資產所有權", "先轉 0.1 ETH 給他驗證"]
-                correct_ans = "絕對不交出，助記詞等於資產所有權"
-            elif "單元 3" in unit_choice:
-                u_key = "unit_3"
-                st.success("▶️ **[微影音播放中] 識別 Discord 假官方空投**\n\n*核心觀念：陌生私訊送免費空投 99% 具備釣魚惡意合約！*")
-                q_title = "隨堂考：在 Discord 收到陌生管理員私訊說你中了免費 NFT 空投，點擊連結即可領取，你應該？"
-                options = ["立刻點擊連結登入錢包領取", "不理會並檢舉，因為極高機率是釣魚合約", "把自己的 Discord 密碼告訴他"]
-                correct_ans = "不理會並檢舉，因為極高機率是釣魚合約"
-            elif "單元 4" in unit_choice:
-                u_key = "unit_4"
-                st.info("▶️ **[微影音播放中] 小心 Permit2 無限授權合約**\n\n*核心觀念：互動前使用 Etherscan 檢查授權額度。*")
-                q_title = "隨堂考：與不知名去中心化合約互動時，彈出無限授權請求，正確做法是？"
-                options = ["直接盲簽確認", "使用工具自訂修改為剛好需要的授權額度或拒絕", "把電腦重開機"]
-                correct_ans = "使用工具自訂修改為剛好需要的授權額度或拒絕"
-            else:
-                u_key = "unit_5"
-                st.success("▶️ **[微影音播放中] 私鑰保管與硬體錢包安全**\n\n*核心觀念：大額數位資產應存放於離線冷錢包。*")
-                q_title = "隨堂考：以下哪種方式存放私鑰或助記詞最安全？"
-                options = ["用筆抄在實體紙張上並妥善鎖在保險箱", "用手機拍照存在雲端相簿", "發到自己的 LINE 記事本"]
-                correct_ans = "用筆抄在實體紙張上並妥善鎖在保險箱"
+    st.write("參考國家打詐政策與刑事局《30秒虛擬貨幣詐騙out！》宣導精神，完成每關短影音學習與隨堂測驗即可領取 **+50 Coins** 並解鎖下一關！")
 
-            if u_key in st.session_state.completed_units:
-                st.success("✅ **【本單元測驗已通關】** 您已成功掌握此核心資安觀念！")
+    units_data = [
+        {
+            "key": "unit_1",
+            "short_label": "單元 1",
+            "title": "30秒虛擬貨幣詐騙out！(刑事局聯名宣導)",
+            "concept": "內政部警政署刑事警察局與專業自媒體合作之 30 秒快節奏識詐短片，教您一眼識破虛擬貨幣假投資陷阱。",
+            "video": "https://www.youtube.com/watch?v=kl5fjC2mrPE",
+            "q_title": "隨堂考：根據 30 秒防詐短片與宣導，遇到宣稱『保證獲利、穩賺不賠』的虛擬貨幣投資群組，您應該？",
+            "options": [
+                "立刻投入小額資金試試看",
+                "100% 是詐騙，應立即退出並封鎖檢舉",
+                "把錢轉給群組管理員幫操作"
+            ],
+            "correct": "100% 是詐騙，應立即退出並封鎖檢舉"
+        },
+        {
+            "key": "unit_2",
+            "short_label": "單元 2",
+            "title": "助記詞絕對不上雲端！",
+            "concept": "私鑰與助記詞代表資產的完全控制權，絕對不可截圖存於手機相簿、LINE 記事本或任何雲端硬碟！",
+            "video": None,
+            "q_title": "隨堂考：如果朋友私訊跟你要助記詞幫忙解鎖錢包，你應該怎麼做？",
+            "options": [
+                "直接把助記詞截圖傳給他",
+                "絕對不交出，助記詞等於資產所有權",
+                "先轉 0.1 ETH 給他驗證"
+            ],
+            "correct": "絕對不交出，助記詞等於資產所有權"
+        },
+        {
+            "key": "unit_3",
+            "short_label": "單元 3",
+            "title": "識別 Discord 假官方空投",
+            "concept": "陌生管理員私訊通知中獎或免費空投，99% 都是誘騙連接錢包並簽署惡意釣魚合約的陷阱！",
+            "video": None,
+            "q_title": "隨堂考：在 Discord 收到陌生管理員私訊說你中了免費 NFT 空投，點擊連結即可領取，你應該？",
+            "options": [
+                "立刻點擊連結登入錢包領取",
+                "不理會並檢舉，因為極高機率是釣魚合約",
+                "把自己的 Discord 密碼告訴他"
+            ],
+            "correct": "不理會並檢舉，因為極高機率是釣魚合約"
+        },
+        {
+            "key": "unit_4",
+            "short_label": "單元 4",
+            "title": "小心 Permit2 無限授權合約",
+            "concept": "簽署鏈上授權前務必看清授權額度與對象，避免一鍵「無限授權（Unlimited Approval）」讓駭客轉走全部代幣。",
+            "video": None,
+            "q_title": "隨堂考：與不知名去中心化合約互動時，彈出無限授權請求，正確做法是？",
+            "options": [
+                "直接盲簽確認",
+                "使用工具自訂修改為剛好需要的授權額度或拒絕",
+                "把電腦重開機"
+            ],
+            "correct": "使用工具自訂修改為剛好需要的授權額度或拒絕"
+        },
+        {
+            "key": "unit_5",
+            "short_label": "單元 5",
+            "title": "私鑰保管與硬體錢包安全",
+            "concept": "大額數位資產建議搭配離線硬體冷錢包管理，助記詞應以實體紙本或金屬板抄寫並妥善保存。",
+            "video": None,
+            "q_title": "隨堂考：以下哪種方式存放私鑰或助記詞最安全？",
+            "options": [
+                "用筆抄在實體紙張上並妥善鎖在保險箱",
+                "用手機拍照存在雲端相簿",
+                "發到自己的 LINE 記事本"
+            ],
+            "correct": "用筆抄在實體紙張上並妥善鎖在保險箱"
+        }
+    ]
+
+    # 橫向關卡快捷導覽按鈕列（取代原本下拉選單）
+    st.markdown("### 🗺️ 闖關單元地圖（點擊可自由切換關卡）")
+    nav_cols = st.columns(len(units_data))
+    for i, u in enumerate(units_data):
+        is_done = u["key"] in st.session_state.completed_units
+        is_curr = (i == st.session_state.current_unit_idx)
+        prefix = "✅" if is_done else ("▶" if is_curr else "🎯")
+        btn_label = f"{prefix} {u['short_label']}"
+        with nav_cols[i]:
+            if st.button(btn_label, key=f"nav_unit_{i}", use_container_width=True):
+                st.session_state.current_unit_idx = i
+                st.rerun()
+
+    st.markdown("---")
+
+    col_v1, col_v2 = st.columns([1.3, 0.7])
+    with col_v1:
+        curr_idx = st.session_state.current_unit_idx
+        curr_unit = units_data[curr_idx]
+        u_key = curr_unit["key"]
+
+        # 醒目的關卡標題卡片
+        st.markdown(f"""
+        <div class="stage-header-card">
+            <div class="stage-badge">📌 第 {curr_idx + 1} 關 / 共 {len(units_data)} 關</div>
+            <div class="stage-title">{curr_unit['title']}</div>
+            <div class="stage-desc">💡 <b>核心資安觀念：</b>{curr_unit['concept']}</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        if curr_unit["video"]:
+            st.video(curr_unit["video"])
+
+        # 判斷本關是否已答對通關
+        if u_key in st.session_state.completed_units:
+            st.success("🎉 **【本關測驗已通關】** 您已成功掌握此核心防詐觀念並領取 +50 Coins！")
+
+            # 答對後出現「前往下一題」按鈕
+            if curr_idx < len(units_data) - 1:
+                next_unit = units_data[curr_idx + 1]
+                if st.button(
+                    f"➡️ 前往下一題（第 {curr_idx + 2} 關：{next_unit['title']}）",
+                    key=f"next_btn_{u_key}",
+                    use_container_width=True
+                ):
+                    st.session_state.current_unit_idx = curr_idx + 1
+                    st.rerun()
             else:
-                st.markdown(f"**{q_title}**")
-                user_choice = st.radio("請選擇您的答案：", options, key=f"radio_{u_key}")
-                
-                if st.button("🚀 提交答案領取學習積分 (+50 Coins)", key=f"btn_{u_key}"):
-                    if user_choice == correct_ans:
-                        st.session_state.user_points += 50
-                        st.session_state.completed_units.append(u_key)
-                        st.balloons()
-                        st.success("🎉 **回答正確！** 恭喜獲得 +50 學習積分！")
-                        st.rerun()
-                    else:
-                        st.error("❌ **回答錯誤！** 請重新思考影片中的核心防禦觀念後再次作答。")
+                st.info("🏆 **太棒了！您已經完成全部 5 個單元的微學習闖關！** 可以前往「防詐網址審核與留言牆」或「幸運餅乾盲盒開箱」繼續體驗。")
+        else:
+            st.markdown(f"#### 📝 {curr_unit['q_title']}")
+            user_choice = st.radio("請選擇您的答案：", curr_unit["options"], key=f"radio_{u_key}")
+
+            if st.button("🚀 提交答案（答對賺取 +50 Coins）", key=f"submit_{u_key}"):
+                if user_choice == curr_unit["correct"]:
+                    st.session_state.user_points += 50
+                    st.session_state.completed_units.append(u_key)
+                    st.balloons()
+                    st.rerun()
+                else:
+                    st.error("❌ **回答錯誤！** 請再仔細看一次上方的核心資安觀念後重新選擇。")
 
     with col_v2:
-        st.markdown("### 📊 微學習成效與防刷分儀表板")
+        st.markdown("### 📊 闖關進度儀表板")
         completed_count = len(st.session_state.completed_units)
-        st.metric(label="🏆 已解鎖通關單元數", value=f"{completed_count} / 5 單元")
-        st.progress(completed_count / 5)
-        
-        st.info("🧠 **技術認知與防刷分機制說明**：\n"
-                "• **微學習精神**：呼應刑事警察局《30秒虛擬貨幣詐騙out！》短片概念，將複雜資安拆解為短平快宣導。\n"
-                "• **防刷分機制**：系統自動透過 Session State 記錄各單元通關狀態，已通關單元無法重複獲取積分，確保學習歷程真實有效。")
+        st.metric(label="🏆 已解鎖通關單元數", value=f"{completed_count} / {len(units_data)} 單元")
+        st.progress(completed_count / len(units_data))
+
+        st.info(
+            "🧠 **微學習與防刷分機制**：\n\n"
+            "• **循序漸進闖關**：每關答對後會出現「前往下一題」按鈕，帶您一關接一關破關。\n\n"
+            "• **防刷分保護**：已通關單元會自動鎖定積分發放，不可重複刷分，確保學習紀錄真實有效。"
+        )
 
 # 3. 防詐動態牆
 elif menu == "🔍 防詐網址審核與留言牆":
