@@ -512,16 +512,22 @@ def init_db():
         default_posts = [
             (
                 "https://www.lbank.com/bonus/center?icode=66I9H",
-                "這是 LBank 官方合法行銷活動連結，經系統審核為安全白名單。",
-                "🟢 合法官方活動/推廣網址 (風險指數: 5/100)",
+                "這是 LBank 官方合法行銷活動連結，經系統審核為安全白名單。\n\n"
+                "**[網站用途介紹]** 這是加密貨幣交易所／Web3 平台官方網域（`lbank.com`），通常用於數位資產交易、平台活動或獎勵中心服務。\n"
+                "**[系統分析摘要]** 領域：🪙 加密貨幣 / Web3 領域｜主網域：`lbank.com`\n"
+                "**[分析依據]** 命中加密貨幣／區塊鏈常見平台網域（lbank.com），推廣或活動連結仍須核對是否為官方網域。",
+                "🟢 低風險 / 初步結構正常 (風險指數: 5/100)",
                 "Student-32808",
                 None,
                 datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             ),
             (
                 "https://fake-uniswap-rewards.com",
-                "假冒 Uniswap 官方發放空投獎勵，要求 Permit 授權，點擊後錢包資產全數被清空！",
-                "🔴 高風險釣魚 / 詐騙 (風險指數: 85/100)",
+                "假冒 Uniswap 官方發放空投獎勵，要求 Permit 授權，點擊後錢包資產全數被清空！\n\n"
+                "**[網站用途介紹]** 這是疑似仿冒知名平台（uniswap）的外部網頁，常偽裝成空投領獎或官方驗證入口，實際上可能是用來誘導簽署惡意授權合約的釣魚網站。\n"
+                "**[系統分析摘要]** 領域：🪙 加密貨幣 / Web3 領域｜主網域：`fake-uniswap-rewards.com`\n"
+                "**[分析依據]** 非官方主網域卻包含知名金融／交易平台名稱（uniswap）；網址包含高風險誘餌詞彙（reward）；留言出現釣魚話術線索（空投、permit）。",
+                "🔴 高風險釣魚 / 詐騙預警 (風險指數: 95/100)",
                 "Student-88219",
                 None,
                 datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -576,6 +582,56 @@ def extract_registered_domain(hostname: str) -> str:
     return ".".join(parts[-2:])
 
 
+def describe_site_purpose(
+    hostname: str,
+    reg_domain: str,
+    full_url: str,
+    is_gov: bool,
+    is_edu: bool,
+    is_shortener: bool,
+    in_tw_stock: bool,
+    in_us_stock: bool,
+    in_crypto: bool,
+    in_shopping: bool,
+    in_social: bool,
+    hit_brands: list[str]
+) -> str:
+    """
+    根據網域與結構特徵，用白話文介紹「這個網址是什麼用途的網站」。
+    """
+    url_lower = full_url.lower()
+
+    if "findbiz.nat.gov.tw" in hostname:
+        return "這是經濟部商業發展署『商工登記公示資料查詢服務』官方頁面，用途是查詢台灣公司行號、統編與商業登記狀態，常用於核實投資公司或機構是否合法立案。"
+    if is_gov:
+        return f"這是政府官方機關或公共服務網站（`{reg_domain}`），通常用於政策公告、行政申辦或官方資料查證，民眾常藉此核實機構真偽。"
+    if is_edu:
+        return f"這是大專院校或學術教育機構網站（`{reg_domain}`），用於教學研究、校園行政或教育資源發布。"
+    if is_shortener:
+        return f"這是第三方短網址跳轉服務（`{reg_domain}`），用途是把原本較長的網址縮短方便傳送，但無法從網址外觀直接看出最終會連去哪個網站。"
+    if hit_brands:
+        return (
+            f"這是包含知名平台字樣（{', '.join(hit_brands)}）但非官方主網域的外部頁面（`{reg_domain}`），"
+            f"常見於活動導流頁，但也高度可能是偽裝成官方客服、空投領獎或投資登入頁的釣魚網站。"
+        )
+    if in_tw_stock:
+        return f"這是台灣證券、銀行或金融投資相關官方／合規網站（`{reg_domain}`），主要提供台股行情、公開資訊查詢、金融業務或證券交易服務。"
+    if in_us_stock:
+        return f"這是美股市場、海外券商或國際財經資訊網站（`{reg_domain}`），主要提供美股與 ETF 報價、金融監管查詢或海外投資交易服務。"
+    if in_crypto:
+        return f"這是加密貨幣交易所、區塊鏈瀏覽器或 Web3 工具官方網站（`{reg_domain}`），用於數位資產交易、鏈上交易紀錄查詢或錢包生態服務。"
+    if in_shopping:
+        return f"這是網路購物或電商拍賣平台連結（`{reg_domain}`），用途為商品瀏覽與線上交易；若由陌生人私訊傳送，需留意『假賣場、假客服解除分期』陷阱。"
+    if in_social:
+        return f"這是社群媒體或即時通訊平台連結（`{reg_domain}`），常用於分享貼文、影片或邀請加入社群群組；投資類群組連結需特別防範假老師帶單詐騙。"
+    if any(k in url_lower for k in ["airdrop", "claim", "wallet", "mint", "swap", "usdt", "btc", "eth"]):
+        return f"這是一個與數位資產、空投領取或錢包互動相關的外部網頁（`{reg_domain}`），主要用途為 Web3 互動或代幣領取，連接錢包簽署前務必確認來源可信。"
+    if any(k in url_lower for k in ["stock", "invest", "trade", "forex", "fund", "etf", "vip"]):
+        return f"這是一個與金融理財、股票投資或交易資訊相關的外部網頁（`{reg_domain}`），若標榜高報酬或內線帶單，需高度警惕假投資詐騙。"
+
+    return f"這是一般公開網頁或資訊入口連結（主網域：`{reg_domain}`），可能為企業官網、資訊文章或活動頁面，在輸入帳號密碼、個資或連接錢包前建議先核對來源。"
+
+
 def analyze_url_comprehensive(raw_url: str, comment: str = "") -> dict:
     full_url = normalize_url(raw_url)
     parsed = urlparse(full_url)
@@ -602,27 +658,67 @@ def analyze_url_comprehensive(raw_url: str, comment: str = "") -> dict:
         "kraken.com", "etherscan.io", "bscscan.com", "polygonscan.com",
         "arbiscan.io", "uniswap.org", "metamask.io", "coinmarketcap.com", "coingecko.com"
     }
+    shopping_trusted = {
+        "shopee.tw", "momoshop.com.tw", "pchome.com.tw", "books.com.tw",
+        "ruten.com.tw", "yahoo.com", "amazon.com", "coupang.com"
+    }
+    social_trusted = {
+        "youtube.com", "youtu.be", "facebook.com", "instagram.com",
+        "threads.net", "line.me", "discord.com", "discord.gg", "x.com", "twitter.com", "t.me"
+    }
+
+    is_gov = hostname.endswith(".gov.tw") or hostname.endswith(".gov")
+    is_edu = hostname.endswith(".edu.tw") or hostname.endswith(".edu")
+    shortener_domains = {"bit.ly", "tinyurl.com", "t.co", "goo.gl", "reurl.cc", "pse.is", "is.gd", "ow.ly"}
+    is_shortener = reg_domain in shortener_domains
+
+    in_tw_stock = reg_domain in tw_stock_trusted
+    in_us_stock = reg_domain in us_stock_trusted
+    in_crypto = reg_domain in crypto_trusted
+    in_shopping = reg_domain in shopping_trusted
+    in_social = reg_domain in social_trusted
 
     domain_category = "🌐 一般網站 / 綜合連結"
-    if reg_domain in tw_stock_trusted or any(k in full_url.lower() for k in ["twse", "tpex", "stock", "台股", "證券", "期貨", "投信", "權證"]):
+    if is_gov:
+        domain_category = "🏛️ 政府機關 / 官方查詢網站"
+    elif is_edu:
+        domain_category = "🎓 學術教育機構網站"
+    elif is_shortener:
+        domain_category = "🔗 短網址跳轉服務"
+    elif in_tw_stock or any(k in full_url.lower() for k in ["twse", "tpex", "stock", "台股", "證券", "期貨", "投信", "權證"]):
         domain_category = "📈 台股 / 證券金融領域"
-    elif reg_domain in us_stock_trusted or any(k in full_url.lower() for k in ["nasdaq", "nyse", "sec.gov", "us-stock", "美股", "etf"]):
+    elif in_us_stock or any(k in full_url.lower() for k in ["nasdaq", "nyse", "sec.gov", "us-stock", "美股", "etf"]):
         domain_category = "🇺🇸 美股 / 海外投資領域"
-    elif reg_domain in crypto_trusted or any(k in full_url.lower() for k in ["usdt", "btc", "eth", "wallet", "defi", "airdrop", "swap", "nft", "crypto", "幣安", "錢包"]):
+    elif in_crypto or any(k in full_url.lower() for k in ["usdt", "btc", "eth", "wallet", "defi", "airdrop", "swap", "nft", "crypto", "幣安", "錢包"]):
         domain_category = "🪙 加密貨幣 / Web3 領域"
+    elif in_shopping:
+        domain_category = "🛒 電商購物 / 拍賣平台"
+    elif in_social:
+        domain_category = "💬 社群媒體 / 通訊平台"
 
     score = 10
     reasons = []
 
-    if reg_domain in tw_stock_trusted:
+    if is_gov:
+        score -= 10
+        reasons.append(f"命中政府官方網域（{reg_domain}），屬官方查證或公共服務網站。")
+    elif is_edu:
+        score -= 8
+        reasons.append(f"命中學術教育網域（{reg_domain}），屬學校或教育機構官方站台。")
+    elif in_tw_stock:
         score -= 10
         reasons.append(f"命中台股／證券常見合法網域（{reg_domain}），請仍留意是否為仿冒子網域或非官方導流頁。")
-    elif reg_domain in us_stock_trusted:
+    elif in_us_stock:
         score -= 10
         reasons.append(f"命中美股／金融常見合法網域（{reg_domain}），請確認是否為官方主站。")
-    elif reg_domain in crypto_trusted:
+    elif in_crypto:
         score -= 5
         reasons.append(f"命中加密貨幣／區塊鏈常見平台網域（{reg_domain}），推廣或活動連結仍須核對是否為官方網域。")
+    elif in_shopping:
+        score -= 5
+        reasons.append(f"命中常見電商購物平台網域（{reg_domain}），若為賣家私訊提供之結帳頁仍須確認網址拼字。")
+    elif in_social:
+        reasons.append(f"命中常見社群／通訊平台網域（{reg_domain}），社群貼文或群組邀請本身不代表背書，須留意內容話術。")
 
     if not hostname or "." not in hostname:
         score += 40
@@ -636,11 +732,12 @@ def analyze_url_comprehensive(raw_url: str, comment: str = "") -> dict:
         score += 45
         reasons.append("偵測到 Punycode（xn--）國際化網域編碼，常見於視覺相似字元仿冒（同形異義字釣魚）。")
 
+    all_trusted = tw_stock_trusted | us_stock_trusted | crypto_trusted | shopping_trusted | social_trusted
     hyphen_count = hostname.count("-")
     if hyphen_count >= 2:
         score += 25
         reasons.append(f"網域包含多個連字號（共 {hyphen_count} 個 '-'），常見於仿冒品牌或假冒活動網域。")
-    elif hyphen_count == 1 and reg_domain not in (tw_stock_trusted | us_stock_trusted | crypto_trusted):
+    elif hyphen_count == 1 and reg_domain not in all_trusted and not is_gov:
         score += 12
         reasons.append("網域包含連字號 '-'，建議核對是否為刻意拼湊的仿冒網域。")
 
@@ -649,8 +746,7 @@ def analyze_url_comprehensive(raw_url: str, comment: str = "") -> dict:
         reasons.append("網域名稱過長，可能夾帶多餘字詞混淆視聽。")
 
     high_risk_tlds = (".xyz", ".top", ".click", ".vip", ".loan", ".gq", ".tk", ".ml", ".ga", ".cf", ".shop", ".live", ".icu", ".cyou")
-    shortener_domains = {"bit.ly", "tinyurl.com", "t.co", "goo.gl", "reurl.cc", "pse.is", "is.gd", "ow.ly"}
-    if reg_domain in shortener_domains:
+    if is_shortener:
         score += 25
         reasons.append(f"使用短網址服務（{reg_domain}），實際最終跳轉網址被隱藏，點擊前宜謹慎。")
     elif any(hostname.endswith(tld) for tld in high_risk_tlds):
@@ -660,10 +756,10 @@ def analyze_url_comprehensive(raw_url: str, comment: str = "") -> dict:
     brand_impersonation_terms = [
         "uniswap", "metamask", "binance", "okx", "bybit", "coinbase", "trustwallet",
         "yuanta", "fubon", "cathay", "esun", "ctbc", "kgi", "sinopac", "twse",
-        "schwab", "fidelity", "robinhood", "interactivebrokers", "nasdaq"
+        "schwab", "fidelity", "robinhood", "interactivebrokers", "nasdaq", "shopee", "momo"
     ]
-    all_trusted = tw_stock_trusted | us_stock_trusted | crypto_trusted
-    if reg_domain not in all_trusted:
+    hit_brands = []
+    if reg_domain not in all_trusted and not is_gov:
         hit_brands = [b for b in brand_impersonation_terms if b in hostname]
         if hit_brands:
             score += 35
@@ -709,10 +805,26 @@ def analyze_url_comprehensive(raw_url: str, comment: str = "") -> dict:
     if not reasons:
         reasons.append("未發現明顯高風險網域特徵或詐騙話術，但仍建議透過官方管道再次確認。")
 
+    purpose_intro = describe_site_purpose(
+        hostname=hostname,
+        reg_domain=reg_domain or "未知網域",
+        full_url=full_url,
+        is_gov=is_gov,
+        is_edu=is_edu,
+        is_shortener=is_shortener,
+        in_tw_stock=in_tw_stock,
+        in_us_stock=in_us_stock,
+        in_crypto=in_crypto,
+        in_shopping=in_shopping,
+        in_social=in_social,
+        hit_brands=hit_brands
+    )
+
     return {
         "normalized_url": full_url,
         "reg_domain": reg_domain or "未知網域",
         "category": domain_category,
+        "purpose_intro": purpose_intro,
         "score": score,
         "badge": badge,
         "level_label": level_label,
@@ -740,6 +852,8 @@ if 'current_unit_idx' not in st.session_state:
     st.session_state.current_unit_idx = 0
 if 'just_passed_unit' not in st.session_state:
     st.session_state.just_passed_unit = None
+if 'last_url_analysis' not in st.session_state:
+    st.session_state.last_url_analysis = None
 
 # 頂部 Hero 漸層主視覺橫幅
 st.markdown("""
@@ -840,7 +954,7 @@ if menu == "🏠 專題核心與數位資產素養總覽":
         st.markdown("### 🎬 模組一：直立式短影音微學習")
         st.info("參考刑事警察局與網紅合製之《30秒虛擬貨幣詐騙out！》概念，將複雜區塊鏈資安拆解為短影音，搭配闖關式隨堂測驗與防刷分機制。")
         st.markdown("### 🔍 模組二：社群防詐網址智慧審核牆")
-        st.warning("支援台股、美股、加密貨幣與一般連結的多維度風險分析，並結合留言與截圖上傳，透過資料庫保存通報紀錄。")
+        st.warning("支援台股、美股、加密貨幣、政府查證與各類連結的多維度風險分析，自動介紹網站用途並說明風險依據。")
     with col_c2:
         st.markdown("### 🥠 模組三：Web3 幸運餅乾盲盒開箱")
         st.info("結合抽卡開箱動效與盲盒機制，每位訪客每日享有 3 次抽獎機會，獲得專屬防禦護身符卡片與積分獎勵。")
@@ -963,7 +1077,6 @@ elif menu == "🎬 短影音微學習專區":
             st.video(curr_unit["video"])
 
         if u_key in st.session_state.completed_units:
-            # 剛答對那一刻跳出情緒價值通關動畫卡
             if st.session_state.just_passed_unit == u_key:
                 render_quiz_win_effect(curr_idx + 1, curr_unit["title"], curr_unit["praise"])
             else:
@@ -1007,15 +1120,15 @@ elif menu == "🎬 短影音微學習專區":
             "• **防刷分保護**：已通關單元會自動鎖定積分發放，不可重複刷分，確保學習紀錄真實有效。"
         )
 
-# 3. 防詐動態牆
+# 3. 防詐動態牆（新增：自動辨識網站用途並白話介紹）
 elif menu == "🔍 防詐網址審核與留言牆":
     st.header("🔍 社群防詐網址審核與實況截圖留言牆")
-    st.write("支援**台股、美股、加密貨幣與一般網址**的多維度風險分析！輸入網址與心得留言後，系統會拆解網域結構、領域特徵與詐騙話術並存入資料庫。")
+    st.write("支援**台股、美股、加密貨幣、政府查詢、購物／社群與各類連結**！輸入網址後，系統會先介紹**「這是什麼用途的網站」**，再拆解風險指數與判斷依據。")
 
     with st.expander("ℹ️ 查看大範圍審核涵蓋項目與指標說明"):
         st.markdown("""
-        * **涵蓋領域**：台股／證券金融、美股／海外投資、加密貨幣／Web3，以及一般綜合連結。
-        * **分析維度**：
+        * **自動辨識與用途介紹**：能辨識政府機關（`.gov.tw`）、台股／證券金融、美股／海外券商、加密貨幣／Web3、電商購物、社群平台、短網址或疑似仿冒釣魚網站，並用白話文說明該網站的常見用途。
+        * **多維度風險拆解**：
           1. **網域與註冊主機**：辨識主網域、Punycode（`xn--`）、多連字號、IP 位址或短網址跳轉。
           2. **仿冒品牌與路徑關鍵字**：偵測非官方網域卻含知名平台名稱，或網址帶有誘導領取／驗證字詞。
           3. **留言語意線索**：比對「保證獲利、穩賺、內線、飆股、帶單、助記詞、無限授權」等高風險話術。
@@ -1025,11 +1138,11 @@ elif menu == "🔍 防詐網址審核與留言牆":
         st.subheader("🚨 提交新網址審核與留言通報")
         input_url = st.text_input(
             "輸入要審核的網址 (URL)：",
-            placeholder="例如：https://twse-vip-stock.xyz 或 https://fake-uniswap-airdrop.com"
+            placeholder="例如：https://findbiz.nat.gov.tw/fts/company/03559500 或 https://fake-uniswap-airdrop.com"
         )
         input_comment = st.text_area(
             "防詐心得留言 / 現場狀況說明：",
-            placeholder="例如：群組老師傳連結說台股飆股內線、美股保證獲利，或要求連接錢包授權..."
+            placeholder="例如：群組老師傳連結說台股飆股內線、美股保證獲利，或想查詢這間公司是否合法..."
         )
         uploaded_file = st.file_uploader("上傳詐騙現場截圖 (選填，支援 PNG/JPG)：", type=["png", "jpg", "jpeg"])
 
@@ -1057,8 +1170,9 @@ elif menu == "🔍 防詐網址審核與留言牆":
 
                 detail_comment = (
                     f"{clean_comment if clean_comment else '無額外留言說明。'}\n\n"
-                    f"**[系統分析摘要]** 領域：{analysis['category']}｜主網域：`{analysis['reg_domain']}`\n"
-                    f"**[分析依據]** " + "；".join(analysis["reasons"])
+                    f"**[網站用途介紹]** {analysis['purpose_intro']}\n\n"
+                    f"**[系統分析摘要]** 領域：{analysis['category']}｜主網域：`{analysis['reg_domain']}`\n\n"
+                    f"**[判斷依據與建議]** " + "；".join(analysis["reasons"])
                 )
 
                 add_wall_post(
@@ -1069,8 +1183,19 @@ elif menu == "🔍 防詐網址審核與留言牆":
                     image_path=saved_image_path
                 )
                 st.session_state.user_points += 100
-                st.success(f"✅ 審核完成！領域：**{analysis['category']}**｜判定：**{auto_risk}**。貼文已存入資料庫，積分 +100 點已入帳！")
+                st.session_state.last_url_analysis = analysis
                 st.rerun()
+
+    # 提交後在上方顯示一張即時白話解說卡，讓使用者馬上看懂這個網址是什麼
+    if st.session_state.last_url_analysis:
+        res = st.session_state.last_url_analysis
+        st.success(
+            f"✅ **最新審核完成（+100 Coins 已入帳）！**\n\n"
+            f"• **判斷結果**：{res['badge']}\n\n"
+            f"• **這是什麼網站（用途介紹）**：{res['purpose_intro']}\n\n"
+            f"• **領域分類與主網域**：{res['category']}（`{res['reg_domain']}`）\n\n"
+            f"• **判斷依據**：" + "；".join(res["reasons"])
+        )
 
     st.markdown("---")
     st.subheader("🔥 全校防詐動態與審核通報牆（完整公開列表）")
