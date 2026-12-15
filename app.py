@@ -190,6 +190,138 @@ UPLOAD_DIR = "uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
+def render_quiz_win_effect(stage_num: int, unit_title: str, praise_msg: str):
+    """
+    答對隨堂測驗時跳出的情緒價值通關特效卡。
+    """
+    s_num = html.escape(str(stage_num))
+    u_title = html.escape(unit_title)
+    praise = html.escape(praise_msg)
+
+    html_code = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8">
+    <style>
+        * {{ box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }}
+        body {{ margin: 0; padding: 8px 4px; background: transparent; color: #fff; overflow: hidden; }}
+
+        @keyframes winBounce {{
+            0% {{ opacity: 0; transform: scale(0.6) translateY(16px); }}
+            55% {{ opacity: 1; transform: scale(1.04) translateY(-3px); }}
+            80% {{ transform: scale(0.99) translateY(0px); }}
+            100% {{ opacity: 1; transform: scale(1) translateY(0px); }}
+        }}
+
+        @keyframes haloExpand {{
+            0% {{ transform: scale(0.94); opacity: 0.9; }}
+            100% {{ transform: scale(1.22); opacity: 0; }}
+        }}
+
+        @keyframes trophyBob {{
+            0%, 100% {{ transform: translateY(0px) rotate(-4deg); }}
+            50% {{ transform: translateY(-6px) rotate(5deg); }}
+        }}
+
+        .win-wrap {{
+            position: relative;
+            animation: winBounce 0.6s cubic-bezier(0.22, 1.3, 0.36, 1) forwards;
+        }}
+
+        .win-halo {{
+            position: absolute;
+            inset: -5px;
+            border-radius: 24px;
+            border: 3px solid rgba(52, 211, 153, 0.85);
+            animation: haloExpand 0.95s ease-out forwards;
+            pointer-events: none;
+        }}
+
+        .win-card {{
+            background: linear-gradient(135deg, #065f46 0%, #059669 55%, #0d9488 100%);
+            border: 2px solid rgba(167, 243, 208, 0.7);
+            border-radius: 22px;
+            padding: 18px 22px;
+            box-shadow: 0 12px 30px rgba(16, 185, 129, 0.38);
+        }}
+
+        .win-top {{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 8px;
+        }}
+
+        .win-pill {{
+            background: rgba(0, 0, 0, 0.25);
+            padding: 4px 13px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #ecfdf5;
+        }}
+
+        .coin-pill {{
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            color: #1e293b;
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 14.5px;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.45);
+        }}
+
+        .win-body {{
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }}
+
+        .trophy {{
+            font-size: 40px;
+            line-height: 1;
+            animation: trophyBob 1.5s ease-in-out infinite;
+        }}
+
+        .win-title {{
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }}
+
+        .win-sub {{
+            font-size: 15.5px;
+            color: #ecfdf5;
+            line-height: 1.5;
+        }}
+    </style>
+    </head>
+    <body>
+        <div class="win-wrap">
+            <div class="win-halo"></div>
+            <div class="win-card">
+                <div class="win-top">
+                    <span class="win-pill">🛡️ 第 {s_num} 關防禦達成・{u_title}</span>
+                    <span class="coin-pill">⭐ 榮譽入帳 +50 Coins</span>
+                </div>
+                <div class="win-body">
+                    <div class="trophy">🏆</div>
+                    <div>
+                        <div class="win-title">太帥了！你成功守住數位資產防線！</div>
+                        <div class="win-sub">{praise}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+    </html>
+    """
+    components.html(html_code, height=165)
+
+
 def render_cookie_popup_effect(card: dict, draw_seq: int):
     tier = html.escape(card["tier"])
     buff = html.escape(card["buff"])
@@ -606,6 +738,8 @@ if 'completed_units' not in st.session_state:
     st.session_state.completed_units = []
 if 'current_unit_idx' not in st.session_state:
     st.session_state.current_unit_idx = 0
+if 'just_passed_unit' not in st.session_state:
+    st.session_state.just_passed_unit = None
 
 # 頂部 Hero 漸層主視覺橫幅
 st.markdown("""
@@ -713,7 +847,7 @@ if menu == "🏠 專題核心與數位資產素養總覽":
         st.markdown("### 👥 模組四：動態訪客身分與積分排位")
         st.warning("系統自動隨機生成專屬訪客代號，並根據累積積分動態計算資安防禦素養等級與同儕排位。")
 
-# 2. 短影音學習（關卡按鈕列 + 答對出現「前往下一題」按鈕）
+# 2. 短影音學習（關卡按鈕列 + 答對出現情緒價值動畫卡與「前往下一題」按鈕）
 elif menu == "🎬 短影音微學習專區":
     st.header("🎬 直立式短影音微學習與隨堂測驗專區")
     st.write("參考國家打詐政策與刑事局《30秒虛擬貨幣詐騙out！》宣導精神，完成每關短影音學習與隨堂測驗即可領取 **+50 Coins** 並解鎖下一關！")
@@ -724,6 +858,7 @@ elif menu == "🎬 短影音微學習專區":
             "short_label": "單元 1",
             "title": "30秒虛擬貨幣詐騙out！(刑事局聯名宣導)",
             "concept": "內政部警政署刑事警察局與專業自媒體合作之 30 秒快節奏識詐短片，教您一眼識破虛擬貨幣假投資陷阱。",
+            "praise": "你對『穩賺不賠、保證獲利』群組零妥協，防詐雷達滿格！",
             "video": "https://www.youtube.com/watch?v=kl5fjC2mrPE",
             "q_title": "隨堂考：根據 30 秒防詐短片與宣導，遇到宣稱『保證獲利、穩賺不賠』的虛擬貨幣投資群組，您應該？",
             "options": [
@@ -738,6 +873,7 @@ elif menu == "🎬 短影音微學習專區":
             "short_label": "單元 2",
             "title": "助記詞絕對不上雲端！",
             "concept": "私鑰與助記詞代表資產的完全控制權，絕對不可截圖存於手機相簿、LINE 記事本或任何雲端硬碟！",
+            "praise": "助記詞不上雲端是最高鐵律，你的錢包金庫安全穩固！",
             "video": None,
             "q_title": "隨堂考：如果朋友私訊跟你要助記詞幫忙解鎖錢包，你應該怎麼做？",
             "options": [
@@ -752,6 +888,7 @@ elif menu == "🎬 短影音微學習專區":
             "short_label": "單元 3",
             "title": "識別 Discord 假官方空投",
             "concept": "陌生管理員私訊通知中獎或免費空投，99% 都是誘騙連接錢包並簽署惡意釣魚合約的陷阱！",
+            "praise": "面對假空投誘惑不心動、不盲點，釣魚駭客拿你沒轍！",
             "video": None,
             "q_title": "隨堂考：在 Discord 收到陌生管理員私訊說你中了免費 NFT 空投，點擊連結即可領取，你應該？",
             "options": [
@@ -766,6 +903,7 @@ elif menu == "🎬 短影音微學習專區":
             "short_label": "單元 4",
             "title": "小心 Permit2 無限授權合約",
             "concept": "簽署鏈上授權前務必看清授權額度與對象，避免一鍵「無限授權（Unlimited Approval）」讓駭客轉走全部代幣。",
+            "praise": "懂得控管授權額度就是資安高手的日常，資產安全再加分！",
             "video": None,
             "q_title": "隨堂考：與不知名去中心化合約互動時，彈出無限授權請求，正確做法是？",
             "options": [
@@ -780,6 +918,7 @@ elif menu == "🎬 短影音微學習專區":
             "short_label": "單元 5",
             "title": "私鑰保管與硬體錢包安全",
             "concept": "大額數位資產建議搭配離線硬體冷錢包管理，助記詞應以實體紙本或金屬板抄寫並妥善保存。",
+            "praise": "實體離線保存觀念滿分，你已經具備進階數位資產防禦力！",
             "video": None,
             "q_title": "隨堂考：以下哪種方式存放私鑰或助記詞最安全？",
             "options": [
@@ -791,7 +930,6 @@ elif menu == "🎬 短影音微學習專區":
         }
     ]
 
-    # 橫向關卡快捷導覽按鈕列（取代原本下拉選單）
     st.markdown("### 🗺️ 闖關單元地圖（點擊可自由切換關卡）")
     nav_cols = st.columns(len(units_data))
     for i, u in enumerate(units_data):
@@ -802,6 +940,7 @@ elif menu == "🎬 短影音微學習專區":
         with nav_cols[i]:
             if st.button(btn_label, key=f"nav_unit_{i}", use_container_width=True):
                 st.session_state.current_unit_idx = i
+                st.session_state.just_passed_unit = None
                 st.rerun()
 
     st.markdown("---")
@@ -812,7 +951,6 @@ elif menu == "🎬 短影音微學習專區":
         curr_unit = units_data[curr_idx]
         u_key = curr_unit["key"]
 
-        # 醒目的關卡標題卡片
         st.markdown(f"""
         <div class="stage-header-card">
             <div class="stage-badge">📌 第 {curr_idx + 1} 關 / 共 {len(units_data)} 關</div>
@@ -824,11 +962,13 @@ elif menu == "🎬 短影音微學習專區":
         if curr_unit["video"]:
             st.video(curr_unit["video"])
 
-        # 判斷本關是否已答對通關
         if u_key in st.session_state.completed_units:
-            st.success("🎉 **【本關測驗已通關】** 您已成功掌握此核心防詐觀念並領取 +50 Coins！")
+            # 剛答對那一刻跳出情緒價值通關動畫卡
+            if st.session_state.just_passed_unit == u_key:
+                render_quiz_win_effect(curr_idx + 1, curr_unit["title"], curr_unit["praise"])
+            else:
+                st.success(f"✅ **【本關測驗已通關】** {curr_unit['praise']}")
 
-            # 答對後出現「前往下一題」按鈕
             if curr_idx < len(units_data) - 1:
                 next_unit = units_data[curr_idx + 1]
                 if st.button(
@@ -837,6 +977,7 @@ elif menu == "🎬 短影音微學習專區":
                     use_container_width=True
                 ):
                     st.session_state.current_unit_idx = curr_idx + 1
+                    st.session_state.just_passed_unit = None
                     st.rerun()
             else:
                 st.info("🏆 **太棒了！您已經完成全部 5 個單元的微學習闖關！** 可以前往「防詐網址審核與留言牆」或「幸運餅乾盲盒開箱」繼續體驗。")
@@ -848,10 +989,11 @@ elif menu == "🎬 短影音微學習專區":
                 if user_choice == curr_unit["correct"]:
                     st.session_state.user_points += 50
                     st.session_state.completed_units.append(u_key)
+                    st.session_state.just_passed_unit = u_key
                     st.balloons()
                     st.rerun()
                 else:
-                    st.error("❌ **回答錯誤！** 請再仔細看一次上方的核心資安觀念後重新選擇。")
+                    st.error("❌ **差一點就對了！** 再看一眼上方的核心資安觀念，你一定可以守住防線！")
 
     with col_v2:
         st.markdown("### 📊 闖關進度儀表板")
@@ -861,7 +1003,7 @@ elif menu == "🎬 短影音微學習專區":
 
         st.info(
             "🧠 **微學習與防刷分機制**：\n\n"
-            "• **循序漸進闖關**：每關答對後會出現「前往下一題」按鈕，帶您一關接一關破關。\n\n"
+            "• **循序漸進闖關**：每關答對後會跳出通關榮耀動畫與「前往下一題」按鈕，帶您一關接一關破關。\n\n"
             "• **防刷分保護**：已通關單元會自動鎖定積分發放，不可重複刷分，確保學習紀錄真實有效。"
         )
 
