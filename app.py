@@ -37,23 +37,8 @@ os.makedirs(CERT_DIR, exist_ok=True)
 os.makedirs(ASSET_DIR, exist_ok=True)
 os.makedirs(FONT_CACHE_DIR, exist_ok=True)
 
-LANG_OPTIONS = {
-    "auto": "🌐 自動偵測 (Auto)",
-    "zh-TW": "繁體中文",
-    "en": "English",
-    "ja": "日本語",
-    "vi": "Tiếng Việt",
-}
-
-CERT_PREFIX = {
-    "zh-TW": "學員：",
-    "en": "Participant: ",
-    "ja": "受講生：",
-    "vi": "Học viên: ",
-}
-
 # ==========================================
-# 🌐 完整多語系字典（繁中 / EN / 日本語 / Tiếng Việt）
+# 🌐 完整多語系字典（含繁中、英文、日文、越南文）
 # ==========================================
 I18N = {
     "zh-TW": {
@@ -131,7 +116,7 @@ I18N = {
             "* **卡片陣容**：涵蓋 SSR 金卡、SR 翡翠卡與 R 星耀卡防詐增益卡。"
         ),
         "cert_header": "🎓 積分兌換階級成就證照中心",
-        "cert_desc_top": "四階證照底圖皆已備妥於系統中，您目前擁有 **{pts} Coins**！積分達標後即可兌換解鎖；解鎖後可先檢視證照，下載時可自行填寫名字（顯示為 `學員：名字`），留空則維持原圖。",
+        "cert_desc_top": "四階證照底圖皆已備妥於系統中，您目前擁有 **{pts} Coins**！積分達標後即可兌換解鎖；解鎖後可先檢視證照，需要下載時再決定要不要加上姓名即可下載高畫質 PNG。",
         "cert_name_label": "✍️ 證照顯示姓名／暱稱：",
         "cert_cost_label": "需",
         "cert_redeemed_badge": "✅ 已兌換解鎖",
@@ -224,7 +209,7 @@ I18N = {
             "* **Card Tiers**: SSR Gold, SR Emerald & R Starlight defense cards."
         ),
         "cert_header": "🎓 Tiered Anti-Scam Certificate Center",
-        "cert_desc_top": "All 4 certificate templates are pre-staged in the app. You currently have **{pts} Coins**! Unlock tiers once you reach the required coins, inspect your certificate, and optionally enter a name when downloading.",
+        "cert_desc_top": "All 4 certificate templates are pre-staged in the app. You currently have **{pts} Coins**! Unlock tiers once you reach the required coins, inspect your certificate, and optionally add a name when downloading.",
         "cert_name_label": "✍️ Name / Nickname on Certificate:",
         "cert_cost_label": "Cost",
         "cert_redeemed_badge": "✅ Unlocked",
@@ -317,7 +302,7 @@ I18N = {
             "* **カード種類**：SSRゴールド、SRエメラルド、Rスターライトの防御カード。"
         ),
         "cert_header": "🎓 コイン交換・段階別認定証センター",
-        "cert_desc_top": "4段階の認定証画像はあらかじめ用意されています。現在の所持コインは **{pts} Coins** です！コインが足りたら交換解鎖し、ダウンロード時に氏名を入力するとPNGを保存できます。",
+        "cert_desc_top": "4段階の認定証画像はあらかじめ用意されています。現在の所持コインは **{pts} Coins** です！コインが足りたら交換解鎖し、ダウンロード時に氏名を入れるか選ぶかしてPNGを保存できます。",
         "cert_name_label": "✍️ 認定証に表示する氏名・ニックネーム：",
         "cert_cost_label": "必要コイン",
         "cert_redeemed_badge": "✅ 獲得済み",
@@ -337,95 +322,95 @@ I18N = {
     },
     "vi": {
         "hero_title": "🛡️ Nền tảng Kiến thức Tài sản Số & Chống Lừa đảo",
-        "hero_sub": "10 chặng video vi mô trực quan, bộ lọc nhận diện lừa đảo & chứng chỉ theo cấp độ",
-        "hero_tag": "🎓 Đồ án tốt nghiệp ngành Quản trị Thông tin, ĐH Y tế Nguyên Bồi (115) ｜ GVHD: Đỗ Kiến Chí ｜ Nhóm: Lâm Tuấn Lỗi, Ngô Phẩm Nghị, Lâm Kiến Khải, Dương Kiệt Tư",
+        "hero_sub": "10 cấp độ video ngắn trực quan, bộ kiểm tra lừa đảo & đổi chứng chỉ theo cấp bậc",
+        "hero_tag": "🎓 Đồ án tốt nghiệp ngành Quản trị Thông tin ĐH Yuanpei ｜ GVHD: Đỗ Kiến Chí ｜ Nhóm: Lâm Tuấn Lỗi, Ngô Phẩm Nghị, Lâm Kiến Khải, Dương Kiệt Tư",
         "pref_btn": "⚙️ Tùy chỉnh",
         "pref_title": "Cài đặt cá nhân hóa",
         "lang_label": "🌐 Ngôn ngữ (Tự động / Thủ công)",
         "font_label": "🔠 Cỡ chữ (Tự động / Thủ công)",
-        "auto_env_tip": "💡 Chế độ Tự động thích ứng theo ngôn ngữ trình duyệt và màn hình; bạn cũng có thể chọn thủ công bất cứ lúc nào.",
+        "auto_env_tip": "💡 Chế độ Tự động điều chỉnh theo ngôn ngữ trình duyệt & màn hình; chọn thủ công sẽ áp dụng ngay.",
         "visitor_label": "👤 Mã khách truy cập",
-        "points_label": "⭐ Xu học tập (Coins)",
-        "level_label": "🛡️ Cấp độ phòng vệ",
+        "points_label": "⭐ Điểm học tập (Coins)",
+        "level_label": "🛡️ Cấp phòng vệ số",
         "pts_unit": "điểm",
-        "expander_rank": "📊 [Mở rộng] Xem cấp độ phòng vệ, xếp hạng & cách nhận xu",
+        "expander_rank": "📊 [Mở rộng] Xem cấp phòng vệ, xếp hạng & cách nhận điểm",
         "sidebar_title": "🧭 Chức năng nền tảng",
         "menu_label": "Chọn khu vực tương tác:",
         "menu_items": [
             "🏠 Tổng quan & Kiến thức tài sản số",
-            "🎬 Video vi mô (10 chặng)",
-            "🔍 Kiểm tra URL & Ảnh chụp",
-            "🥠 Vòng quay Bánh quy may mắn",
-            "🎓 Đổi xu lấy Chứng chỉ",
-            "👥 Thành viên & Phân công WBS",
+            "🎬 Video vi học tập (10 cấp)",
+            "🔍 Kiểm tra URL & Ảnh chụp màn hình",
+            "🥠 Hộp mù Bánh quy may mắn",
+            "🎓 Đổi chứng chỉ thành tích",
+            "👥 Thành viên nhóm & Phân công WBS",
         ],
         "vision_expander": "⚙️ Cài đặt AI nhận diện ảnh (Tùy chọn)",
         "vision_key_label": "Gemini API Key (Phân tích ảnh lừa đảo):",
-        "vision_key_ph": "Tùy chọn; vẫn dùng OCR & quy tắc cục bộ nếu để trống",
-        "overview_header": "🏠 Tổng quan Thiết kế & Giáo dục Kiến thức Tài sản Số",
-        "overview_intro": "Dành cho sinh viên và người trẻ, nền tảng kết hợp **Kiến thức tài sản số**, **10 chặng video vi mô trực quan**, **Cộng đồng cảnh giác lừa đảo** và **Chứng chỉ thành tích theo cấp bậc**.",
-        "overview_essay_title": "📖 Chuyên luận: Người trẻ sử dụng tài sản số và xây dựng năng lực bảo mật thế nào?",
+        "vision_key_ph": "Tùy chọn; vẫn dùng được OCR & quy tắc nội bộ",
+        "overview_header": "🏠 Tổng quan Hệ sinh thái Kiến thức Tài sản Số & Chống Lừa đảo",
+        "overview_intro": "Dành cho sinh viên và người trẻ, nền tảng kết hợp **Kiến thức Tài sản Số**, **10 cấp Video Vi học tập**, **Cộng đồng Kiểm chứng Lừa đảo** và **Chứng chỉ Đổi điểm theo Cấp bậc**.",
+        "overview_essay_title": "📖 Chuyên đề: Người trẻ tham gia tài sản số và xây dựng năng lực bảo mật thế nào?",
         "overview_essay_body": (
-            "Khi Web3, blockchain và tài chính phi tập trung (DeFi) phát triển nhanh chóng, cách người trẻ tiếp cận tài sản số ngày càng đa dạng:\n"
-            "* **Tham gia đa dạng**: Sinh viên và giới trẻ dùng tiền mã hóa và stablecoin (như USDT) để giao dịch xuyên biên giới, đúc NFT, trải nghiệm DeFi hoặc tham gia airdrop trên Discord / Telegram.\n"
-            "* **Tự chủ tài sản & Tính bất khả nghịch**: Tự lưu ký mang lại quyền kiểm soát hoàn toàn nhưng đi kèm trách nhiệm bảo mật tuyệt đối. Khác với ngân hàng truyền thống có thể hỗ trợ phong tỏa giao dịch, giao dịch ký trên blockchain là **không thể đảo ngược**.\n\n"
-            "Nền tảng chia kiến thức tài sản số thành ba trụ cột phòng vệ cốt lõi:"
+            "Cùng với sự phát triển của Web3, blockchain và tài chính phi tập trung (DeFi), cách người trẻ tiếp cận tài sản số ngày càng đa dạng:\n"
+            "* **Tham gia đa dạng**: Sử dụng tiền mã hóa và stablecoin (như USDT) để giao dịch xuyên biên giới, đúc NFT, trải nghiệm DeFi hoặc tham gia airdrop trên Discord / Telegram.\n"
+            "* **Tự quản lý & Tính bất biến**: Tự chủ tài sản đi kèm trách nhiệm bảo mật tuyệt đối. Khác với ngân hàng truyền thống có thể hỗ trợ phong tỏa giao dịch gian lận, giao dịch đã ký trên blockchain là **không thể đảo ngược**.\n\n"
+            "Nền tảng chia năng lực bảo mật thành 3 trụ cột cốt lõi:"
         ),
-        "p1_title": "🧠 **1. Nhận thức kỹ thuật (Technical)**",
-        "p1_body": "\n\n* **Cốt lõi**: Hiểu mô hình blockchain và mã hóa khóa công khai / khóa riêng tư.\n* **Trọng tâm**: Phân biệt ví nóng và ví lạnh; tuyệt đối không lưu cụm từ khôi phục (seed phrase) lên đám mây.",
-        "p2_title": "🛡️ **2. Phòng vệ rủi ro (Protection)**",
-        "p2_body": "\n\n* **Cốt lõi**: Thực hành nguyên tắc Zero Trust (Không tin cậy mặc định).\n* **Trọng tâm**: Nhận diện tên miền giả mạo (Punycode), bẫy airdrop giả và cấp quyền Permit2 không giới hạn.",
-        "p3_title": "🤝 **3. Kiểm chứng thông tin (Verification)**",
-        "p3_body": "\n\n* **Cốt lõi**: Kết hợp trí tuệ cộng đồng và kiểm chứng chéo (Peer Verification).\n* **Trọng tâm**: Đối chiếu kênh chính thức và dữ liệu on-chain để xây dựng mạng lưới cảnh báo sớm.",
-        "video_header": "🎬 Video vi mô & Trắc nghiệm nhanh (10 chặng)",
-        "video_desc": "Mỗi chặng có **clip chống lừa đảo trực quan** (tự chạy từng bước, thanh tiến trình, chọn bước/tạm dừng/phát lại) và **câu hỏi trắc nghiệm** nhận **+50 Coins**!",
-        "video_map_title": "🗺️ Bản đồ 10 chặng (Nhấn để chuyển chặng)",
+        "p1_title": "🧠 **1. Nhận thức Kỹ thuật (Technical)**",
+        "p1_body": "\n\n* **Trọng tâm**: Hiểu mô hình blockchain và nguyên lý khóa công khai / khóa riêng tư.\n* **Phòng vệ**: Phân biệt ví nóng và ví lạnh; tuyệt đối không đưa cụm từ khôi phục (seed phrase) lên đám mây.",
+        "p2_title": "🛡️ **2. Phòng vệ Rủi ro (Protection)**",
+        "p2_body": "\n\n* **Trọng tâm**: Thực hành nguyên tắc Zero Trust (Không mặc định tin cậy).\n* **Phòng vệ**: Nhận diện tên miền giả mạo (Punycode), airdrop giả và bẫy cấp quyền Permit2 không giới hạn.",
+        "p3_title": "🤝 **3. Kiểm chứng Thông tin (Verification)**",
+        "p3_body": "\n\n* **Trọng tâm**: Kết hợp trí tuệ cộng đồng và đối chiếu chéo.\n* **Phòng vệ**: Kiểm tra kênh chính thức và cảnh báo cộng đồng để giảm thiểu rủi ro.",
+        "video_header": "🎬 Video Vi học tập & Trắc nghiệm (10 Cấp độ)",
+        "video_desc": "Mỗi cấp có **video ngắn trực quan** (tự phát từng bước, thanh tiến độ, tạm dừng & phát lại) cùng **câu hỏi trắc nghiệm** nhận **+50 Coins**!",
+        "video_map_title": "🗺️ Bản đồ 10 cấp độ (Nhấn để chuyển cấp)",
         "video_concept_prefix": "💡 <b>Khái niệm chống lừa đảo cốt lõi:</b>",
-        "video_player_tag": "Clip chống lừa đảo",
+        "video_player_tag": "Video ngắn",
         "video_pause": "⏸ Tạm dừng",
         "video_resume": "▶ Tiếp tục",
         "video_replay": "🔁 Phát lại",
-        "video_passed_msg": "✅ **【Đã vượt qua chặng】** ",
-        "video_next_prefix": "➡️ Sang chặng tiếp theo (Chặng ",
-        "video_all_done": "🏆 **Tuyệt vời! Bạn đã hoàn thành cả 10 chặng (tối đa 500 Coins)!** Hãy sang 'Đổi xu lấy Chứng chỉ' để nhận chứng chỉ nhé.",
+        "video_passed_msg": "✅ **【Đã vượt qua cấp này】** ",
+        "video_next_prefix": "➡️ Sang cấp tiếp theo (Cấp ",
+        "video_all_done": "🏆 **Tuyệt vời! Bạn đã hoàn thành cả 10 cấp độ (tối đa 500 Coins)!** Hãy vào mục Đổi chứng chỉ để nhận chứng nhận.",
         "video_choose_label": "Chọn đáp án của bạn:",
         "video_submit_btn": "🚀 Gửi đáp án (+50 Coins)",
-        "video_wrong_msg": "❌ **Chưa đúng rồi!** Xem lại các bước trong clip và khái niệm cốt lõi phía trên rồi thử lại nhé.",
-        "video_dash_title": "### 📊 Bảng tiến độ 10 chặng",
-        "video_dash_metric": "🏆 Số chặng đã hoàn thành",
+        "video_wrong_msg": "❌ **Chưa chính xác!** Xem lại các bước trong video ngắn và khái niệm phía trên rồi thử lại nhé.",
+        "video_dash_title": "### 📊 Bảng tiến độ 10 cấp độ",
+        "video_dash_metric": "🏆 Số cấp đã mở khóa",
         "video_dash_unit": " / 10",
-        "video_dash_info": "🧠 **Hướng dẫn 10 chặng Video & Trắc nghiệm**:\n\n• **Bao phủ 10 chủ đề**: Nhóm đầu tư cam kết lợi nhuận, rủi ro lưu seed phrase trên đám mây, airdrop giả, cấp quyền Permit2, tên miền giống nhau, hỗ trợ giả mạo, mô hình đa cấp/Ponzi, lừa đảo tình cảm-đầu tư, phân tầng ví và kiểm chứng báo cáo.\n\n• **4 bước trực quan**: Tự động chạy theo thứ tự Tình huống → Rủi ro → Hành động → Khẩu quyết.",
-        "cookie_header": "🥠 Lucky Cookie - Vòng quay Bánh quy may mắn",
-        "cookie_desc": "Bắt đầu bằng hiệu ứng nhịp đập toàn màn hình, sau đó lật thẻ trúng thưởng ngay trên cùng lớp phủ toàn màn hình rồi lưu vào lịch sử bên dưới! Tối đa **3 lượt/ngày**, mỗi lượt **+30 Coins**.",
-        "cookie_station": "🎁 Bệ quay may mắn (Lượt còn lại hôm nay: `{rem} / 3`)",
+        "video_dash_info": "🧠 **Hướng dẫn Video & Trắc nghiệm 10 cấp**:\n\n• **Bao quát 10 chủ đề**: Nhóm đầu tư cam kết lãi cao, rủi ro lưu seed phrase trên đám mây, airdrop giả, cấp quyền Permit2, tên miền nhái, hỗ trợ giả mạo, mô hình Ponzi, lừa đảo tình cảm - đầu tư, phân tầng ví và kiểm chứng cảnh báo.\n\n• **4 phân cảnh trực quan**: Tình huống → Rủi ro → Cách xử lý → Khẩu quyết ghi nhớ.",
+        "cookie_header": "🥠 Lucky Cookie - Khui Hộp Mù Bánh Quy May Mắn",
+        "cookie_desc": "Bắt đầu bằng hiệu ứng nhịp đập toàn màn hình rồi hiện thẻ trúng thưởng toàn màn hình trước khi lưu vào lịch sử bên dưới! Tối đa **3 lượt/ngày**, mỗi lượt **+30 Coins**.",
+        "cookie_station": "🎁 Máy khui hộp mù (Lượt còn lại hôm nay: `{rem} / 3`)",
         "cookie_btn": "🥠⚡ Bắt đầu quay nhịp đập! (+30 Coins)",
-        "cookie_empty_warn": "🔒 Bạn đã dùng hết 3 lượt Bánh quy may mắn hôm nay. Hẹn gặp lại vào ngày mai!",
+        "cookie_empty_warn": "🔒 Bạn đã dùng hết 3 lượt Bánh quy may mắn hôm nay. Hãy quay lại vào ngày mai nhé!",
         "cookie_result_header": "📜 Kết quả & Lịch sử quay",
-        "cookie_no_draw": "👇 Chưa có lượt quay nào. Nhấn nút phía trên để trải nghiệm hiệu ứng toàn màn hình!",
+        "cookie_no_draw": "👇 Chưa có lượt quay nào. Nhấn nút phía trên để trải nghiệm mở thẻ toàn màn hình!",
         "cookie_history_header": "🗂️ Lịch sử đã quay (Mới nhất trước):",
-        "cookie_pool_header": "🏆 Danh sách thẻ & Thể lệ",
+        "cookie_pool_header": "🏆 Bộ thẻ & Quy tắc quay",
         "cookie_pool_body": (
-            "* **Giới hạn mỗi ngày**: Tối đa **3 lượt** mỗi khách/ngày, nhận **+30 Coins** mỗi lượt.\n"
-            "* **Mở thưởng toàn màn hình 2 bước**: Nhịp đập chờ đợi trước, sau đó hiện thẻ ngay trên cùng màn hình.\n"
-            "* **Hệ thẻ**: Bao gồm các thẻ tăng cường phòng vệ SSR Vàng, SR Ngọc lục bảo và R Ánh sao."
+            "* **Giới hạn hằng ngày**: Tối đa **3 lượt**/ngày/khách, mỗi lượt nhận **+30 Coins**.\n"
+            "* **Mở khóa toàn màn hình 2 bước**: Nhịp đập chờ đợi rồi bật thẻ toàn màn hình.\n"
+            "* **Hạng thẻ**: Thẻ phòng vệ SSR Vàng, SR Ngọc lục bảo và R Ánh sao."
         ),
-        "cert_header": "🎓 Trung tâm Đổi xu lấy Chứng chỉ Thành tích",
-        "cert_desc_top": "4 mẫu chứng chỉ đã được chuẩn bị sẵn. Bạn hiện có **{pts} Coins**! Đủ xu là có thể đổi mở khóa; khi tải về bạn có thể tự nhập tên (hiển thị dạng `學員：名字`) hoặc để trống giữ nguyên bản.",
-        "cert_name_label": "✍️ Tên / Biệt danh trên chứng chỉ:",
+        "cert_header": "🎓 Trung tâm Đổi Chứng chỉ Thành tích theo Điểm",
+        "cert_desc_top": "4 mẫu chứng chỉ đã sẵn sàng trong hệ thống. Bạn hiện có **{pts} Coins**! Đủ điểm bạn có thể đổi mở khóa, xem chứng chỉ và tùy chọn thêm tên khi tải PNG.",
+        "cert_name_label": "✍️ Tên / Biệt danh hiển thị trên chứng chỉ:",
         "cert_cost_label": "Cần",
         "cert_redeemed_badge": "✅ Đã mở khóa",
         "cert_redeem_btn": "🏅 Đổi mở khóa (-{cost} Coins)",
         "cert_need_more": "🔒 Còn thiếu {diff} Coins",
         "cert_dl_btn": "⬇️ Tải {name} (PNG)",
-        "team_header": "👥 Thành viên nhóm & Phân công WBS",
+        "team_header": "👥 Thành viên Nhóm & Phân công WBS",
         "team_body": (
             "* **Giảng viên hướng dẫn**: Thầy Đỗ Kiến Chí\n"
-            "* **Đơn vị thực hiện**: Khoa Quản trị Thông tin, ĐH Y tế Nguyên Bồi (Năm học 115)\n"
-            "* **Thành viên & Vai trò**:\n"
-            "  1. **Lâm Tuấn Lỗi** (MSSV: 1121408006) — Điều phối chung, phân tích yêu cầu & chỉ số chống lừa đảo\n"
+            "* **Đơn vị thực hiện**: Khoa Quản trị Thông tin, Đại học Y khoa Nguyên Bồi (Năm học 115)\n"
+            "* **Thành viên & Công việc**:\n"
+            "  1. **Lâm Tuấn Lỗi** (MSSV: 1121408006) — Điều phối dự án, phân tích yêu cầu & chỉ số chống lừa đảo\n"
             "  2. **Ngô Phẩm Nghị** (MSSV: 1121408004) — Thiết kế giao diện & kịch bản video\n"
-            "  3. **Lâm Kiến Khải** (MSSV: 1121408005) — Tường cảnh giác cộng đồng & cơ chế kiểm chứng đồng đẳng\n"
-            "  4. **Dương Kiệt Tư** (MSSV: 1121408026) — Xây dựng cổng thông tin & hệ thống mô phỏng tương tác"
+            "  3. **Lâm Kiến Khải** (MSSV: 1121408005) — Tường cảnh báo lừa đảo & cơ chế kiểm chứng đồng đẳng\n"
+            "  4. **Dương Kiệt Tư** (MSSV: 1121408026) — Cổng thông tin & hệ thống mô phỏng tương tác"
         ),
     },
 }
@@ -443,7 +428,7 @@ FORTUNE_CARDS = [
             "zh-TW": "【SSR】防詐護盾 +100%",
             "en": "【SSR】Shield +100%",
             "ja": "【SSR】詐欺ガード +100%",
-            "vi": "【SSR】Khiên chống lừa +100%",
+            "vi": "【SSR】Khiên Chống Lừa Đảo +100%",
         },
         "buff": {
             "zh-TW": "增益：+30 Coins",
@@ -455,7 +440,7 @@ FORTUNE_CARDS = [
             "zh-TW": "穩賺不賠、內線飆股與假空投都別輕信，先查證再行動！",
             "en": "Stay sharp against guaranteed-profit & fake airdrop traps!",
             "ja": "「絶対儲かる」や偽エアドロップに惑わされず、まず確認しましょう！",
-            "vi": "Không tin nhẹ dạ vào lời hứa lãi chắc chắn hay airdrop giả—hãy kiểm chứng trước khi thao tác!",
+            "vi": "Cảnh giác với lời mời lãi chắc chắn và airdrop giả—luôn kiểm chứng trước!",
         },
     },
     {
@@ -479,7 +464,7 @@ FORTUNE_CARDS = [
             "zh-TW": "陌生私訊送空投先懷疑，回官方公告管道核對後再連接錢包！",
             "en": "Always verify official channels before connecting a wallet!",
             "ja": "見知らぬDMの案内はすぐ開かず、公式告知で確認してから操作しましょう！",
-            "vi": "Nghi ngờ tin nhắn riêng tặng airdrop lạ và đối chiếu kênh chính thức trước khi nối ví!",
+            "vi": "Nghi ngờ tin nhắn riêng báo nhận airdrop; đối chiếu kênh chính thức rồi mới nối ví!",
         },
     },
     {
@@ -491,7 +476,7 @@ FORTUNE_CARDS = [
             "zh-TW": "【SR】離線金鑰守護 +90%",
             "en": "【SR】Offline Key Guard +90%",
             "ja": "【SR】オフライン鍵ガード +90%",
-            "vi": "【SR】Giữ khóa ngoại tuyến +90%",
+            "vi": "【SR】Bảo Vệ Khóa Ngoại Tuyến +90%",
         },
         "buff": {
             "zh-TW": "增益：+30 Coins",
@@ -503,7 +488,7 @@ FORTUNE_CARDS = [
             "zh-TW": "助記詞與私鑰絕對不上雲端、不拍照存相簿、不交給任何人！",
             "en": "Keep seed phrases offline and never in cloud photo rolls!",
             "ja": "シードフレーズや秘密鍵はクラウドや写真に保存せず、安全に管理しましょう！",
-            "vi": "Không lưu seed phrase hay khóa riêng tư lên đám mây, ảnh chụp màn hình hay chia sẻ cho ai!",
+            "vi": "Giữ seed phrase ngoại tuyến, không lưu đám mây hay ảnh chụp và không chia sẻ cho ai!",
         },
     },
     {
@@ -515,7 +500,7 @@ FORTUNE_CARDS = [
             "zh-TW": "【R】授權額度檢查 +70%",
             "en": "【R】Approval Check +70%",
             "ja": "【R】承認上限チェック +70%",
-            "vi": "【R】Kiểm tra hạn mức cấp quyền +70%",
+            "vi": "【R】Kiểm Tra Hạn Mức Cấp Quyền +70%",
         },
         "buff": {
             "zh-TW": "增益：+30 Coins",
@@ -527,7 +512,7 @@ FORTUNE_CARDS = [
             "zh-TW": "簽署交易或代幣授權前看清楚額度，避免隨便開啟無限授權！",
             "en": "Check token approval limits carefully before signing!",
             "ja": "署名や承認の前に利用上限を確認し、安易な無制限許可を避けましょう！",
-            "vi": "Kiểm tra kỹ hạn mức trước khi ký duyệt token và tránh cấp quyền không giới hạn tùy tiện!",
+            "vi": "Xem kỹ hạn mức trước khi ký cấp quyền token, tránh bật quyền không giới hạn tùy tiện!",
         },
     },
 ]
@@ -546,7 +531,7 @@ def get_card_field(card: dict, field: str, lang: str) -> str:
 UNITS_DATA = [
     {
         "key": "unit_1",
-        "short_label": {"zh-TW": "第1關", "en": "Stg 1", "ja": "第1問", "vi": "Chặng 1"},
+        "short_label": {"zh-TW": "第1關", "en": "Stg 1", "ja": "第1問", "vi": "Cấp 1"},
         "badge_icon": "🚨",
         "accent_hex": "#f43f5e",
         "grad_css": "linear-gradient(135deg, #1e1b4b 0%, #881337 100%)",
@@ -554,13 +539,13 @@ UNITS_DATA = [
             "zh-TW": "保證獲利、穩賺不賠群組",
             "en": "Guaranteed Profit & Sure-Win Groups",
             "ja": "「絶対儲かる・元本保証」投資グループ",
-            "vi": "Nhóm đầu tư cam kết lợi nhuận & chắc thắng",
+            "vi": "Nhóm cam kết lợi nhuận & chắc thắng",
         },
         "concept": {
             "zh-TW": "凡是群組或老師喊出「保證獲利、穩賺不賠、內線飆股」，100% 是詐騙話術，先出金小甜頭再誘騙大筆加碼。",
             "en": "Any group or 'mentor' promising guaranteed profits, zero risk, or insider tips is a red flag—often giving small early payouts before luring bigger deposits.",
             "ja": "「必ず儲かる」「リスクなし」「インサイダー情報」をうたうグループや講師は危険です。最初は少額を出金させて信用させ、大金を入金させる手口に注意しましょう。",
-            "vi": "Mọi nhóm hay 'chuyên gia' hứa lợi nhuận chắc chắn, không rủi ro hoặc phím hàng nội bộ đều là dấu hiệu cảnh báo cao.",
+            "vi": "Nhóm hoặc người tự xưng chuyên gia hô hào lợi nhuận chắc chắn hay tin nội bộ đều rất rủi ro, thường cho rút nhỏ ban đầu để dụ nạp lớn.",
         },
         "story_frames": {
             "zh-TW": [
@@ -582,40 +567,40 @@ UNITS_DATA = [
                 ("合言葉", "「絶対儲かる」は危険信号！すぐ退出・ブロック・相談", "🛡️ 資産を守る"),
             ],
             "vi": [
-                ("STEP 1・Dụ dỗ", "Nhóm chat tung hô 'lợi nhuận đảm bảo' và 'tín hiệu VIP'", "📈 Quá dễ tin bất thường"),
-                ("STEP 2・Mồi nhử nhỏ", "Cho rút số tiền nhỏ ban đầu để tạo lòng tin", "🍬 Làm bạn mất cảnh giác"),
-                ("STEP 3・Chặn rút tiền", "Nạp lớn rồi muốn rút thì bị kẹt phí/thuế hoặc mất liên lạc", "🔒 Kẹt vốn"),
-                ("Khẩu quyết", "Cam kết lãi chắc chắn = Nguy cơ lừa đảo cao. Rời nhóm & kiểm chứng!", "🛡️ Bảo vệ tiền của bạn"),
+                ("BƯỚC 1 · Dụ dỗ", "Nhóm chat quảng cáo lợi nhuận chắc chắn & tín hiệu VIP", "📈 Quá dễ tin để thành thật"),
+                ("BƯỚC 2 · Mồi nhỏ", "Cho rút khoản nhỏ ban đầu để tạo lòng tin", "🍬 Làm giảm cảnh giác"),
+                ("BƯỚC 3 · Chặn rút tiền", "Nạp lớn thì bị giữ lại vì phí/thuế hoặc mất liên lạc", "🔒 Kẹt vốn"),
+                ("Khẩu quyết", "Lãi chắc chắn = Rủi ro lừa đảo cao. Thoát, chặn & kiểm chứng!", "🛡️ Giữ chặt tiền"),
             ],
         },
         "praise": {
             "zh-TW": "你對『穩賺不賠、保證獲利』群組零妥協，防詐雷達滿格！",
             "en": "Zero tolerance for 'guaranteed profit' hype—your scam radar is locked in!",
             "ja": "「絶対儲かる」の誘いに乗らない判断力、さすがです！",
-            "vi": "Tỉnh táo trước lời mời 'lãi chắc chắn'—radar cảnh giác của bạn rất chuẩn!",
+            "vi": "Không dao động trước lời hứa lãi chắc chắn—radar cảnh giác của bạn rất sắc bén!",
         },
         "q_title": {
             "zh-TW": "隨堂考：遇到社群群組宣稱「保證獲利、穩賺不賠、帶單操作」，最安全的做法是？",
             "en": "Quiz: When a chat group promises 'guaranteed profits, zero risk, and signal trading', what is safest?",
             "ja": "クイズ：SNSグループで「絶対儲かる・元本保証・指示通り取引」と言われたらどうするのが安全？",
-            "vi": "Câu hỏi: Khi nhóm chat hứa 'lợi nhuận đảm bảo, không rủi ro, đánh theo lệnh', cách an toàn nhất là gì?",
+            "vi": "Câu hỏi: Khi nhóm chat hứa hẹn lợi nhuận chắc chắn, không rủi ro và đọc lệnh, cách an toàn nhất là gì?",
         },
         "options": {
             "zh-TW": ["先投入小額資金試試水溫", "100% 高度疑似詐騙，立即退出並封鎖檢舉", "把資金轉給老師代操比較省事"],
             "en": ["Deposit a small amount first to test it", "Treat as high-risk scam—leave, block & report immediately", "Transfer funds to the 'mentor' to manage for you"],
             "ja": ["まずは少額だけ入金して試す", "詐欺の疑いが非常に高いため、すぐ退出してブロック・通報する", "面倒なので講師に資金運用を任せる"],
-            "vi": ["Nạp thử một ít tiền trước", "Cảnh giác cao độ nguy cơ lừa đảo—rời nhóm, chặn và báo cáo ngay", "Chuyển tiền cho 'thầy' đánh hộ cho nhanh"],
+            "vi": ["Nạp thử một ít tiền trước", "Coi là rủi ro lừa đảo cao—thoát nhóm, chặn và báo cáo ngay", "Chuyển tiền cho 'chuyên gia' đánh hộ cho tiện"],
         },
         "correct": {
             "zh-TW": "100% 高度疑似詐騙，立即退出並封鎖檢舉",
             "en": "Treat as high-risk scam—leave, block & report immediately",
             "ja": "詐欺の疑いが非常に高いため、すぐ退出してブロック・通報する",
-            "vi": "Cảnh giác cao độ nguy cơ lừa đảo—rời nhóm, chặn và báo cáo ngay",
+            "vi": "Coi là rủi ro lừa đảo cao—thoát nhóm, chặn và báo cáo ngay",
         },
     },
     {
         "key": "unit_2",
-        "short_label": {"zh-TW": "第2關", "en": "Stg 2", "ja": "第2問", "vi": "Chặng 2"},
+        "short_label": {"zh-TW": "第2關", "en": "Stg 2", "ja": "第2問", "vi": "Cấp 2"},
         "badge_icon": "🔐",
         "accent_hex": "#6366f1",
         "grad_css": "linear-gradient(135deg, #0f172a 0%, #3730a3 100%)",
@@ -623,13 +608,13 @@ UNITS_DATA = [
             "zh-TW": "助記詞絕對不上雲端",
             "en": "Never Store Seed Phrases in the Cloud",
             "ja": "シードフレーズはクラウドに保存しない",
-            "vi": "Tuyệt đối không lưu seed phrase lên đám mây",
+            "vi": "Tuyệt đối không lưu Seed Phrase lên đám mây",
         },
         "concept": {
             "zh-TW": "12 或 24 個英文助記詞就是錢包最高權限。千萬不要拍照存相簿、貼到 LINE 記事本或丟上雲端硬碟。",
             "en": "Your 12- or 24-word seed phrase equals full wallet control. Never save photos in cloud albums, chat notes, or cloud drives.",
             "ja": "12語や24語のシードフレーズはウォレットの鍵そのもの。写真やメモアプリ、クラウドストレージに保存しないでください。",
-            "vi": "12 hoặc 24 từ khóa khôi phục nắm quyền kiểm soát ví. Không chụp ảnh lưu album, ghi chú chat hay ổ đĩa đám mây.",
+            "vi": "12 hoặc 24 từ khôi phục (seed phrase) nắm toàn quyền ví. Không chụp ảnh lưu đám mây, ghi chú chat hay ổ đĩa trực tuyến.",
         },
         "story_frames": {
             "zh-TW": [
@@ -651,40 +636,40 @@ UNITS_DATA = [
                 ("合言葉", "クラウド保存NG！サポートや知人にも絶対に教えない", "🛡️ 鍵を徹底ガード"),
             ],
             "vi": [
-                ("STEP 1・Chìa khóa vạn năng", "12 hoặc 24 từ = quyền truy cập toàn bộ tài sản trong ví", "🔑 Có từ khóa là mất tài sản"),
-                ("STEP 2・Rủi ro đám mây", "Ảnh chụp màn hình hoặc ghi chú chat có nguy cơ rò rỉ", "☁️ Đám mây không phải két sắt"),
-                ("STEP 3・Lưu ngoại tuyến", "Ghi chép ra giấy hoặc bản kim loại và cất giữ an toàn", "📝 Lưu trữ ngoại tuyến"),
-                ("Khẩu quyết", "Không đưa lên đám mây và không tiết lộ cho bất kỳ ai!", "🛡️ Giữ chặt két ví"),
+                ("BƯỚC 1 · Chìa khóa gốc", "12 hoặc 24 từ = quyền truy cập toàn bộ tài sản trong ví", "🔑 Có được là rút sạch"),
+                ("BƯỚC 2 · Rủi ro đám mây", "Ảnh chụp màn hình hoặc ghi chú dễ lộ khi rò rỉ tài khoản", "☁️ Đám mây không phải két sắt"),
+                ("BƯỚC 3 · Lưu ngoại tuyến", "Ghi tay ra giấy hoặc tấm kim loại, cất ở nơi an toàn", "📝 Lưu trữ ngoại tuyến"),
+                ("Khẩu quyết", "Không đưa lên đám mây và không cho ai, kể cả hỗ trợ!", "🛡️ Bảo vệ két tài sản"),
             ],
         },
         "praise": {
             "zh-TW": "助記詞不上雲端是最高鐵律，你的錢包金庫安全穩固！",
             "en": "Keeping seed phrases off the cloud is top-tier wallet discipline!",
             "ja": "シードフレーズをクラウドに置かない鉄則、しっかり守れています！",
-            "vi": "Không đưa seed phrase lên đám mây là nguyên tắc vàng—ví của bạn an toàn hơn hẳn!",
+            "vi": "Giữ seed phrase tránh xa đám mây là nguyên tắc vàng rất chuẩn!",
         },
         "q_title": {
             "zh-TW": "隨堂考：下列哪一種保存助記詞的方式最危險、最容易被盜走資產？",
             "en": "Quiz: Which way of storing a seed phrase is the riskiest?",
             "ja": "クイズ：シードフレーズの保管方法として最も危険なのはどれ？",
-            "vi": "Câu hỏi: Cách lưu trữ seed phrase nào rủi ro cao nhất?",
+            "vi": "Câu hỏi: Cách lưu trữ seed phrase nào tiềm ẩn rủi ro cao nhất?",
         },
         "options": {
             "zh-TW": ["手抄在紙本並放在安全隱密處", "截圖存在手機雲端相簿或 LINE 記事本", "使用離線硬體錢包搭配紙本備份"],
             "en": ["Handwrite on paper and store in a secure private place", "Save a screenshot in a synced cloud photo album or chat note", "Use a hardware wallet with an offline physical backup"],
             "ja": ["紙に手書きして安全な場所に保管する", "スクショをクラウド写真やチャットメモに保存する", "ハードウェアウォレットとオフライン控えを併用する"],
-            "vi": ["Ghi tay ra giấy và cất ở nơi kín đáo an toàn", "Chụp ảnh màn hình lưu vào album đồng bộ đám mây hoặc ghi chú chat", "Dùng ví cứng ngoại tuyến kết hợp bản lưu giấy"],
+            "vi": ["Ghi tay ra giấy và cất ở nơi kín đáo an toàn", "Chụp màn hình lưu vào album đám mây hoặc ghi chú chat", "Dùng ví phần cứng kết hợp bản lưu ngoại tuyến"],
         },
         "correct": {
             "zh-TW": "截圖存在手機雲端相簿或 LINE 記事本",
             "en": "Save a screenshot in a synced cloud photo album or chat note",
             "ja": "スクショをクラウド写真やチャットメモに保存する",
-            "vi": "Chụp ảnh màn hình lưu vào album đồng bộ đám mây hoặc ghi chú chat",
+            "vi": "Chụp màn hình lưu vào album đám mây hoặc ghi chú chat",
         },
     },
     {
         "key": "unit_3",
-        "short_label": {"zh-TW": "第3關", "en": "Stg 3", "ja": "第3問", "vi": "Chặng 3"},
+        "short_label": {"zh-TW": "第3關", "en": "Stg 3", "ja": "第3問", "vi": "Cấp 3"},
         "badge_icon": "🎁",
         "accent_hex": "#10b981",
         "grad_css": "linear-gradient(135deg, #0f172a 0%, #065f46 100%)",
@@ -692,13 +677,13 @@ UNITS_DATA = [
             "zh-TW": "Discord / TG 假官方空投",
             "en": "Fake Official Airdrops on Discord & Telegram",
             "ja": "Discord・Telegram の偽公式エアドロップ",
-            "vi": "Airdrop mạo danh chính thức trên Discord / Telegram",
+            "vi": "Airdrop giả mạo chính thức trên Discord / Telegram",
         },
         "concept": {
             "zh-TW": "突然收到自稱官方人員或管理員私訊「中大獎／免費空投」，點進去連錢包往往就是惡意釣魚網站。",
             "en": "Unsolicited DMs claiming 'free airdrop' or 'whitelist win' often lead to drainer sites that steal tokens upon signing.",
             "ja": "「無料エアドロップ当選」などの突然のDMは、接続や署名で資産を奪うフィッシングサイトへ誘導することがあります。",
-            "vi": "Tin nhắn riêng bất ngờ báo 'trúng airdrop miễn phí' thường dẫn tới trang giả mạo rút cạn token khi ký duyệt.",
+            "vi": "Tin nhắn riêng bất ngờ báo trúng airdrop miễn phí thường dẫn tới trang lừa đảo rút sạch token khi ký.",
         },
         "story_frames": {
             "zh-TW": [
@@ -720,40 +705,40 @@ UNITS_DATA = [
                 ("合言葉", "DMのURLはすぐ開かず、公式発表で事実確認しよう", "🛡️ 冷静に確認"),
             ],
             "vi": [
-                ("STEP 1・Tin nhắn bất ngờ", "'Mod' nhắn riêng: 'Chúc mừng bạn trúng airdrop miễn phí!'", "🎁 Quà từ trên trời rơi xuống"),
-                ("STEP 2・Liên kết giả mạo", "Dẫn tới trang giống web thật và giục nối ví nhận thưởng", "🎣 Bẫy lừa đảo"),
-                ("STEP 3・Mất tài sản", "Ký lệnh độc hại có thể khiến tài sản bị rút đi nhanh chóng", "💸 Nhận quà hóa mất coin"),
-                ("Khẩu quyết", "Tin nhắn lạ báo airdrop hãy nghi ngờ và kiểm tra kênh chính thức!", "🛡️ Không bấm bừa link lạ"),
+                ("BƯỚC 1 · Tin nhắn bất ngờ", "Người tự xưng quản trị nhắn: 'Chúc mừng nhận airdrop miễn phí!'", "🎁 Quà tặng mời gọi"),
+                ("BƯỚC 2 · Liên kết giả", "Dẫn tới trang giống web chính thức, giục nối ví nhanh", "🎣 Bẫy lừa đảo"),
+                ("BƯỚC 3 · Mất tài sản", "Ký xác nhận độc hại có thể làm mất sạch token", "💸 Nhận quà thành mất tiền"),
+                ("Khẩu quyết", "Kiểm tra thông báo chính thức—không vội bấm link tin nhắn lạ!", "🛡️ Luôn cảnh giác"),
             ],
         },
         "praise": {
             "zh-TW": "面對假空投誘惑不心動、不盲點，釣魚駭客拿你沒轍！",
             "en": "Calm and skeptical against fake airdrop DMs—drainers won't catch you!",
             "ja": "偽エアドロップのDMに惑わされない冷静さ、素晴らしいです！",
-            "vi": "Giữ vững sự tỉnh táo trước bẫy airdrop giả—kẻ lừa đảo khó qua mặt bạn!",
+            "vi": "Giữ bình tĩnh trước tin nhắn airdrop giả—bẫy lừa đảo khó qua mắt bạn!",
         },
         "q_title": {
             "zh-TW": "隨堂考：在 Discord 收到陌生管理員私訊通知領取免費空投並附連結，您應該？",
             "en": "Quiz: You get a DM on Discord from a 'mod' with a link to claim a free airdrop. What should you do?",
             "ja": "クイズ：Discord で運営を名乗る人から無料エアドロップのURL付きDMが来たらどうする？",
-            "vi": "Câu hỏi: Nhận tin nhắn riêng trên Discord từ người tự xưng 'mod' kèm link nhận airdrop miễn phí, bạn nên làm gì?",
+            "vi": "Câu hỏi: Nhận tin nhắn riêng trên Discord từ người tự xưng quản trị kèm link nhận airdrop miễn phí, bạn nên làm gì?",
         },
         "options": {
             "zh-TW": ["立刻點擊連結並連接主力錢包領取", "不要點擊陌生私訊連結，改至官方公告管道查證", "把錢包密碼輸入網頁驗證資格"],
             "en": ["Click immediately and connect your main wallet", "Ignore the DM link and verify through official channels first", "Enter your wallet password on the page to verify"],
             "ja": ["すぐURLを開いてメインウォレットを接続する", "DMのURLは開かず、公式告知チャンネルで確認する", "資格確認のためページにパスワードを入力する"],
-            "vi": ["Bấm ngay và nối ví chính để nhận", "Không bấm link tin nhắn lạ, kiểm tra qua kênh thông báo chính thức trước", "Nhập mật khẩu ví vào trang để xác minh"],
+            "vi": ["Bấm ngay và nối ví chính để nhận", "Không bấm link tin nhắn lạ, kiểm tra qua kênh thông báo chính thức", "Nhập mật khẩu ví lên trang để xác minh"],
         },
         "correct": {
             "zh-TW": "不要點擊陌生私訊連結，改至官方公告管道查證",
             "en": "Ignore the DM link and verify through official channels first",
             "ja": "DMのURLは開かず、公式告知チャンネルで確認する",
-            "vi": "Không bấm link tin nhắn lạ, kiểm tra qua kênh thông báo chính thức trước",
+            "vi": "Không bấm link tin nhắn lạ, kiểm tra qua kênh thông báo chính thức",
         },
     },
     {
         "key": "unit_4",
-        "short_label": {"zh-TW": "第4關", "en": "Stg 4", "ja": "第4問", "vi": "Chặng 4"},
+        "short_label": {"zh-TW": "第4關", "en": "Stg 4", "ja": "第4問", "vi": "Cấp 4"},
         "badge_icon": "✍️",
         "accent_hex": "#f59e0b",
         "grad_css": "linear-gradient(135deg, #1e1b4b 0%, #92400e 100%)",
@@ -767,7 +752,7 @@ UNITS_DATA = [
             "zh-TW": "簽署授權（Approval / Permit）時若按下「無限額度」，未來即使離開該網站，惡意合約仍可能把代幣搬空。",
             "en": "Granting unlimited token approval lets a malicious or compromised contract spend tokens later even after you leave the site.",
             "ja": "トークン承認（Approval/Permit）で「無制限」を許可すると、サイトを離れた後でも悪意あるコントラクトに動かされるリスクがあります。",
-            "vi": "Cấp quyền token không giới hạn khiến hợp đồng độc hại hoặc bị xâm nhập có thể rút token kể cả sau khi bạn rời trang.",
+            "vi": "Cấp quyền không giới hạn khi ký duyệt token có thể khiến hợp đồng độc hại rút token ngay cả sau khi rời trang.",
         },
         "story_frames": {
             "zh-TW": [
@@ -789,17 +774,17 @@ UNITS_DATA = [
                 ("合言葉", "署名前に上限チェック！安易な無制限承認は避けよう", "🛡️ 最小権限の原則"),
             ],
             "vi": [
-                ("STEP 1・Cửa sổ cấp quyền", "dApp yêu cầu ký duyệt hạn mức sử dụng token", "📄 Đọc kỹ trước khi ký"),
-                ("STEP 2・Rủi ro không giới hạn", "Cấp quyền không giới hạn mở ra mức chi tiêu lớn", "⚠️ Rủi ro cao hơn"),
-                ("STEP 3・Giới hạn & Thu hồi", "Chỉ duyệt đủ mức cần thiết và thu hồi quyền không dùng", "🧹 Rà soát quyền định kỳ"),
-                ("Khẩu quyết", "Xem hạn mức trước khi ký, không bật cấp quyền vô hạn bừa bãi!", "🛡️ Kiểm soát quyền chặt chẽ"),
+                ("BƯỚC 1 · Cửa sổ cấp quyền", "Ứng dụng yêu cầu ký hạn mức sử dụng token", "📄 Đọc kỹ trước khi xác nhận"),
+                ("BƯỚC 2 · Rủi ro không giới hạn", "Cấp quyền không giới hạn mở ra mức chi tiêu lớn", "⚠️ Mức độ rủi ro cao"),
+                ("BƯỚC 3 · Giới hạn & thu hồi", "Chỉ cấp đúng mức cần thiết và thu hồi quyền không dùng", "🧹 Rà soát quyền định kỳ"),
+                ("Khẩu quyết", "Kiểm tra hạn mức trước khi ký—tránh cấp quyền vô hạn bừa bãi!", "🛡️ Quyền tối thiểu"),
             ],
         },
         "praise": {
             "zh-TW": "懂得控管授權額度就是資安高手的日常，資產安全再加分！",
             "en": "Managing approval allowances is a hallmark of smart Web3 security!",
             "ja": "承認額を意識して管理できるのは高いセキュリティ意識の証拠です！",
-            "vi": "Biết kiểm soát hạn mức cấp quyền là thói quen bảo mật rất tốt!",
+            "vi": "Kiểm soát hạn mức cấp quyền là thói quen bảo mật rất tốt!",
         },
         "q_title": {
             "zh-TW": "隨堂考：簽署錢包代幣授權時，遇到「無限授權」請求，較安全的做法是？",
@@ -811,18 +796,18 @@ UNITS_DATA = [
             "zh-TW": ["全部直接按確認，省得每次都要簽名", "確認合約可信度，僅授權所需額度，不用時可撤銷", "把助記詞貼到授權視窗確認"],
             "en": ["Click confirm on everything to avoid signing again", "Verify contract trust, approve only needed amounts & revoke when unused", "Paste your seed phrase into the prompt to verify"],
             "ja": ["手間を省くためすべて無条件で承認する", "信頼性を確認し、必要な分だけ承認して不要になったら解除する", "確認のためにシードフレーズを入力する"],
-            "vi": ["Bấm xác nhận tất cả cho đỡ tốn công ký lại", "Kiểm tra độ tin cậy, chỉ duyệt mức cần dùng và thu hồi khi không dùng", "Dán seed phrase vào cửa sổ để xác nhận"],
+            "vi": ["Bấm xác nhận hết cho đỡ phải ký lại", "Kiểm tra độ tin cậy, chỉ cấp mức cần thiết và thu hồi khi xong", "Dán seed phrase vào cửa sổ xác nhận"],
         },
         "correct": {
             "zh-TW": "確認合約可信度，僅授權所需額度，不用時可撤銷",
             "en": "Verify contract trust, approve only needed amounts & revoke when unused",
             "ja": "信頼性を確認し、必要な分だけ承認して不要になったら解除する",
-            "vi": "Kiểm tra độ tin cậy, chỉ duyệt mức cần dùng và thu hồi khi không dùng",
+            "vi": "Kiểm tra độ tin cậy, chỉ cấp mức cần thiết và thu hồi khi xong",
         },
     },
     {
         "key": "unit_5",
-        "short_label": {"zh-TW": "第5關", "en": "Stg 5", "ja": "第5問", "vi": "Chặng 5"},
+        "short_label": {"zh-TW": "第5關", "en": "Stg 5", "ja": "第5問", "vi": "Cấp 5"},
         "badge_icon": "🕵️",
         "accent_hex": "#8b5cf6",
         "grad_css": "linear-gradient(135deg, #0f172a 0%, #5b21b6 100%)",
@@ -830,13 +815,13 @@ UNITS_DATA = [
             "zh-TW": "仿冒網域與相似拼字",
             "en": "Lookalike Domains & Typosquatting",
             "ja": "なりすましドメインと類似スペル",
-            "vi": "Tên miền giả mạo & Chính tả dễ nhầm",
+            "vi": "Tên miền giả mạo & chính tả gần giống",
         },
         "concept": {
             "zh-TW": "釣魚網站常把字母替換成相似字元（例如少一劃、多一槓或 Punycode），外觀超像但網域完全不同。",
             "en": "Phishing sites often tweak letters, add hyphens, or use lookalike characters/Punycode to imitate trusted brands.",
             "ja": "フィッシングサイトはスペルのわずかな違いや類似文字・Punycode を使い、本物そっくりに見せかけます。",
-            "vi": "Trang lừa đảo thường sửa vài chữ, thêm dấu gạch ngang hoặc dùng ký tự giống nhau để giả mạo thương hiệu.",
+            "vi": "Trang lừa đảo thường đổi vài chữ cái, thêm dấu gạch ngang hoặc dùng ký tự giống nhau để mạo danh.",
         },
         "story_frames": {
             "zh-TW": [
@@ -858,29 +843,29 @@ UNITS_DATA = [
                 ("合言葉", "ログインや操作の前にドメインを必ず確認しよう", "🛡️ 偽サイトを見抜く"),
             ],
             "vi": [
-                ("STEP 1・URL giống hệt", "Quảng cáo hoặc link nhìn gần giống trang chính thức", "👀 Mẹo sai khác nhỏ"),
-                ("STEP 2・Kiểm tra tên miền", "Xem kỹ chữ thừa, thiếu chữ hoặc đuôi tên miền lạ", "🔍 Đối chiếu tên miền thật"),
-                ("STEP 3・Dùng dấu trang", "Mở trang quan trọng từ dấu trang đã lưu thay vì quảng cáo", "⭐ Thói quen an toàn"),
-                ("Khẩu quyết", "Xác nhận đúng tên miền trước khi đăng nhập hay ký duyệt!", "🛡️ Nhận diện web giả"),
+                ("BƯỚC 1 · URL giống hệt", "Quảng cáo hoặc liên kết nhìn gần giống trang chính thức", "👀 Mẹo đánh lừa chữ viết"),
+                ("BƯỚC 2 · Kiểm tra tên miền", "Xem kỹ chữ thừa/thiếu, dấu gạch ngang hoặc đuôi lạ", "🔍 Đối chiếu địa chỉ thật"),
+                ("BƯỚC 3 · Dùng dấu trang", "Mở trang quan trọng từ dấu trang đã lưu thay vì quảng cáo", "⭐ Thói quen an toàn"),
+                ("Khẩu quyết", "Soi kỹ tên miền trước khi đăng nhập hay ký giao dịch!", "🛡️ Nhận diện web giả"),
             ],
         },
         "praise": {
             "zh-TW": "火眼金睛識破假網域，釣魚網站根本騙不到你！",
             "en": "Sharp domain inspection keeps lookalike phishing traps away!",
             "ja": "URLやドメインをしっかり見る習慣、とても頼もしいです！",
-            "vi": "Kiểm tra tên miền kỹ càng giúp tránh xa các bẫy giả mạo!",
+            "vi": "Soi tên miền chuẩn xác giúp tránh bẫy web giả rất hiệu quả!",
         },
         "q_title": {
             "zh-TW": "隨堂考：準備登入交易所或錢包網頁前，最應該先檢查哪裡？",
             "en": "Quiz: Before logging into an exchange or wallet site, what should you check first?",
             "ja": "クイズ：取引所やウォレットのページにログインする前、最初に確認すべき点は？",
-            "vi": "Câu hỏi: Trước khi đăng nhập sàn hoặc ví web, bạn nên kiểm tra gì đầu tiên?",
+            "vi": "Câu hỏi: Trước khi đăng nhập sàn hoặc trang ví, cần kiểm tra mục nào đầu tiên?",
         },
         "options": {
             "zh-TW": ["只看網頁背景顏色夠不夠像官方", "仔細核對網址列的「主網域」是否正確無誤", "只要有客服線上聊聊天就代表是真的"],
             "en": ["Only check if the colors look like the brand", "Carefully verify the root domain in the address bar", "Assume a chat widget means the site is genuine"],
             "ja": ["色合いが公式っぽいかだけで判断する", "アドレスバーのドメインが正規のものか正確に確認する", "チャット窓口があるだけで本物だと判断する"],
-            "vi": ["Chỉ xem màu nền có giống thương hiệu không", "Kiểm tra kỹ tên miền chính trên thanh địa chỉ", "Thấy có khung chat hỗ trợ là cho rằng trang thật"],
+            "vi": ["Chỉ xem màu sắc có giống thương hiệu không", "Kiểm tra kỹ tên miền chính trên thanh địa chỉ", "Thấy có khung chat hỗ trợ là mặc định thật"],
         },
         "correct": {
             "zh-TW": "仔細核對網址列的「主網域」是否正確無誤",
@@ -891,7 +876,7 @@ UNITS_DATA = [
     },
     {
         "key": "unit_6",
-        "short_label": {"zh-TW": "第6關", "en": "Stg 6", "ja": "第6問", "vi": "Chặng 6"},
+        "short_label": {"zh-TW": "第6關", "en": "Stg 6", "ja": "第6問", "vi": "Cấp 6"},
         "badge_icon": "📞",
         "accent_hex": "#ec4899",
         "grad_css": "linear-gradient(135deg, #1e1b4b 0%, #9d174d 100%)",
@@ -899,13 +884,13 @@ UNITS_DATA = [
             "zh-TW": "假客服與解除分期／凍結",
             "en": "Fake Support & 'Account Freeze' Transfer Scams",
             "ja": "偽サポートと「口座凍結・解除送金」詐欺",
-            "vi": "Hỗ trợ giả mạo & Lừa chuyển tiền 'mở khóa tài khoản'",
+            "vi": "Hỗ trợ giả mạo & lừa chuyển tiền mở khóa tài khoản",
         },
         "concept": {
             "zh-TW": "無論是網購假客服還是假交易所客服，只要說「帳戶異常、需轉帳驗證或繳保證金才能解鎖」，就是詐騙。",
             "en": "Claims of 'account freeze' or 'verification deposit' demanding transfers or codes are classic social engineering scams.",
             "ja": "「口座が凍結された」「解除のために送金や認証コードが必要」と迫る連絡は詐欺の典型パターンです。",
-            "vi": "Tuyên bố 'tài khoản bị khóa' và yêu cầu chuyển tiền hoặc phí xác minh để mở khóa là chiêu dẫn dụ phổ biến.",
+            "vi": "Báo tài khoản bị khóa hay lỗi cài đặt rồi yêu cầu chuyển tiền hoặc mã xác minh để mở khóa là dấu hiệu lừa đảo phổ biến.",
         },
         "story_frames": {
             "zh-TW": [
@@ -927,40 +912,40 @@ UNITS_DATA = [
                 ("合言葉", "「解除のために送金」はまず疑おう！", "🛡️ 落ち着いて確認"),
             ],
             "vi": [
-                ("STEP 1・Tạo áp lực gấp", "Tự xưng hỗ trợ báo 'tài khoản bị khóa hoặc lỗi'", "⏰ Thúc giục xử lý gấp"),
-                ("STEP 2・Yêu cầu chuyển tiền", "Bảo chuyển khoản hoặc nộp phí mới mở khóa được", "🚫 Dấu hiệu cảnh báo đỏ"),
-                ("STEP 3・Tự kiểm chứng", "Ngắt liên lạc và tự tìm kênh hỗ trợ trên trang chính thức", "📞 Kiểm tra độc lập"),
-                ("Khẩu quyết", "Yêu cầu chuyển tiền để 'mở khóa' cần dừng lại kiểm tra ngay!", "🛡️ Khoan vội chuyển tiền"),
+                ("BƯỚC 1 · Tạo áp lực gấp", "Tự xưng hỗ trợ báo tài khoản bị khóa hoặc lỗi thanh toán", "⏰ Hối thúc xử lý nhanh"),
+                ("BƯỚC 2 · Yêu cầu chuyển tiền", "Bảo chuyển khoản hoặc đóng phí để mở khóa/xác minh", "🚫 Dấu hiệu rủi ro cao"),
+                ("BƯỚC 3 · Tự kiểm chứng", "Dừng thao tác và tìm kênh hỗ trợ chính thức tự kiểm tra", "📞 Xác minh độc lập"),
+                ("Khẩu quyết", "Yêu cầu chuyển tiền để 'mở khóa' tài khoản = Cần cảnh giác cao!", "🛡️ Dừng lại kiểm tra"),
             ],
         },
         "praise": {
             "zh-TW": "遇到假客服要求轉帳直接識破，守住荷包超冷靜！",
             "en": "Spotting urgency-driven transfer demands keeps your wallet safe!",
             "ja": "焦らせる連絡にも落ち着いて対応できるのは大きな強みです！",
-            "vi": "Giữ bình tĩnh trước yêu cầu chuyển tiền gấp giúp bảo vệ tài sản của bạn!",
+            "vi": "Nhận ra chiêu hối thúc chuyển tiền giúp bạn giữ an toàn rất tốt!",
         },
         "q_title": {
             "zh-TW": "隨堂考：有人自稱平台客服，說您的帳戶被凍結，必須先轉帳一筆資金才能解鎖，您應該？",
             "en": "Quiz: Someone claiming to be support says your account is frozen and requires a transfer to unlock. You should:",
             "ja": "クイズ：サポートを名乗る相手から「凍結解除のため送金が必要」と言われたらどうする？",
-            "vi": "Câu hỏi: Người tự xưng hỗ trợ báo tài khoản bị khóa và bắt chuyển tiền để mở, bạn nên làm gì?",
+            "vi": "Câu hỏi: Người tự xưng hỗ trợ nói tài khoản bị khóa và yêu cầu chuyển tiền để mở khóa, bạn nên làm gì?",
         },
         "options": {
             "zh-TW": ["趕快轉帳過去以免帳戶真的被鎖", "立即停止匯款，透過官方網站公布的管道獨立查證", "把帳號密碼和驗證碼一起交給對方"],
             "en": ["Transfer right away out of panic", "Stop any transfer and verify via official channels independently", "Share passwords and one-time codes with them"],
             "ja": ["焦ってすぐ送金する", "送金を止め、公式サイトの案内から独自に確認する", "パスワードや認証コードを伝える"],
-            "vi": ["Chuyển tiền ngay vì sợ khóa tài khoản", "Dừng chuyển tiền và tự kiểm chứng qua kênh chính thức", "Đưa mật khẩu và mã xác thực cho họ"],
+            "vi": ["Chuyển ngay vì sợ bị khóa thật", "Dừng chuyển tiền và tự kiểm tra qua kênh chính thức", "Cung cấp mật khẩu và mã xác minh cho họ"],
         },
         "correct": {
             "zh-TW": "立即停止匯款，透過官方網站公布的管道獨立查證",
             "en": "Stop any transfer and verify via official channels independently",
             "ja": "送金を止め、公式サイトの案内から独自に確認する",
-            "vi": "Dừng chuyển tiền và tự kiểm chứng qua kênh chính thức",
+            "vi": "Dừng chuyển tiền và tự kiểm tra qua kênh chính thức",
         },
     },
     {
         "key": "unit_7",
-        "short_label": {"zh-TW": "第7關", "en": "Stg 7", "ja": "第7問", "vi": "Chặng 7"},
+        "short_label": {"zh-TW": "第7關", "en": "Stg 7", "ja": "第7問", "vi": "Cấp 7"},
         "badge_icon": "📉",
         "accent_hex": "#14b8a6",
         "grad_css": "linear-gradient(135deg, #0f172a 0%, #115e59 100%)",
@@ -968,13 +953,13 @@ UNITS_DATA = [
             "zh-TW": "高息質押與龐氏騙局話術",
             "en": "Unsustainable High Yields & Ponzi Patterns",
             "ja": "異常な高利回り・ポンジスキームの手口",
-            "vi": "Lợi nhuận bất thường & Mô hình kiểu Ponzi",
+            "vi": "Lãi suất bất thường & mô hình kiểu Ponzi",
         },
         "concept": {
             "zh-TW": "宣稱「躺賺年化超高利息、穩領分紅、拉人頭加碼」的投資方案，往往是用後面人的本金付前面人的利息。",
             "en": "Schemes promising risk-free sky-high yields or referral bonuses often rely on new deposits to pay earlier ones.",
             "ja": "「ノーリスクで超高利回り」「紹介ボーナスで稼げる」といった話は、新規資金の自転車操業になっている恐れがあります。",
-            "vi": "Mô hình hứa lãi suất cao ngất ngưởng không rủi ro hoặc thưởng giới thiệu lớn thường tiềm ẩn rủi ro dòng tiền thiếu bền vững.",
+            "vi": "Mô hình hứa lãi siêu cao không rủi ro hoặc thưởng giới thiệu lớn thường dùng tiền người sau trả người trước.",
         },
         "story_frames": {
             "zh-TW": [
@@ -996,40 +981,40 @@ UNITS_DATA = [
                 ("合言葉", "うますぎる利回りと勧誘スキームには慎重になろう", "🛡️ 元本防衛を優先"),
             ],
             "vi": [
-                ("STEP 1・Quảng cáo lãi khủng", "Hứa lợi nhuận ngày/năm cực cao và không rủi ro", "💰 Lời hứa khó tin"),
-                ("STEP 2・Đẩy mạnh giới thiệu", "Nhấn mạnh thưởng hoa hồng khi mời thêm người tham gia", "👥 Phụ thuộc dòng tiền mới"),
-                ("STEP 3・Nguy cơ kẹt thanh khoản", "Khi người nạp mới giảm, việc rút tiền dễ đình trệ", "📉 Rủi ro mất vốn cao"),
-                ("Khẩu quyết", "Thận trọng với lãi quá cao & lôi kéo—ưu tiên giữ gốc!", "🛡️ Tỉnh táo trước lợi nhuận"),
+                ("BƯỚC 1 · Lãi suất phi lý", "Quảng cáo lợi nhuận cực cao, không rủi ro, nhận đều mỗi ngày", "💰 Khó có cơ sở bền vững"),
+                ("BƯỚC 2 · Đẩy mạnh giới thiệu", "Thưởng lớn khi rủ thêm người mới tham gia", "👥 Phụ thuộc dòng tiền mới"),
+                ("BƯỚC 3 · Rủi ro kẹt rút", "Khi dòng tiền mới chậm lại dễ chậm rút hoặc ngừng chi trả", "📉 Nguy cơ mất vốn cao"),
+                ("Khẩu quyết", "Thận trọng với lãi quá cao & lôi kéo giới thiệu—ưu tiên giữ gốc!", "🛡️ Giữ vốn trước"),
             ],
         },
         "praise": {
             "zh-TW": "看穿超高息與拉人頭話術，不被甜頭沖昏頭！",
             "en": "Seeing through unrealistic yield pitches keeps your principal protected!",
             "ja": "非現実的な利回りの話に惑わされない視点、とても大切です！",
-            "vi": "Nhận diện lời hứa lợi nhuận phi thực tế giúp bảo vệ vốn tốt hơn!",
+            "vi": "Nhận diện lời mời lãi phi lý giúp bạn bảo vệ vốn tốt hơn!",
         },
         "q_title": {
             "zh-TW": "隨堂考：某平台宣稱「穩領超高利息且推薦朋友加入可拿高獎金」，最需要警覺什麼風險？",
             "en": "Quiz: A platform promises 'steady super-high yields plus big referral rewards'. What is the key risk?",
             "ja": "クイズ：「安定した超高利回り＋紹介報酬」をうたうサービスで最も警戒すべきリスクは？",
-            "vi": "Câu hỏi: Nền tảng hứa 'lãi cực cao ổn định kèm thưởng giới thiệu lớn', rủi ro chính cần cảnh giác là gì?",
+            "vi": "Câu hỏi: Nền tảng hứa lãi suất siêu cao ổn định kèm thưởng giới thiệu lớn, rủi ro chính cần cảnh giác là gì?",
         },
         "options": {
             "zh-TW": ["可能是高風險資金盤／龐氏騙局，隨時可能無法出金", "利息越高代表平台越安全可靠", "只要朋友先試過就一定沒問題"],
             "en": ["High-risk Ponzi-like structure with potential withdrawal freezes", "Higher yield always means higher safety", "Safe just because a friend tried it first"],
             "ja": ["ポンジスキーム的な仕組みで突然出金できなくなるリスクがある", "利回りが高いほど安全性が高い", "知人が先に試していれば必ず安全"],
-            "vi": ["Cấu trúc kiểu Ponzi rủi ro cao, dễ gặp tình trạng ngừng rút tiền", "Lãi càng cao thì nền tảng càng an toàn", "Cứ có bạn thử trước là chắc chắn ổn"],
+            "vi": ["Nguy cơ mô hình kiểu Ponzi cao và dễ bị chặn rút tiền", "Lãi càng cao càng an toàn", "Cứ có người quen thử trước là chắc chắn ổn"],
         },
         "correct": {
             "zh-TW": "可能是高風險資金盤／龐氏騙局，隨時可能無法出金",
             "en": "High-risk Ponzi-like structure with potential withdrawal freezes",
             "ja": "ポンジスキーム的な仕組みで突然出金できなくなるリスクがある",
-            "vi": "Cấu trúc kiểu Ponzi rủi ro cao, dễ gặp tình trạng ngừng rút tiền",
+            "vi": "Nguy cơ mô hình kiểu Ponzi cao và dễ bị chặn rút tiền",
         },
     },
     {
         "key": "unit_8",
-        "short_label": {"zh-TW": "第8關", "en": "Stg 8", "ja": "第8問", "vi": "Chặng 8"},
+        "short_label": {"zh-TW": "第8關", "en": "Stg 8", "ja": "第8問", "vi": "Cấp 8"},
         "badge_icon": "💔",
         "accent_hex": "#f97316",
         "grad_css": "linear-gradient(135deg, #1e1b4b 0%, #9a3412 100%)",
@@ -1037,13 +1022,13 @@ UNITS_DATA = [
             "zh-TW": "社交工程與假交友投資",
             "en": "Social Engineering & Romance-Investment Scams",
             "ja": "SNS・マッチングアプリからの投資誘導",
-            "vi": "Thao túng tâm lý & Lừa đảo kết bạn mời đầu tư",
+            "vi": "Thao túng tâm lý & lừa đảo kết bạn rủ đầu tư",
         },
         "concept": {
             "zh-TW": "網路認識不久就熱烈關心、建立信任，隨後帶你操作特定交易平台或投資標的，是常見的養套殺手法。",
             "en": "Building quick emotional trust online before steering you to an unfamiliar trading platform is a common scam pattern.",
             "ja": "SNSやアプリで急接近して信頼を得た後、見慣れない取引サイトや投資へ誘導する手口に注意が必要です。",
-            "vi": "Làm quen và tạo niềm tin nhanh trên mạng rồi rủ đầu tư vào nền tảng lạ là kịch bản thường gặp.",
+            "vi": "Làm quen nhanh, tạo gắn kết tình cảm rồi rủ nạp tiền vào sàn lạ là kiểu lừa đảo rất phổ biến.",
         },
         "story_frames": {
             "zh-TW": [
@@ -1065,17 +1050,17 @@ UNITS_DATA = [
                 ("合言葉", "親しくなった相手からの見慣れない投資誘導は要注意！", "🛡️ 冷静に線引きする"),
             ],
             "vi": [
-                ("STEP 1・Tạo thân thiết nhanh", "Mới quen đã quan tâm sát sao để tạo sự tin tưởng", "💬 Giảm cảnh giác"),
-                ("STEP 2・Dẫn sang sàn lạ", "Đổi sang rủ đầu tư trên nền tảng 'riêng' họ giới thiệu", "📊 Số dư lãi trông hấp dẫn"),
-                ("STEP 3・Khó rút tiền", "Muốn rút lại vướng phí hoặc bị ngắt liên lạc", "💔 Thiệt hại kép"),
-                ("Khẩu quyết", "Trò chuyện thân quen mà dẫn tới sàn lạ thì dừng lại ngay!", "🛡️ Giữ ranh giới rõ ràng"),
+                ("BƯỚC 1 · Tạo thân thiết nhanh", "Quan tâm sát sao mỗi ngày sau khi mới quen để tạo tin cậy", "💬 Làm giảm cảnh giác"),
+                ("BƯỚC 2 · Dẫn vào sàn lạ", "Chuyển sang chủ đề đầu tư và rủ vào nền tảng riêng", "📊 Hiển thị số liệu hấp dẫn"),
+                ("BƯỚC 3 · Khó rút tiền", "Khi muốn rút thì bị đòi phí hoặc mất liên lạc", "💔 Thiệt hại cả tình lẫn tiền"),
+                ("Khẩu quyết", "Quen mạng rủ đầu tư sàn lạ thì dừng lại ngay!", "🛡️ Giữ ranh giới rõ ràng"),
             ],
         },
         "praise": {
             "zh-TW": "理智線穩穩在線，交友與投資界線劃分得非常清楚！",
             "en": "Clear boundaries between online socializing and investing keep you safe!",
             "ja": "やり取りの親しさと投資の安全性を分けて考えられるのは立派です！",
-            "vi": "Giữ ranh giới rõ ràng giữa kết bạn và đầu tư giúp bạn tránh nhiều rủi ro!",
+            "vi": "Giữ ranh giới rõ ràng giữa làm quen và đầu tư giúp bạn an toàn!",
         },
         "q_title": {
             "zh-TW": "隨堂考：剛在網路認識不久的朋友，熱心教您在特定平台做投資並秀出獲利截圖，您應該？",
@@ -1087,18 +1072,18 @@ UNITS_DATA = [
             "zh-TW": ["聽從對方指示下載指定 App 或連結入金", "保持警覺，切勿輕信網友推薦的陌生交易管道", "把身分證正反面傳給對方幫忙開戶"],
             "en": ["Follow their link/app and deposit funds", "Stay cautious and avoid unfamiliar trading channels pushed online", "Send ID photos so they can open an account for you"],
             "ja": ["言われた通りにアプリやURLから入金する", "警戒心を持ち、見慣れない取引先への入金は控える", "口座開設のため本人確認書類を送る"],
-            "vi": ["Tải app hoặc bấm link theo họ và nạp tiền", "Giữ cảnh giác, không tin vội kênh giao dịch lạ do người quen mạng gợi ý", "Gửi ảnh giấy tờ tùy thân để họ mở hộ tài khoản"],
+            "vi": ["Tải app hoặc bấm link nạp tiền theo hướng dẫn", "Giữ cảnh giác, không vội nạp tiền vào kênh giao dịch lạ", "Gửi ảnh giấy tờ tùy thân để họ mở tài khoản giúp"],
         },
         "correct": {
             "zh-TW": "保持警覺，切勿輕信網友推薦的陌生交易管道",
             "en": "Stay cautious and avoid unfamiliar trading channels pushed online",
             "ja": "警戒心を持ち、見慣れない取引先への入金は控える",
-            "vi": "Giữ cảnh giác, không tin vội kênh giao dịch lạ do người quen mạng gợi ý",
+            "vi": "Giữ cảnh giác, không vội nạp tiền vào kênh giao dịch lạ",
         },
     },
     {
         "key": "unit_9",
-        "short_label": {"zh-TW": "第9關", "en": "Stg 9", "ja": "第9問", "vi": "Chặng 9"},
+        "short_label": {"zh-TW": "第9關", "en": "Stg 9", "ja": "第9問", "vi": "Cấp 9"},
         "badge_icon": "🧱",
         "accent_hex": "#3b82f6",
         "grad_css": "linear-gradient(135deg, #0f172a 0%, #1e40af 100%)",
@@ -1106,13 +1091,13 @@ UNITS_DATA = [
             "zh-TW": "錢包分層管理（熱錢包／冷錢包）",
             "en": "Wallet Tiering: Daily Hot vs. Vault Storage",
             "ja": "ウォレットの階層管理（日常用と保管用）",
-            "vi": "Phân tầng ví: Ví dùng hằng ngày & Ví lưu trữ chính",
+            "vi": "Phân tầng ví: Ví dùng hằng ngày & ví lưu trữ",
         },
         "concept": {
             "zh-TW": "日常互動、領測試或玩 DApp 用「小額熱錢包」；主力資產放「冷錢包／安全錢包」，把風險隔離開來。",
             "en": "Use a small-balance wallet for daily dApp experiments and keep core holdings isolated in cold or vault storage.",
             "ja": "日々の操作やテストには少額用ウォレットを使い、主力資産は別の安全な保管用ウォレットに分けるのが効果的です。",
-            "vi": "Dùng ví số dư nhỏ cho tương tác/dApp hằng ngày; tách riêng tài sản chính sang ví lưu trữ an toàn.",
+            "vi": "Dùng ví số dư nhỏ cho thao tác hằng ngày/dApp; tách riêng tài sản chính sang ví lưu trữ an toàn hơn.",
         },
         "story_frames": {
             "zh-TW": [
@@ -1134,888 +1119,2157 @@ UNITS_DATA = [
                 ("合言葉", "卵は一つのカゴに盛らない！日常用と保管用を分けよう", "🛡️ 階層管理で安心"),
             ],
             "vi": [
-                ("STEP 1・Ví tương tác hằng ngày", "Chỉ giữ số tiền nhỏ khi thử nghiệm hoặc dùng dApp", "⚡ Tiện lợi & tách biệt"),
-                ("STEP 2・Ví lưu trữ chính", "Tách tài sản chính, hạn chế kết nối bừa bãi", "🧊 Giảm phạm vi rủi ro"),
-                ("STEP 3・Phòng thủ nhiều lớp", "Ví phụ gặp sự cố vẫn bảo vệ tốt hơn phần tài sản chính", "🧱 Phân tầng an toàn"),
-                ("Khẩu quyết", "Không bỏ chung một giỏ—tách ví dùng thường với ví lưu trữ!", "🛡️ Quản lý phân tầng"),
+                ("BƯỚC 1 · Ví thao tác hằng ngày", "Chỉ để số dư nhỏ khi thử nghiệm hoặc kết nối ứng dụng", "⚡ Tiện lợi & khoanh vùng"),
+                ("BƯỚC 2 · Ví lưu trữ chính", "Tách riêng tài sản cốt lõi, hạn chế ký duyệt trang lạ", "🧊 Giảm phạm vi rủi ro"),
+                ("BƯỚC 3 · Phòng vệ nhiều lớp", "Ví hằng ngày gặp sự cố thì tài sản chính vẫn được bảo vệ", "🧱 Phân tách an toàn"),
+                ("Khẩu quyết", "Không bỏ chung một giỏ—tách ví dùng hằng ngày và ví lưu trữ!", "🛡️ Quản lý phân tầng"),
             ],
         },
         "praise": {
             "zh-TW": "懂得把資產分層隔離，風險控管意識已經很專業了！",
             "en": "Compartmentalizing wallets is a practical, pro-level defense habit!",
             "ja": "資産を分けて管理するリスク分散の考え方、とても実践的です！",
-            "vi": "Biết tách lớp ví để quản lý rủi ro là tư duy bảo mật rất thực tế!",
+            "vi": "Biết tách lớp ví để quản lý rủi ro là thói quen rất thực tế!",
         },
         "q_title": {
             "zh-TW": "隨堂考：平常想要體驗新網站或互動時，較建議怎麼做來降低風險？",
             "en": "Quiz: When exploring new sites or dApps, what helps reduce risk?",
             "ja": "クイズ：新しいサイトやサービスを試すとき、リスクを下げる工夫として適切なのは？",
-            "vi": "Câu hỏi: Khi trải nghiệm trang web hoặc dịch vụ mới, cách nào giúp giảm rủi ro?",
+            "vi": "Câu hỏi: Khi trải nghiệm trang hoặc ứng dụng mới, cách nào giúp giảm rủi ro?",
         },
         "options": {
             "zh-TW": ["直接用存放全部資產的主力錢包到處簽名", "使用僅放小額資金的日常錢包互動，主力資產分層保管", "把所有幣都放在同一個最常登入的帳號"],
             "en": ["Sign everywhere with your main wallet holding all funds", "Use a small-balance daily wallet and keep core assets separated", "Keep all funds in one single account"],
             "ja": ["全資産が入ったメインウォレットであちこち署名する", "少額用の日常ウォレットで試し、主力資産は分けて保管する", "すべての資産を1つのアカウントにまとめる"],
-            "vi": ["Dùng ví chứa toàn bộ tài sản ký duyệt khắp nơi", "Dùng ví số dư nhỏ để tương tác, tách riêng tài sản chính", "Gộp toàn bộ tài sản vào một tài khoản duy nhất"],
+            "vi": ["Dùng ví chứa toàn bộ tài sản ký mọi nơi", "Dùng ví số dư nhỏ thao tác hằng ngày, tách riêng tài sản chính", "Dồn hết tài sản vào một tài khoản duy nhất"],
         },
         "correct": {
             "zh-TW": "使用僅放小額資金的日常錢包互動，主力資產分層保管",
             "en": "Use a small-balance daily wallet and keep core assets separated",
             "ja": "少額用の日常ウォレットで試し、主力資産は分けて保管する",
-            "vi": "Dùng ví số dư nhỏ để tương tác, tách riêng tài sản chính",
+            "vi": "Dùng ví số dư nhỏ thao tác hằng ngày, tách riêng tài sản chính",
         },
     },
     {
         "key": "unit_10",
-        "short_label": {"zh-TW": "第10關", "en": "Stg 10", "ja": "第10問", "vi": "Chặng 10"},
-        "badge_icon": "📣",
-        "accent_hex": "#22c55e",
-        "grad_css": "linear-gradient(135deg, #0f172a 0%, #166534 100%)",
+        "short_label": {"zh-TW": "第10關", "en": "Stg 10", "ja": "第10問", "vi": "Cấp 10"},
+        "badge_icon": "🛡️",
+        "accent_hex": "#a855f7",
+        "grad_css": "linear-gradient(135deg, #0f172a 0%, #6b21a8 100%)",
         "title": {
-            "zh-TW": "查證、留存證據與通報防詐",
-            "en": "Verify, Preserve Evidence & Report Scams",
-            "ja": "確認・証拠保存・通報による被害拡大防止",
-            "vi": "Kiểm chứng, lưu bằng chứng & Báo cáo lừa đảo",
+            "zh-TW": "遇到可疑連結／截圖怎麼查證？",
+            "en": "How to Verify Suspicious Links & Screenshots",
+            "ja": "不審なURLやスクショを見つけたときの確認手順",
+            "vi": "Cách kiểm chứng khi gặp liên kết hoặc ảnh chụp đáng ngờ",
         },
         "concept": {
-            "zh-TW": "遇到可疑網址、假冒群組或詐騙對話，先查證再行動；若不幸遇到疑似詐騙，保留對話與交易紀錄並盡快通報查證。",
-            "en": "Verify before acting on suspicious links or groups; if fraud is suspected, preserve records and report promptly.",
-            "ja": "怪しいURLやグループにはまず確認を徹底し、被害や疑いがある場合はやり取りや履歴を残して早めに相談・通報しましょう。",
-            "vi": "Kiểm chứng trước khi hành động với link hoặc nhóm đáng ngờ; nếu nghi ngờ lừa đảo, hãy lưu bằng chứng và báo cáo kịp thời.",
+            "zh-TW": "遇到可疑網址、投資群組或截圖，先停看聽、查證官方來源，並善用防詐查詢工具與 165 反詐騙專線。",
+            "en": "When facing a suspicious link or screenshot, pause first, check official sources, use scam checkers, and report if needed.",
+            "ja": "不審なURLや画面を見たら、まず立ち止まって公式情報を確認し、チェック機能や相談窓口を活用しましょう。",
+            "vi": "Gặp liên kết hoặc ảnh đáng ngờ hãy dừng lại, đối chiếu nguồn chính thức, dùng công cụ kiểm tra và báo cáo khi cần.",
         },
         "story_frames": {
             "zh-TW": [
-                ("STEP 1・先查證不急衝", "遇到可疑網址、投資群組或帳號，先查證再決定", "🔎 慢一步更安全"),
-                ("STEP 2・留存完整證據", "保留對話紀錄、網址、帳號資訊與交易明細等線索", "📸 證據完整好追蹤"),
-                ("STEP 3・通報分享防詐", "及時向官方或防詐管道通報，也能提醒身邊親友", "📣 守護自己也幫到別人"),
-                ("防詐口訣", "遇疑先查證、留證據、快通報，防詐先鋒就是你！", "🏆 社群防詐達人"),
+                ("STEP 1・先停下來", "遇到可疑連結或催促操作，先暫停轉帳與簽名", "⏸️ 給自己冷靜幾秒"),
+                ("STEP 2・核對與查證", "檢查網域、官方公告或丟進防詐審核牆交叉比對", "🔎 查證來源真偽"),
+                ("STEP 3・通報與分享", "發現可疑詐騙趕快通報並提醒身邊的人", "📢 165 與同儕一起防詐"),
+                ("防詐口訣", "多一秒查證，少一分損失，大家一起守住防線！", "🏆 恭喜完成 10 關"),
             ],
             "en": [
-                ("STEP 1 · Verify First", "Check suspicious links, groups, or claims before acting", "🔎 Pause & verify"),
-                ("STEP 2 · Keep Evidence", "Save chat logs, URLs, handles, and transaction records", "📸 Preserve details"),
-                ("STEP 3 · Report & Share", "Report via official/anti-scam channels and alert peers", "📣 Protect the community"),
-                ("Golden Rule", "Verify, preserve evidence & report—be a scam-defense vanguard!", "🏆 Community shield"),
+                ("STEP 1 · Pause First", "Stop transfers or signatures when pressured or unsure", "⏸️ Take a breath"),
+                ("STEP 2 · Cross-Check", "Inspect domains, official notices & run scam checks", "🔎 Verify source"),
+                ("STEP 3 · Report & Share", "Flag suspicious cases and warn peers early", "📢 Collective defense"),
+                ("Golden Rule", "A quick check can prevent big losses—stay vigilant!", "🏆 Stage 10 complete"),
             ],
             "ja": [
-                ("STEP 1・まず確認する", "怪しいURLや勧誘を受けたら、行動する前に確認する", "🔎 一呼吸おいて確認"),
-                ("STEP 2・証拠を残す", "チャット履歴、URL、アカウント情報、取引記録を保存する", "📸 情報を整理して残す"),
-                ("STEP 3・通報と共有", "相談窓口や公式ルートへ通報し、周囲にも注意喚起する", "📣 被害の拡大を防ぐ"),
-                ("合言葉", "確認・証拠保存・早めの通報で、みんなで詐欺を防ごう！", "🏆 防犯の担い手に"),
+                ("STEP 1・まず立ち止まる", "急かされたり迷ったりしたら、送金や署名を一旦止める", "⏸ 落ち着く時間を作る"),
+                ("STEP 2・公式情報と照合", "ドメインや公式案内、チェックツールで確認する", "🔎 送信元を確かめる"),
+                ("STEP 3・共有と相談", "怪しい事例は共有し、必要に応じて相談窓口へ連絡する", "📢 みんなで対策"),
+                ("合言葉", "確認の一手間で被害を防ごう！全10問クリア", "🏆 第10問達成"),
             ],
             "vi": [
-                ("STEP 1・Kiểm chứng trước", "Kiểm tra link, nhóm hoặc lời mời đáng ngờ trước khi làm theo", "🔎 Chậm lại để an toàn"),
-                ("STEP 2・Lưu bằng chứng", "Giữ lại lịch sử chat, URL, tài khoản và chi tiết giao dịch", "📸 Lưu đầy đủ thông tin"),
-                ("STEP 3・Báo cáo & Cảnh báo", "Báo cáo qua kênh chính thức/hỗ trợ và nhắc nhở người thân", "📣 Lan tỏa cảnh giác"),
-                ("Khẩu quyết", "Kiểm chứng, lưu bằng chứng và báo cáo kịp thời—bạn là lá chắn số!", "🏆 Người gác cổng số"),
+                ("BƯỚC 1 · Dừng lại trước", "Tạm dừng chuyển tiền hoặc ký khi bị giục hay còn băn khoăn", "⏸ Giữ bình tĩnh"),
+                ("BƯỚC 2 · Đối chiếu kiểm tra", "Xem tên miền, thông báo chính thức & kiểm tra trên hệ thống", "🔎 Xác minh nguồn"),
+                ("BƯỚC 3 · Báo cáo & cảnh báo", "Báo cáo trường hợp nghi vấn và nhắc người xung quanh", "📢 Phòng vệ cùng nhau"),
+                ("Khẩu quyết", "Kiểm tra thêm một bước, giảm nhiều rủi ro—hoàn tất 10 cấp!", "🏆 Hoàn thành cấp 10"),
             ],
         },
         "praise": {
-            "zh-TW": "查證、留證與通報全到位，你已經具備防詐先鋒官的實力！",
-            "en": "Verifying, saving evidence, and reporting—true anti-scam vanguard skills!",
-            "ja": "確認・証拠保存・通報の流れがバッチリ！心強い防御力です！",
-            "vi": "Kiểm chứng, lưu bằng chứng và báo cáo đầy đủ—bạn đã sẵn sàng bảo vệ cộng đồng!",
+            "zh-TW": "恭喜完成全部 10 關！你已經是合格的數位資產防詐小尖兵！",
+            "en": "Congratulations on completing all 10 stages—you're ready to spot scams!",
+            "ja": "全10問クリアおめでとうございます！実践的な対策力が身につきました！",
+            "vi": "Chúc mừng bạn hoàn thành cả 10 cấp độ—sẵn sàng nhận diện rủi ro lừa đảo!",
         },
         "q_title": {
-            "zh-TW": "隨堂考：發現可疑的假冒投資連結或疑似詐騙訊息時，下列哪一組行動最完整？",
-            "en": "Quiz: When encountering a suspicious investment link or likely scam message, which action set is best?",
-            "ja": "クイズ：不審な投資リンクや詐欺が疑われるメッセージを見つけたとき、最も適切な行動の組み合わせは？",
-            "vi": "Câu hỏi: Khi gặp liên kết đầu tư đáng ngờ hoặc tin nhắn nghi lừa đảo, nhóm hành động nào phù hợp nhất?",
+            "zh-TW": "隨堂考：看到可疑的投資連結或詐騙截圖時，下列哪個步驟最完整？",
+            "en": "Quiz: When you spot a suspicious investment link or scam screenshot, which step is most complete?",
+            "ja": "クイズ：怪しい投資URLや詐欺の疑いがある画面を見つけたとき、最も適切な手順は？",
+            "vi": "Câu hỏi: Khi thấy liên kết đầu tư hoặc ảnh chụp đáng ngờ, bước xử lý đầy đủ nhất là gì?",
         },
         "options": {
-            "zh-TW": ["直接轉發給大家看熱鬧", "先查證不輕信、妥善留存對話與網址等證據，並及時通報", "把自己的帳號密碼貼到群組請大家幫忙看"],
-            "en": ["Forward it around just for fun", "Verify first, preserve chats/URLs/records, and report promptly", "Post your credentials in a group to ask for help"],
-            "ja": ["面白半分で周囲に転送する", "まず確認し、履歴やURLなどの証拠を残して早めに通報する", "確認してもらうため自分の認証情報をグループに貼る"],
-            "vi": ["Chuyển tiếp cho mọi người xem cho vui", "Kiểm chứng trước, lưu lại tin nhắn/URL/chứng cứ và báo cáo kịp thời", "Đăng thông tin đăng nhập lên nhóm nhờ xem giúp"],
+            "zh-TW": ["先點進去看看能不能領到錢再說", "先暫停操作、核對官方來源，必要時查證或通報", "轉發給身邊所有朋友叫他們快投資"],
+            "en": ["Click through first to see if rewards are real", "Pause action, verify official sources, and check or report", "Forward to friends telling them to jump in"],
+            "ja": ["まずはクリックして中身を確認する", "操作を止め、公式情報を確認したうえで必要に応じて照合・相談する", "周囲にすぐ転送して参加を勧める"],
+            "vi": ["Bấm vào xem trước có nhận thưởng được không", "Tạm dừng thao tác, kiểm tra nguồn chính thức và đối chiếu/báo cáo", "Chuyển tiếp ngay cho bạn bè rủ đầu tư"],
         },
         "correct": {
-            "zh-TW": "先查證不輕信、妥善留存對話與網址等證據，並及時通報",
-            "en": "Verify first, preserve chats/URLs/records, and report promptly",
-            "ja": "まず確認し、履歴やURLなどの証拠を残して早めに通報する",
-            "vi": "Kiểm chứng trước, lưu lại tin nhắn/URL/chứng cứ và báo cáo kịp thời",
+            "zh-TW": "先暫停操作、核對官方來源，必要時查證或通報",
+            "en": "Pause action, verify official sources, and check or report",
+            "ja": "操作を止め、公式情報を確認したうえで必要に応じて照合・相談する",
+            "vi": "Tạm dừng thao tác, kiểm tra nguồn chính thức và đối chiếu/báo cáo",
         },
     },
 ]
 
+
+def render_unit_mini_video_player(unit: dict, stage_num: int, lang: str):
+    player_id = f"mini-video-{unit['key']}"
+    badge_icon = html.escape(unit["badge_icon"])
+    short_lbl = html.escape(unit["short_label"].get(lang, unit["short_label"]["zh-TW"]))
+    title_txt = html.escape(unit["title"].get(lang, unit["title"]["zh-TW"]))
+    tag_prefix = html.escape(I18N[lang]["video_player_tag"])
+    pause_lbl = html.escape(I18N[lang]["video_pause"])
+    resume_lbl = html.escape(I18N[lang]["video_resume"])
+    replay_lbl = html.escape(I18N[lang]["video_replay"])
+    accent_hex = unit["accent_hex"]
+    grad_css = unit["grad_css"]
+    frames_list = unit["story_frames"].get(lang, unit["story_frames"]["zh-TW"])
+    frames_json = json.dumps(frames_list, ensure_ascii=False)
+
+    html_code = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8">
+    <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; }
+        body { margin: 0; padding: 4px; background: transparent; color: #ffffff; }
+
+        .vp-box {
+            background: __GRAD_CSS__;
+            border: 2px solid rgba(255, 255, 255, 0.22);
+            border-radius: 22px;
+            padding: 20px 22px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+        }
+        .vp-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .vp-tag {
+            background: rgba(255, 255, 255, 0.16);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+        .vp-controls { display: flex; gap: 8px; }
+        .vp-btn {
+            background: rgba(15, 23, 42, 0.72);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            padding: 5px 13px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .vp-btn:hover { background: rgba(15, 23, 42, 0.95); }
+
+        @keyframes slidePop {
+            0% { opacity: 0.25; transform: translateY(8px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .vp-stage {
+            background: rgba(15, 23, 42, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 18px;
+            padding: 22px 24px;
+            min-height: 155px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 10px;
+            animation: slidePop 0.32s ease-out;
+        }
+        .vp-step-badge {
+            display: inline-block;
+            align-self: flex-start;
+            background: __ACCENT_HEX__;
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 800;
+        }
+        .vp-main-line {
+            font-size: 21px;
+            font-weight: 800;
+            line-height: 1.45;
+            color: #ffffff;
+        }
+        .vp-sub-pill {
+            display: inline-block;
+            align-self: flex-start;
+            background: rgba(251, 191, 36, 0.18);
+            border: 1px solid rgba(251, 191, 36, 0.55);
+            color: #fef08a;
+            padding: 4px 13px;
+            border-radius: 999px;
+            font-size: 14.5px;
+            font-weight: 700;
+        }
+        .vp-dots { display: flex; gap: 8px; margin-top: 14px; }
+        .vp-dot {
+            flex: 1;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.22);
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .vp-dot-fill { height: 100%; width: 0%; background: #fbbf24; transition: width 0.12s linear; }
+    </style>
+    </head>
+    <body>
+        <div class="vp-box" id="__PLAYER_ID__">
+            <div class="vp-top">
+                <span class="vp-tag">🎬 __TAG_PREFIX__・__SHORT_LBL__：__BADGE_ICON__ __TITLE_TXT__</span>
+                <div class="vp-controls">
+                    <button class="vp-btn" id="toggle-__PLAYER_ID__">__PAUSE_LBL__</button>
+                    <button class="vp-btn" id="replay-__PLAYER_ID__">__REPLAY_LBL__</button>
+                </div>
+            </div>
+            <div class="vp-stage" id="stage-__PLAYER_ID__">
+                <span class="vp-step-badge" id="badge-__PLAYER_ID__"></span>
+                <div class="vp-main-line" id="main-__PLAYER_ID__"></div>
+                <span class="vp-sub-pill" id="sub-__PLAYER_ID__"></span>
+            </div>
+            <div class="vp-dots" id="dots-__PLAYER_ID__"></div>
+        </div>
+
+        <script>
+            (function() {
+                const frames = __FRAMES_JSON__;
+                const pauseTxt = "__PAUSE_LBL__";
+                const resumeTxt = "__RESUME_LBL__";
+                const stepDuration = 2200;
+                let idx = 0;
+                let elapsed = 0;
+                let playing = true;
+                let lastTs = performance.now();
+
+                const badgeEl = document.getElementById("badge-__PLAYER_ID__");
+                const mainEl = document.getElementById("main-__PLAYER_ID__");
+                const subEl = document.getElementById("sub-__PLAYER_ID__");
+                const stageEl = document.getElementById("stage-__PLAYER_ID__");
+                const dotsWrap = document.getElementById("dots-__PLAYER_ID__");
+                const toggleBtn = document.getElementById("toggle-__PLAYER_ID__");
+                const replayBtn = document.getElementById("replay-__PLAYER_ID__");
+
+                const fills = [];
+                frames.forEach((_, i) => {
+                    const dot = document.createElement("div");
+                    dot.className = "vp-dot";
+                    const fill = document.createElement("div");
+                    fill.className = "vp-dot-fill";
+                    dot.appendChild(fill);
+                    dot.addEventListener("click", () => {
+                        idx = i;
+                        elapsed = 0;
+                        renderFrame(true);
+                    });
+                    dotsWrap.appendChild(dot);
+                    fills.push(fill);
+                });
+
+                function renderFrame(animateStage) {
+                    const f = frames[idx];
+                    badgeEl.textContent = f[0] + " (" + (idx + 1) + "/" + frames.length + ")";
+                    mainEl.textContent = f[1];
+                    subEl.textContent = f[2];
+                    if (animateStage) {
+                        stageEl.style.animation = "none";
+                        void stageEl.offsetWidth;
+                        stageEl.style.animation = "slidePop 0.32s ease-out";
+                    }
+                    fills.forEach((fl, i) => {
+                        if (i < idx) fl.style.width = "100%";
+                        else if (i > idx) fl.style.width = "0%";
+                    });
+                }
+
+                toggleBtn.addEventListener("click", () => {
+                    playing = !playing;
+                    toggleBtn.textContent = playing ? pauseTxt : resumeTxt;
+                    lastTs = performance.now();
+                });
+
+                replayBtn.addEventListener("click", () => {
+                    idx = 0;
+                    elapsed = 0;
+                    playing = true;
+                    toggleBtn.textContent = pauseTxt;
+                    lastTs = performance.now();
+                    renderFrame(true);
+                });
+
+                renderFrame(true);
+
+                function tick(now) {
+                    const dt = now - lastTs;
+                    lastTs = now;
+                    if (playing) {
+                        elapsed += dt;
+                        const pct = Math.min(100, (elapsed / stepDuration) * 100);
+                        fills[idx].style.width = pct + "%";
+                        if (elapsed >= stepDuration) {
+                            fills[idx].style.width = "100%";
+                            elapsed = 0;
+                            idx = (idx + 1) % frames.length;
+                            renderFrame(true);
+                        }
+                    }
+                    requestAnimationFrame(tick);
+                }
+                requestAnimationFrame(tick);
+            })();
+        </script>
+    </body>
+    </html>
+    """.replace("__PLAYER_ID__", player_id).replace("__TAG_PREFIX__", tag_prefix).replace("__SHORT_LBL__", short_lbl).replace("__BADGE_ICON__", badge_icon).replace("__TITLE_TXT__", title_txt).replace("__PAUSE_LBL__", pause_lbl).replace("__RESUME_LBL__", resume_lbl).replace("__REPLAY_LBL__", replay_lbl).replace("__ACCENT_HEX__", accent_hex).replace("__GRAD_CSS__", grad_css).replace("__FRAMES_JSON__", frames_json)
+
+    components.html(html_code, height=285)
+
+
 # ==========================================
-# 🎓 四階證照設定
+# 🎓 4 階成就證照中心（預備好四張底圖 → 積分達標兌換解鎖 → 下載時可自由決定是否加姓名）
 # ==========================================
-CERT_TIERS = [
+CERTIFICATES_CATALOG = [
     {
-        "level": 1,
-        "code": "LV1",
-        "cost": 50,
-        "filenames": ["cert_lv1.png", "lv1.png", "cert1.png", "1.png"],
-        "name": {
-            "zh-TW": "第一階：數位資產防詐入門證照",
-            "en": "Level 1: Digital Asset Anti-Scam Foundations",
-            "ja": "第1段階：デジタル資産詐欺対策エントリー認定証",
-            "vi": "Cấp 1: Chứng chỉ Nền tảng Phòng chống Lừa đảo Tài sản Số",
-        },
-        "desc": {
-            "zh-TW": "完成基礎防詐微學習與測驗，建立正確的錢包與釣魚防禦觀念。",
-            "en": "Completed foundational anti-scam micro-learning and wallet safety checks.",
-            "ja": "基礎マイクロ学習とクイズを修了し、ウォレットとフィッシング対策の基本を習得。",
-            "vi": "Hoàn thành học vi mô cơ bản và trắc nghiệm, nắm vững nguyên tắc bảo vệ ví.",
-        },
-    },
-    {
-        "level": 2,
-        "code": "LV2",
+        "id": "cert_basic_150",
+        "asset_file": "cert_tier1.jpeg",
         "cost": 150,
-        "filenames": ["cert_lv2.png", "lv2.png", "cert2.png", "2.png"],
+        "tier_label": "第一階 基礎級",
         "name": {
-            "zh-TW": "第二階：進階鏈上風險辨識證照",
-            "en": "Level 2: Intermediate On-Chain Risk Identification",
-            "ja": "第2段階：オンチェーンリスク識別・中級認定証",
-            "vi": "Cấp 2: Chứng chỉ Nhận diện Rủi ro On-Chain Trung cấp",
+            "zh-TW": "🥉 數位防詐基礎認證",
+            "en": "🥉 Digital Anti-Scam Foundation Certificate",
+            "ja": "🥉 デジタル詐欺対策 基礎級認定証",
+            "vi": "🥉 Chứng chỉ Kiến thức Chống Lừa đảo Cơ bản",
         },
         "desc": {
-            "zh-TW": "熟練辨識假空投、無限授權陷阱與仿冒網域，具備實務防詐判斷力。",
-            "en": "Skilled at spotting fake airdrops, unlimited approvals, and lookalike domains.",
-            "ja": "偽エアドロップ、無制限承認、類似ドメインを見抜く実践的な判断力を証明。",
-            "vi": "Nhận diện thành thạo airdrop giả, cấp quyền không giới hạn và tên miền giả mạo.",
+            "zh-TW": "表彰學習者完成第一階段數位防詐基礎認知與短影音微學習測驗，具備基礎日常識詐辨識能力。",
+            "en": "Awarded for completing Stage 1 anti-scam fundamentals and micro-learning quizzes with foundational awareness.",
+            "ja": "第一段階の基礎知識とマイクロ学習クイズを修了し、日常的な詐欺対策の基礎力を身につけたことを証します。",
+            "vi": "Ghi nhận hoàn thành giai đoạn 1 về kiến thức chống lừa đảo cơ bản và bài trắc nghiệm video ngắn.",
         },
+        "accent": (29, 78, 216),
+        "gold": (180, 83, 9),
+        "paper_top": (252, 249, 240),
+        "paper_bot": (254, 243, 199),
     },
     {
-        "level": 3,
-        "code": "LV3",
+        "id": "cert_wallet_300",
+        "asset_file": "cert_tier2.jpeg",
         "cost": 300,
-        "filenames": ["cert_lv3.png", "lv3.png", "cert3.png", "3.png"],
+        "tier_label": "第二階 進階級",
         "name": {
-            "zh-TW": "第三階：社群防詐先鋒官證照",
-            "en": "Level 3: Community Anti-Scam Vanguard",
-            "ja": "第3段階：コミュニティ防犯先鋒官・上級認定証",
-            "vi": "Cấp 3: Chứng chỉ Tiên phong Chống Lừa đảo Cộng đồng",
+            "zh-TW": "🥈 鏈上資安守護者證照",
+            "en": "🥈 On-Chain Security Guardian Certificate",
+            "ja": "🥈 オンチェーンセキュリティ 進階級認定証",
+            "vi": "🥈 Chứng chỉ Người Bảo vệ Tài sản Trên chuỗi",
         },
         "desc": {
-            "zh-TW": "完成高階防詐挑戰與社群查證實作，可協助同儕識別詐騙話術與可疑連結。",
-            "en": "Completed advanced anti-scam challenges and peer verification workflows.",
-            "ja": "高度な検証チャレンジを修了し、周囲の詐欺リスク低減に貢献できる証。",
-            "vi": "Hoàn thành thử thách nâng cao và quy trình kiểm chứng đồng đẳng.",
+            "zh-TW": "表彰學習者完成第二階段鏈上資安防護、助記詞離線保存與授權控管測驗，具備穩健的鏈上防護能力。",
+            "en": "Awarded for mastering seed phrase isolation, approval controls, and lookalike domain checks in Stage 2.",
+            "ja": "第二段階のシードフレーズ保護、承認管理、類似ドメイン対策を修了し、実践的な防御力を示したことを証します。",
+            "vi": "Ghi nhận nắm vững cách giữ seed phrase ngoại tuyến, kiểm soát cấp quyền và nhận diện tên miền nhái.",
         },
+        "accent": (4, 120, 87),
+        "gold": (180, 83, 9),
+        "paper_top": (244, 247, 246),
+        "paper_bot": (209, 250, 229),
     },
     {
-        "level": 4,
-        "code": "LV4",
-        "cost": 500,
-        "filenames": ["cert_lv4.png", "lv4.png", "cert4.png", "4.png"],
+        "id": "cert_scout_450",
+        "asset_file": "cert_tier3.jpeg",
+        "cost": 450,
+        "tier_label": "第三階 專家級",
         "name": {
-            "zh-TW": "第四階：數位資產資安守護大使證照",
-            "en": "Level 4: Digital Asset Security Ambassador",
-            "ja": "第4段階：デジタル資産セキュリティアンバサダー認定証",
-            "vi": "Cấp 4: Chứng chỉ Đại sứ Bảo mật Tài sản Số",
+            "zh-TW": "🥇 社群防詐先鋒官證照",
+            "en": "🥇 Community Anti-Scam Vanguard Certificate",
+            "ja": "🥇 コミュニティ詐欺対策 専門家級認定証",
+            "vi": "🥇 Chứng chỉ Tiên phong Chống Lừa đảo Cộng đồng",
         },
         "desc": {
-            "zh-TW": "累積最高階學習積分，展現全面數位資產素養與社群防詐推廣領導力。",
-            "en": "Achieved top learning milestones with full digital asset literacy and outreach leadership.",
-            "ja": "最高ランクの学習実績を達成し、リテラシー普及のリーダーシップを示す認定証。",
-            "vi": "Đạt mốc học tập cao nhất với năng lực tài sản số toàn diện và lan tỏa phòng vệ.",
+            "zh-TW": "表彰學習者完成第三階段社群防詐、同儕查證與高難度情境測驗，具備高度社群防護與宣導能力。",
+            "en": "Awarded for high-level scam detection, peer verification, and community protection awareness in Stage 3.",
+            "ja": "第三段階の相互検証や高難度ケースへの対応力を修得し、コミュニティの安全に貢献したことを証します。",
+            "vi": "Ghi nhận khả năng kiểm chứng đồng đẳng, nhận diện tình huống phức tạp và lan tỏa cảnh báo an toàn.",
         },
+        "accent": (157, 23, 77),
+        "gold": (180, 83, 9),
+        "paper_top": (252, 249, 240),
+        "paper_bot": (252, 231, 243),
+    },
+    {
+        "id": "cert_master_650",
+        "asset_file": "cert_tier4.jpeg",
+        "cost": 650,
+        "tier_label": "第四階 最高榮譽大師級",
+        "name": {
+            "zh-TW": "🏆 Web3 數位資產素養大師",
+            "en": "🏆 Web3 Digital Asset Literacy Grandmaster",
+            "ja": "🏆 Web3 デジタル資産リテラシー 大師級認定証",
+            "vi": "🏆 Chứng chỉ Bậc thầy Kiến thức Tài sản Số Web3",
+        },
+        "desc": {
+            "zh-TW": "全平台最高榮譽成就證書！肯定學習者在數位資產安全、零信任授權與反詐查證上的全方位素養。",
+            "en": "Highest platform honor recognizing comprehensive mastery across wallet security, zero-trust approvals, and scam verification.",
+            "ja": "全ステージを通じた総合的なデジタル資産リテラシーと高い防衛力を称える最高位認定証です。",
+            "vi": "Danh hiệu cao nhất của nền tảng, ghi nhận năng lực toàn diện về bảo mật ví, cấp quyền và kiểm chứng.",
+        },
+        "accent": (124, 45, 18),
+        "gold": (202, 138, 4),
+        "paper_top": (252, 249, 240),
+        "paper_bot": (253, 230, 138),
     },
 ]
 
 
-def find_cert_template_path(tier_obj: dict) -> str | None:
-    search_dirs = [CERT_DIR, ASSET_DIR, "."]
-    for fn in tier_obj.get("filenames", []):
-        for d in search_dirs:
-            p = os.path.join(d, fn)
-            if os.path.exists(p) and os.path.isfile(p):
-                return p
+def resolve_cert_asset_path(filename: str) -> str | None:
+    if not filename:
+        return None
+    candidates = [
+        filename,
+        os.path.join(".", filename),
+        os.path.join(ASSET_DIR, filename),
+    ]
+    for p in candidates:
+        if os.path.exists(p):
+            return p
     return None
 
 
-def load_cert_font(font_size: int):
-    for fp in [
-        os.path.join(FONT_CACHE_DIR, "NotoSansTC-Bold.ttf"),
-        os.path.join(FONT_CACHE_DIR, "NotoSans-Bold.ttf"),
-        "C:/Windows/Fonts/msjhbd.ttc",
-        "C:/Windows/Fonts/msjh.ttc",
-        "C:/Windows/Fonts/segoeui.ttf",
-        "C:/Windows/Fonts/arialbd.ttf",
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
-        "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
-    ]:
-        if os.path.exists(fp):
-            try:
-                return ImageFont.truetype(fp, font_size)
-            except Exception:
-                pass
-    return ImageFont.load_default()
+def ensure_cjk_font_path(bold: bool = False) -> str | None:
+    candidates = [
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc" if bold else "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc" if bold else "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSansTC-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoSansTC-Regular.ttf",
+        "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+        "/usr/share/fonts/truetype/arphic/uming.ttc",
+        "C:/Windows/Fonts/msjhbd.ttc" if bold else "C:/Windows/Fonts/msjh.ttc",
+        "C:/Windows/Fonts/mingliu.ttc",
+        "/System/Library/Fonts/PingFang.ttc",
+        "/System/Library/Fonts/STHeiti Light.ttc",
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            return path
+
+    cached_path = os.path.join(FONT_CACHE_DIR, "NotoSansTC-Bold.ttf" if bold else "NotoSansTC-Regular.ttf")
+    if os.path.exists(cached_path) and os.path.getsize(cached_path) > 50000:
+        return cached_path
+
+    font_urls = [
+        "https://github.com/google/fonts/raw/main/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf",
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf",
+    ]
+    for url in font_urls:
+        try:
+            req = Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urlopen(req, timeout=8) as resp:
+                data = resp.read()
+                if len(data) > 50000:
+                    with open(cached_path, "wb") as f:
+                        f.write(data)
+                    return cached_path
+        except Exception:
+            continue
+    return None
 
 
-def render_certificate_image(
-    base_img_path: str, student_name: str = "", lang: str = "zh-TW"
-) -> bytes:
-    """
-    載入證照底圖；若使用者有填寫姓名，則在紅框留白處（說明文字下方、認證機構與右下徽章上方）
-    以純黑色 (0, 0, 0) 水平置中印出「學員：名字」（或依語系前綴）。未填寫時直接回傳原圖。
-    """
-    img = Image.open(base_img_path).convert("RGBA")
-    name = (student_name or "").strip()
+def load_font(size: int, bold: bool = False):
+    if not HAS_PIL:
+        return None
+    font_path = ensure_cjk_font_path(bold=bold)
+    if font_path:
+        try:
+            return ImageFont.truetype(font_path, size=size)
+        except Exception:
+            pass
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
 
-    if name:
-        draw = ImageDraw.Draw(img)
-        w, h = img.size
-        font_size = max(24, int(h * 0.052))
-        font = load_cert_font(font_size)
 
-        prefix = CERT_PREFIX.get(lang, "學員：")
-        text = f"{prefix}{name}"
+def wrap_text_lines(draw, text: str, font, max_width: int) -> list[str]:
+    lines = []
+    curr = ""
+    for ch in text:
+        test = curr + ch
+        bbox = draw.textbbox((0, 0), test, font=font)
+        if (bbox[2] - bbox[0]) > max_width and curr:
+            lines.append(curr)
+            curr = ch
+        else:
+            curr = test
+    if curr:
+        lines.append(curr)
+    return lines
 
-        bbox = draw.textbbox((0, 0), text, font=font)
-        text_w = bbox[2] - bbox[0]
-        text_h = bbox[3] - bbox[1]
 
-        x = (w - text_w) // 2
-        y = int(h * 0.635) - (text_h // 2)
+def build_certificate_png(
+    cert: dict,
+    holder_name: str,
+    visitor_id: str,
+    cert_code: str,
+    issued_at: str,
+) -> bytes | None:
+    if not HAS_PIL:
+        return None
 
-        # 中間文字使用純黑色 (0, 0, 0)
-        draw.text((x, y), text, fill=(0, 0, 0, 255), font=font)
+    clean_name = (holder_name or "").strip()
+    cert_name_color = (0, 0, 0)
+
+    asset_path = resolve_cert_asset_path(cert.get("asset_file", ""))
+    if asset_path and os.path.exists(asset_path):
+        try:
+            img = Image.open(asset_path).convert("RGB")
+            W, H = img.size
+            draw = ImageDraw.Draw(img)
+
+            # 只有在使用者「有填寫姓名」時才印上去，並以純黑色置中渲染
+            if clean_name:
+                f_holder = load_font(max(32, int(H * 0.038)), bold=True)
+                bbox = draw.textbbox((0, 0), clean_name, font=f_holder)
+                tw = bbox[2] - bbox[0]
+                th = bbox[3] - bbox[1]
+
+                tx = (W - tw) // 2
+                ty = int(H * 0.62) - th // 2
+
+                draw.text((tx, ty), clean_name, font=f_holder, fill=cert_name_color)
+
+            buf = io.BytesIO()
+            img.save(buf, format="PNG")
+            return buf.getvalue()
+        except Exception:
+            pass
+
+    W, H = 1400, 960
+    img = Image.new("RGB", (W, H), cert["paper_top"])
+    draw = ImageDraw.Draw(img)
+    r1, g1, b1 = cert["paper_top"]
+    r2, g2, b2 = cert["paper_bot"]
+    for y in range(H):
+        ratio = y / max(1, H - 1)
+        draw.line(
+            [(0, y), (W, y)],
+            fill=(int(r1 + (r2 - r1) * ratio), int(g1 + (g2 - g1) * ratio), int(b1 + (b2 - b1) * ratio)),
+        )
+
+    draw.rounded_rectangle([32, 32, W - 32, H - 32], radius=26, outline=cert["accent"], width=7)
+    draw.rounded_rectangle([52, 52, W - 52, H - 52], radius=20, outline=cert["gold"], width=3)
+
+    f_top = load_font(24, bold=True)
+    f_title = load_font(54, bold=True)
+    f_holder = load_font(46, bold=True)
+    f_desc = load_font(28, bold=False)
+
+    draw.text((100, 86), f"元培醫事科技大學 資訊管理系 · {cert['tier_label']}", font=f_top, fill=cert["accent"])
+    draw.text((100, 145), cert["name"]["zh-TW"], font=f_title, fill=cert["accent"])
+    draw.line([(100, 232), (W - 100, 232)], fill=cert["gold"], width=4)
+
+    if clean_name:
+        draw.text((100, 296), clean_name, font=f_holder, fill=cert_name_color)
+
+    y_d = 415
+    for dl in wrap_text_lines(draw, cert["desc"]["zh-TW"], f_desc, W - 220):
+        draw.text((100, y_d), dl, font=f_desc, fill=(30, 41, 59))
+        y_d += 44
 
     buf = io.BytesIO()
-    img.convert("RGB").save(buf, format="PNG")
+    img.save(buf, format="PNG")
     return buf.getvalue()
 
 
 # ==========================================
-# 🌐 語系偵測與偏好初始化
-# ==========================================
-def detect_browser_lang() -> str:
-    try:
-        headers = st.context.headers
-        accept_lang = (headers.get("Accept-Language") or "").lower()
-    except Exception:
-        accept_lang = ""
-
-    if accept_lang.startswith("vi") or ",vi" in accept_lang:
-        return "vi"
-    if accept_lang.startswith("ja") or ",ja" in accept_lang:
-        return "ja"
-    if accept_lang.startswith("en") or ",en" in accept_lang:
-        return "en"
-    return "zh-TW"
-
-
-if "lang_choice" not in st.session_state:
-    st.session_state["lang_choice"] = "auto"
-
-if "font_choice" not in st.session_state:
-    st.session_state["font_choice"] = "auto"
-
-if "visitor_id" not in st.session_state:
-    st.session_state["visitor_id"] = "V-" + hashlib.md5(
-        f"{os.getpid()}-{datetime.now().timestamp()}".encode()
-    ).hexdigest()[:6].upper()
-
-if "points" not in st.session_state:
-    st.session_state["points"] = 100
-
-if "completed_units" not in st.session_state:
-    st.session_state["completed_units"] = []
-
-if "active_unit_idx" not in st.session_state:
-    st.session_state["active_unit_idx"] = 0
-
-if "redeemed_certs" not in st.session_state:
-    st.session_state["redeemed_certs"] = []
-
-if "cookie_draws_today" not in st.session_state:
-    st.session_state["cookie_draws_today"] = 0
-
-if "cookie_last_date" not in st.session_state:
-    st.session_state["cookie_last_date"] = datetime.now().strftime("%Y-%m-%d")
-
-if "cookie_history" not in st.session_state:
-    st.session_state["cookie_history"] = []
-
-if "pending_cookie_reveal" not in st.session_state:
-    st.session_state["pending_cookie_reveal"] = None
-
-today_str = datetime.now().strftime("%Y-%m-%d")
-if st.session_state["cookie_last_date"] != today_str:
-    st.session_state["cookie_last_date"] = today_str
-    st.session_state["cookie_draws_today"] = 0
-
-# ==========================================
-# 🗄️ 資料庫初始化（防詐網址與留言牆）
+# 🗄️ 資料庫與網址／截圖審核引擎
 # ==========================================
 def init_db():
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
-    c.execute(
-        """
-        CREATE TABLE IF NOT EXISTS scam_reports (
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS wall_posts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            visitor_id TEXT,
-            url TEXT,
-            risk_level TEXT,
-            reason TEXT,
-            comment TEXT,
-            created_at TEXT
+            url TEXT NOT NULL,
+            comment TEXT NOT NULL,
+            risk TEXT NOT NULL,
+            reporter TEXT NOT NULL,
+            image_path TEXT,
+            created_at TEXT NOT NULL
         )
-        """
-    )
+    """)
+    conn.commit()
+
+    c.execute("SELECT COUNT(*) FROM wall_posts")
+    count = c.fetchone()[0]
+    if count == 0:
+        default_posts = [
+            (
+                "https://www.lbank.com/bonus/center?icode=66I9H",
+                "這是 LBank 官方合法行銷活動連結，經系統審核為安全白名單。\n\n"
+                "**[網站用途介紹]** 這是加密貨幣交易所／Web3 平台官方網域（`lbank.com`），通常用於數位資產交易、平台活動或獎勵中心服務。\n"
+                "**[系統分析摘要]** 領域：🪙 加密貨幣 / Web3 領域｜主網域：`lbank.com`\n"
+                "**[分析依據]** 命中加密貨幣／區塊鏈常見平台網域（lbank.com），推廣或活動連結仍須核對是否為官方網域。",
+                "🟢 低風險 / 初步結構正常 (風險指數: 5/100)",
+                "Student-32808",
+                None,
+                datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            ),
+            (
+                "https://fake-uniswap-rewards.com",
+                "假冒 Uniswap 官方發放空投獎勵，要求 Permit 授權，點擊後錢包資產全數被清空！\n\n"
+                "**[網站用途介紹]** 這是疑似仿冒知名平台（uniswap）的外部網頁，常偽裝成空投領獎或官方驗證入口，實際上可能是用來誘導簽署惡意授權合約的釣魚網站。\n"
+                "**[系統分析摘要]** 領域：🪙 加密貨幣 / Web3 領域｜主網域：`fake-uniswap-rewards.com`\n"
+                "**[分析依據]** 非官方主網域卻包含知名金融／交易平台名稱（uniswap）；網址包含高風險誘餌詞彙（reward）；留言出現釣魚話術線索（空投、permit）。",
+                "🔴 高風險釣魚 / 詐騙預警 (風險指數: 95/100)",
+                "Student-88219",
+                None,
+                datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            ),
+        ]
+        c.executemany("""
+            INSERT INTO wall_posts (url, comment, risk, reporter, image_path, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, default_posts)
+        conn.commit()
+    conn.close()
+
+
+def add_wall_post(url: str, comment: str, risk: str, reporter: str, image_path: str | None):
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute("""
+        INSERT INTO wall_posts (url, comment, risk, reporter, image_path, created_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+    """, (url, comment, risk, reporter, image_path, datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
     conn.commit()
     conn.close()
 
 
+def get_wall_posts():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    c = conn.cursor()
+    c.execute("SELECT * FROM wall_posts ORDER BY id DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return rows
+
+
+def normalize_url(raw_url: str) -> str:
+    u = raw_url.strip()
+    if not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", u):
+        u = "https://" + u
+    return u
+
+
+def is_valid_url_input(raw_url: str) -> tuple[bool, str]:
+    s = raw_url.strip()
+    if not s or " " in s:
+        return False, "網址不可為空白或包含空格。"
+    if s.startswith(".") or s.endswith("."):
+        return False, "網址不可直接以「.」開頭或結尾（若只有截圖而沒有完整網址，可留空網址欄並直接上傳截圖分析）。"
+
+    full_url = normalize_url(s)
+    parsed = urlparse(full_url)
+    if parsed.scheme not in ("http", "https"):
+        return False, "僅支援 http:// 或 https:// 開頭的網頁連結。"
+
+    hostname = (parsed.hostname or "").lower()
+    if not hostname or "." not in hostname:
+        return False, "請輸入包含完整網域的網址（例如 `https://www.twse.com.tw`），或留空改用截圖分析。"
+
+    if re.match(r"^\d{1,3}(\.\d{1,3}){3}$", hostname):
+        octets = hostname.split(".")
+        if all(0 <= int(o) <= 255 for o in octets):
+            return True, ""
+        return False, "IP 位址數值不合法。"
+
+    labels = hostname.split(".")
+    if any(not lbl for lbl in labels):
+        return False, "網域格式不正確（不可包含連續的點）。"
+
+    for lbl in labels:
+        if not re.match(r"^[a-z0-9-]+$", lbl) or lbl.startswith("-") or lbl.endswith("-"):
+            return False, "網域名稱包含不合法字元。"
+
+    tld = labels[-1]
+    if not (re.match(r"^[a-z]{2,24}$", tld) or tld.startswith("xn--")):
+        return False, f"頂級網域（`.{tld}`）格式不正確，請確認是否拼寫錯誤。"
+
+    return True, ""
+
+
+def extract_registered_domain(hostname: str) -> str:
+    host = hostname.lower().strip(".")
+    if not host:
+        return ""
+    parts = host.split(".")
+    if len(parts) < 2:
+        return host
+    common_second_level = {"com", "co", "org", "net", "gov", "edu", "ac"}
+    if len(parts) >= 3 and parts[-2] in common_second_level and len(parts[-1]) == 2:
+        return ".".join(parts[-3:])
+    return ".".join(parts[-2:])
+
+
+def analyze_uploaded_image(image_bytes: bytes, file_name: str, api_key: str = "") -> dict:
+    width, height = 0, 0
+    quality_notes = []
+    if HAS_PIL:
+        try:
+            img = Image.open(io.BytesIO(image_bytes))
+            width, height = img.size
+            if width < 260 or height < 180:
+                quality_notes.append(f"圖片解析度偏低（{width}×{height} px），細節與網址文字可能難以辨認。")
+            gray = img.convert("L")
+            stat = ImageStat.Stat(gray)
+            if stat.stddev[0] < 12:
+                quality_notes.append("圖片畫面對比度極低（可能為全黑、全白或過度模糊截圖）。")
+        except Exception:
+            quality_notes.append("無法讀取圖片完整尺寸資訊。")
+
+    extracted_text = ""
+    vision_summary = ""
+    extracted_urls = []
+    engine_used = "本機影像結構與關鍵字掃描"
+
+    clean_key = (api_key or "").strip()
+    if clean_key:
+        try:
+            b64_data = base64.b64encode(image_bytes).decode("utf-8")
+            mime_type = "image/png" if file_name.lower().endswith(".png") else "image/jpeg"
+            prompt = (
+                "你是一位台灣數位資產與網路防詐分析師。請檢視這張截圖並用繁體中文簡潔回答："
+                "1. 截圖顯示什麼平台、網站或對話情境（用途介紹）？"
+                "2. 畫面中是否有網址、交易所名稱、投資帶單、授權請求或官方通報資訊？"
+                "3. 若畫面過於模糊、裁切不全或缺少關鍵網址/對話上下文，請明確列出需要使用者補充哪些資訊。"
+            )
+            payload = {
+                "contents": [{
+                    "parts": [
+                        {"text": prompt},
+                        {"inline_data": {"mime_type": mime_type, "data": b64_data}},
+                    ]
+                }]
+            }
+            req = Request(
+                f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={clean_key}",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urlopen(req, timeout=15) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                vision_summary = "".join(p.get("text", "") for p in parts).strip()
+                if vision_summary:
+                    extracted_text = vision_summary
+                    engine_used = "Gemini 視覺多模態識詐引擎"
+        except Exception as e:
+            quality_notes.append(f"雲端視覺模型連線失敗，已自動切換為本機圖片分析（{str(e)[:40]}）。")
+
+    if not extracted_text and HAS_PIL:
+        try:
+            import pytesseract
+
+            img = Image.open(io.BytesIO(image_bytes))
+            extracted_text = pytesseract.image_to_string(img, lang="chi_tra+eng").strip()
+            if extracted_text:
+                engine_used = "本機 OCR 圖文辨識引擎"
+        except Exception:
+            pass
+
+    if not extracted_text:
+        try:
+            import easyocr
+
+            reader = easyocr.Reader(["ch_tra", "en"], gpu=False, verbose=False)
+            results = reader.readtext(image_bytes, detail=0)
+            extracted_text = " ".join(results).strip()
+            if extracted_text:
+                engine_used = "本機 EasyOCR 圖文辨識引擎"
+        except Exception:
+            pass
+
+    if extracted_text:
+        extracted_urls = re.findall(r"https?://[^\s\)\]\>\"']+", extracted_text)
+
+    missing_reasons = list(quality_notes)
+    if len(extracted_text.strip()) < 12 and not vision_summary:
+        missing_reasons.append(
+            "無法從截圖中自動萃取出足夠的文字或完整網址（可能是純照片、截圖裁切過小，或本機尚未啟用 OCR／視覺模型）。"
+        )
+
+    needs_more_info = len(missing_reasons) > 0 and len(extracted_text.strip()) < 15
+
+    return {
+        "width": width,
+        "height": height,
+        "engine_used": engine_used,
+        "extracted_text": extracted_text,
+        "vision_summary": vision_summary,
+        "extracted_urls": extracted_urls,
+        "needs_more_info": needs_more_info,
+        "missing_reasons": missing_reasons,
+    }
+
+
+def describe_site_purpose(
+    hostname: str,
+    reg_domain: str,
+    full_url: str,
+    is_gov: bool,
+    is_edu: bool,
+    is_shortener: bool,
+    in_tw_stock: bool,
+    in_us_stock: bool,
+    in_crypto: bool,
+    in_shopping: bool,
+    in_social: bool,
+    hit_brands: list[str],
+    has_image_only: bool = False,
+    combined_text: str = "",
+) -> str:
+    url_lower = full_url.lower()
+    txt_lower = combined_text.lower()
+
+    if has_image_only:
+        if any(k in txt_lower for k in ["交易所", "合約交易", "現貨", "usdt", "btc", "eth"]):
+            return "根據上傳截圖與說明內容，這是一則與**加密貨幣交易所／數位資產交易**相關的頁面或通報畫面，常見手法為標榜『低手續費、快速註冊、全天候客服』誘導入金。"
+        if any(k in txt_lower for k in ["飆股", "帶單", "內線", "老師", "群組", "保證獲利"]):
+            return "根據上傳截圖與說明內容，這是一則**投資群組／老師帶單**相關畫面，通常透過社群軟體拉人入群並誘導匯款或操作假平台。"
+        if any(k in txt_lower for k in ["空投", "airdrop", "permit", "助記詞", "私鑰", "錢包"]):
+            return "根據上傳截圖與說明內容，這是一則**Web3 錢包／空投授權**相關畫面，須嚴防惡意合約授權或竊取助記詞之釣魚陷阱。"
+        return "這是一份**純截圖通報紀錄**，系統已結合您提供的截圖與文字說明進行風險檢視。"
+
+    if "findbiz.nat.gov.tw" in hostname:
+        return "這是經濟部商業發展署『商工登記公示資料查詢服務』官方頁面，用途是查詢台灣公司行號、統編與商業登記狀態，常用於核實投資公司或機構是否合法立案。"
+    if is_gov:
+        return f"這是政府官方機關或公共服務網站（`{reg_domain}`），通常用於政策公告、行政申辦或官方資料查證。"
+    if is_edu:
+        return f"這是大專院校或學術教育機構網站（`{reg_domain}`），用於教學研究、校園行政或教育資源發布。"
+    if is_shortener:
+        return f"這是第三方短網址跳轉服務（`{reg_domain}`），用途是把原本較長的網址縮短方便傳送，但無法從網址外觀直接看出最終目的地。"
+    if hit_brands:
+        return (
+            f"這是包含知名平台字樣（{', '.join(hit_brands)}）但非官方主網域的外部頁面（`{reg_domain}`），"
+            f"常見於活動導流頁，但也高度可能是偽裝成官方客服、空投領獎或投資登入頁的釣魚網站。"
+        )
+    if in_tw_stock:
+        return f"這是台灣證券、銀行或金融投資相關官方／合規網站（`{reg_domain}`），主要提供台股行情、公開資訊查詢或證券交易服務。"
+    if in_us_stock:
+        return f"這是美股市場、海外券商或國際財經資訊網站（`{reg_domain}`），主要提供美股與 ETF 報價、金融監管查詢或海外投資交易服務。"
+    if in_crypto:
+        return f"這是加密貨幣交易所、區塊鏈瀏覽器或 Web3 工具官方網站（`{reg_domain}`），用於數位資產交易、鏈上交易紀錄查詢或錢包生態服務。"
+    if in_shopping:
+        return f"這是網路購物或電商拍賣平台連結（`{reg_domain}`），用途為商品瀏覽與線上交易；若由陌生人私訊傳送，需留意『假賣場、假客服解除分期』陷阱。"
+    if in_social:
+        return f"這是社群媒體或即時通訊平台連結（`{reg_domain}`），常用於分享貼文、影片或邀請加入社群群組；投資類群組連結需特別防範假老師帶單詐騙。"
+    if any(k in url_lower for k in ["airdrop", "claim", "wallet", "mint", "swap", "usdt", "btc", "eth"]):
+        return f"這是一個與數位資產、空投領取或錢包互動相關的外部網頁（`{reg_domain}`），主要用途為 Web3 互動或代幣領取，連接錢包簽署前務必確認來源可信。"
+    if any(k in url_lower for k in ["stock", "invest", "trade", "forex", "fund", "etf", "vip"]):
+        return f"這是一個與金融理財、股票投資或交易資訊相關的外部網頁（`{reg_domain}`），若標榜高報酬或內線帶單，需高度警惕假投資詐騙。"
+
+    return f"這是一般公開網頁或資訊入口連結（主網域：`{reg_domain}`），可能為企業官網、資訊文章或活動頁面，在輸入帳號密碼、個資或連接錢包前建議先核對來源。"
+
+
+def analyze_url_comprehensive(raw_url: str, comment: str = "", image_info: dict | None = None) -> dict:
+    has_url = bool(raw_url.strip())
+    full_url = normalize_url(raw_url) if has_url else ""
+    parsed = urlparse(full_url) if has_url else None
+    hostname = (parsed.hostname or "").lower() if parsed else ""
+    path_and_query = f"{parsed.path}?{parsed.query}".lower() if parsed else ""
+    reg_domain = extract_registered_domain(hostname) if hostname else "純圖片／無網址通報"
+
+    img_text = (image_info or {}).get("extracted_text", "")
+    combined_text = f"{comment}\n{img_text}".strip()
+    comment_lower = combined_text.lower()
+
+    tw_stock_trusted = {
+        "twse.com.tw", "tpex.org.tw", "mops.twse.com.tw", "tdcc.com.tw",
+        "yuanta.com", "esunbank.com", "ctbcbank.com", "fubon.com",
+        "cathaybk.com.tw", "sinopack.com", "kgi.com.tw", "capital.com.tw",
+        "masterlink.com.tw", "taishinbank.com.tw", "goodinfo.tw", "cnyes.com",
+        "wantgoo.com", "cmoney.tw",
+    }
+    us_stock_trusted = {
+        "sec.gov", "nasdaq.com", "nyse.com", "investor.gov", "finra.org",
+        "interactivebrokers.com", "charles-schwab.com", "schwab.com",
+        "fidelity.com", "robinhood.com", "webull.com", "firstrade.com",
+        "finance.yahoo.com", "marketwatch.com", "seekingalpha.com", "investopedia.com",
+    }
+    crypto_trusted = {
+        "lbank.com", "binance.com", "okx.com", "bybit.com", "coinbase.com",
+        "kraken.com", "etherscan.io", "bscscan.com", "polygonscan.com",
+        "arbiscan.io", "uniswap.org", "metamask.io", "coinmarketcap.com", "coingecko.com",
+    }
+    shopping_trusted = {
+        "shopee.tw", "momoshop.com.tw", "pchome.com.tw", "books.com.tw",
+        "ruten.com.tw", "yahoo.com", "amazon.com", "coupang.com",
+    }
+    social_trusted = {
+        "youtube.com", "youtu.be", "facebook.com", "instagram.com",
+        "threads.net", "line.me", "discord.com", "discord.gg", "x.com", "twitter.com", "t.me",
+    }
+
+    is_gov = hostname.endswith(".gov.tw") or hostname.endswith(".gov")
+    is_edu = hostname.endswith(".edu.tw") or hostname.endswith(".edu")
+    shortener_domains = {"bit.ly", "tinyurl.com", "t.co", "goo.gl", "reurl.cc", "pse.is", "is.gd", "ow.ly"}
+    is_shortener = reg_domain in shortener_domains
+
+    in_tw_stock = reg_domain in tw_stock_trusted
+    in_us_stock = reg_domain in us_stock_trusted
+    in_crypto = reg_domain in crypto_trusted
+    in_shopping = reg_domain in shopping_trusted
+    in_social = reg_domain in social_trusted
+
+    domain_category = "🌐 一般網站 / 綜合連結"
+    if not has_url:
+        domain_category = "🖼️ 截圖證據 / 情境通報"
+    elif is_gov:
+        domain_category = "🏛️ 政府機關 / 官方查詢網站"
+    elif is_edu:
+        domain_category = "🎓 學術教育機構網站"
+    elif is_shortener:
+        domain_category = "🔗 短網址跳轉服務"
+    elif in_tw_stock or any(k in full_url.lower() for k in ["twse", "tpex", "stock", "台股", "證券", "期貨", "投信", "權證"]):
+        domain_category = "📈 台股 / 證券金融領域"
+    elif in_us_stock or any(k in full_url.lower() for k in ["nasdaq", "nyse", "sec.gov", "us-stock", "美股", "etf"]):
+        domain_category = "🇺🇸 美股 / 海外投資領域"
+    elif in_crypto or any(k in full_url.lower() for k in ["usdt", "btc", "eth", "wallet", "defi", "airdrop", "swap", "nft", "crypto", "幣安", "錢包"]):
+        domain_category = "🪙 加密貨幣 / Web3 領域"
+    elif in_shopping:
+        domain_category = "🛒 電商購物 / 拍賣平台"
+    elif in_social:
+        domain_category = "💬 社群媒體 / 通訊平台"
+
+    score = 15 if not has_url else 10
+    reasons = []
+    hit_brands = []
+
+    if has_url:
+        if is_gov:
+            score -= 10
+            reasons.append(f"命中政府官方網域（{reg_domain}），屬官方查證或公共服務網站。")
+        elif is_edu:
+            score -= 8
+            reasons.append(f"命中學術教育網域（{reg_domain}），屬學校或教育機構官方站台。")
+        elif in_tw_stock:
+            score -= 10
+            reasons.append(f"命中台股／證券常見合法網域（{reg_domain}），請仍留意是否為仿冒子網域或非官方導流頁。")
+        elif in_us_stock:
+            score -= 10
+            reasons.append(f"命中美股／金融常見合法網域（{reg_domain}），請確認是否為官方主站。")
+        elif in_crypto:
+            score -= 5
+            reasons.append(f"命中加密貨幣／區塊鏈常見平台網域（{reg_domain}），推廣或活動連結仍須核對是否為官方網域。")
+        elif in_shopping:
+            score -= 5
+            reasons.append(f"命中常見電商購物平台網域（{reg_domain}），若為賣家私訊提供之結帳頁仍須確認網址拼字。")
+        elif in_social:
+            reasons.append(f"命中常見社群／通訊平台網域（{reg_domain}），社群貼文或群組邀請本身不代表背書，須留意內容話術。")
+
+        if re.match(r"^\d{1,3}(\.\d{1,3}){3}$", hostname):
+            score += 45
+            reasons.append("直接使用 IP 位址而非網域名稱，釣魚或惡意跳轉風險較高。")
+
+        if "xn--" in hostname:
+            score += 45
+            reasons.append("偵測到 Punycode（xn--）國際化網域編碼，常見於視覺相似字元仿冒（同形異義字釣魚）。")
+
+        all_trusted = tw_stock_trusted | us_stock_trusted | crypto_trusted | shopping_trusted | social_trusted
+        hyphen_count = hostname.count("-")
+        if hyphen_count >= 2:
+            score += 25
+            reasons.append(f"網域包含多個連字號（共 {hyphen_count} 個 '-'），常見於仿冒品牌或假冒活動網域。")
+        elif hyphen_count == 1 and reg_domain not in all_trusted and not is_gov:
+            score += 12
+            reasons.append("網域包含連字號 '-'，建議核對是否為刻意拼湊的仿冒網域。")
+
+        if len(hostname) >= 32:
+            score += 15
+            reasons.append("網域名稱過長，可能夾帶多餘字詞混淆視聽。")
+
+        high_risk_tlds = (".xyz", ".top", ".click", ".vip", ".loan", ".gq", ".tk", ".ml", ".ga", ".cf", ".shop", ".live", ".icu", ".cyou", ".ljs")
+        if is_shortener:
+            score += 25
+            reasons.append(f"使用短網址服務（{reg_domain}），實際最終跳轉網址被隱藏，點擊前宜謹慎。")
+        elif any(hostname.endswith(tld) for tld in high_risk_tlds):
+            score += 30
+            reasons.append("使用較常見於免洗、促銷或高風險活動的非常見網域後綴。")
+
+        brand_impersonation_terms = [
+            "uniswap", "metamask", "binance", "okx", "bybit", "coinbase", "trustwallet",
+            "yuanta", "fubon", "cathay", "esun", "ctbc", "kgi", "sinopac", "twse",
+            "schwab", "fidelity", "robinhood", "interactivebrokers", "nasdaq", "shopee", "momo",
+        ]
+        if reg_domain not in all_trusted and not is_gov:
+            hit_brands = [b for b in brand_impersonation_terms if b in hostname]
+            if hit_brands:
+                score += 35
+                reasons.append(f"非官方主網域卻包含知名金融／交易平台名稱（{', '.join(hit_brands)}），高度疑似仿冒釣魚網域。")
+
+        suspicious_url_keywords = [
+            "airdrop", "claim", "free-crypto", "connect-wallet", "verify-account",
+            "wallet-fix", "reward", "bonus", "vip-stock", "insider", "ipo-alloc",
+            "login-verify", "seed", "mnemonic", "private-key", "unlock",
+        ]
+        hit_url_kw = [kw for kw in suspicious_url_keywords if kw in full_url.lower()]
+        if hit_url_kw:
+            score += min(35, 15 * len(hit_url_kw))
+            reasons.append(f"網址或參數包含高風險誘餌／驗證詞彙（{', '.join(hit_url_kw)}）。")
+
+    scam_comment_patterns = [
+        ("保證獲利", 20), ("穩賺", 20), ("零風險", 20), ("內線", 25),
+        ("飆股", 20), ("明牌", 18), ("帶單", 25), ("老師", 15),
+        ("群組", 12), ("line", 10), ("空投", 15), ("助記詞", 35),
+        ("私鑰", 35), ("無限授權", 30), ("permit", 20), ("抽籤中籤", 20),
+        ("代操", 25), ("入金", 18), ("出金困難", 30), ("凍結", 25),
+        ("快速註冊", 18), ("立即開戶", 18), ("合約交易", 15), ("全天候客服", 12),
+        ("金管會確認", 35), ("高風險訊息", 35), ("網路詐騙通報", 30),
+    ]
+    hit_comment_kw = []
+    for phrase, pts_add in scam_comment_patterns:
+        if phrase in comment_lower or phrase in path_and_query:
+            score += pts_add
+            hit_comment_kw.append(phrase)
+    if hit_comment_kw:
+        reasons.append(f"截圖文字或留言出現高風險投資／交易所／官方通報線索（{', '.join(hit_comment_kw)}）。")
+
+    score = max(0, min(100, score))
+
+    needs_clarification = False
+    clarification_prompts = []
+    if image_info and image_info.get("needs_more_info") and not has_url and len(comment.strip()) < 15:
+        needs_clarification = True
+        clarification_prompts.extend(image_info.get("missing_reasons", []))
+        clarification_prompts.append("建議補充：(1) 對方傳送的完整或部分網址／LINE ID；(2) 對話或宣傳文案內容；(3) 對方是否要求轉帳、入金或簽署錢包授權。")
+    elif not has_url and not image_info and len(comment.strip()) < 15:
+        needs_clarification = True
+        clarification_prompts.append("目前提供的描述過短，請補充網址、截圖或更完整的對話／平台說明，以便精準判斷風險。")
+
+    if needs_clarification:
+        badge = "🟡 資訊不足 / 難以單憑目前畫面判定（請補充線索）"
+        level_label = "需補充資訊"
+    elif score >= 65:
+        badge = f"🔴 高風險釣魚 / 詐騙預警 (風險指數: {score}/100)"
+        level_label = "高風險"
+    elif score >= 35:
+        badge = f"🟡 中度疑慮 / 需謹慎查證 (風險指數: {score}/100)"
+        level_label = "中度疑慮"
+    else:
+        badge = f"🟢 低風險 / 初步結構正常 (風險指數: {score}/100)"
+        level_label = "低風險"
+
+    if not reasons:
+        reasons.append("未發現明顯高風險網域特徵或詐騙話術，但仍建議透過官方管道再次確認。")
+
+    purpose_intro = describe_site_purpose(
+        hostname=hostname,
+        reg_domain=reg_domain or "未知網域",
+        full_url=full_url,
+        is_gov=is_gov,
+        is_edu=is_edu,
+        is_shortener=is_shortener,
+        in_tw_stock=in_tw_stock,
+        in_us_stock=in_us_stock,
+        in_crypto=in_crypto,
+        in_shopping=in_shopping,
+        in_social=in_social,
+        hit_brands=hit_brands,
+        has_image_only=(not has_url),
+        combined_text=combined_text,
+    )
+
+    return {
+        "normalized_url": full_url if has_url else "（純截圖通報・未提供完整網址）",
+        "reg_domain": reg_domain,
+        "category": domain_category,
+        "purpose_intro": purpose_intro,
+        "score": score,
+        "badge": badge,
+        "level_label": level_label,
+        "reasons": reasons,
+        "needs_clarification": needs_clarification,
+        "clarification_prompts": clarification_prompts,
+        "image_info": image_info,
+    }
+
+
 init_db()
 
-
-def analyze_url_risk(target_url: str) -> tuple[str, str]:
-    raw = (target_url or "").strip()
-    if not raw:
-        return "低風險", "未輸入網址"
-    check_str = raw if "://" in raw else f"https://{raw}"
-    parsed = urlparse(check_str)
-    host = (parsed.hostname or "").lower()
-    full_lower = check_str.lower()
-
-    high_keywords = [
-        "airdrop",
-        "claim-reward",
-        "free-mint",
-        "seed-phrase",
-        "wallet-connect",
-        "metamask-auth",
-        "bonus-usdt",
-        "guaranteed",
-    ]
-    med_keywords = ["telegram", "discord.gg", "bit.ly", "tinyurl", "login", "verify", "reward"]
-
-    if "xn--" in host or any(k in full_lower for k in high_keywords):
-        return "高風險", "偵測到疑似釣魚關鍵字或 Punycode 相似網域特徵，請勿連接錢包或輸入助記詞。"
-    if any(k in full_lower for k in med_keywords) or len(host) > 35:
-        return "中風險", "網址包含短網址、登入/驗證字眼或較長網域，建議先與官方公告交叉核對。"
-    return "低風險", "未見明顯高危釣魚關鍵字，但仍請確認網域拼字與簽署內容後再操作。"
-
-
 # ==========================================
-# 🎨 頂部列與偏好設定
+# 🧠 Session State 與語系／字體自動偵測初始化
 # ==========================================
-current_lang = (
-    detect_browser_lang()
-    if st.session_state["lang_choice"] == "auto"
-    else st.session_state["lang_choice"]
-)
-t = I18N.get(current_lang, I18N["zh-TW"])
+if "user_id" not in st.session_state:
+    st.session_state.user_id = f"Student-{random.randint(10000, 99999)}"
+if "user_points" not in st.session_state:
+    st.session_state.user_points = 0
+if "completed_units" not in st.session_state:
+    st.session_state.completed_units = []
+if "current_unit_idx" not in st.session_state:
+    st.session_state.current_unit_idx = 0
+if "just_passed_unit" not in st.session_state:
+    st.session_state.just_passed_unit = None
+if "last_url_analysis" not in st.session_state:
+    st.session_state.last_url_analysis = None
+if "cookie_count" not in st.session_state:
+    st.session_state.cookie_count = 0
+if "latest_cookie" not in st.session_state:
+    st.session_state.latest_cookie = None
+if "cookie_history" not in st.session_state:
+    st.session_state.cookie_history = []
+if "play_draw_anim" not in st.session_state:
+    st.session_state.play_draw_anim = False
+if "redeemed_certs" not in st.session_state:
+    st.session_state.redeemed_certs = {}
+if "lang_mode" not in st.session_state:
+    st.session_state.lang_mode = "自動 (Auto)"
+if "font_mode" not in st.session_state:
+    st.session_state.font_mode = "自動 (Auto)"
 
-font_scale_map = {
-    "auto": "clamp(15px, 1.05vw, 17px)",
-    "small": "14px",
-    "medium": "16px",
-    "large": "19px",
-}
-active_font_size = font_scale_map.get(st.session_state["font_choice"], "16px")
+browser_lang = ""
+try:
+    headers = getattr(st.context, "headers", None) or {}
+    browser_lang = (headers.get("Accept-Language") or "").lower()
+except Exception:
+    browser_lang = ""
 
-st.markdown(
-    f"""
+if st.session_state.lang_mode == "繁體中文":
+    active_lang = "zh-TW"
+elif st.session_state.lang_mode == "English":
+    active_lang = "en"
+elif st.session_state.lang_mode == "日本語":
+    active_lang = "ja"
+elif st.session_state.lang_mode == "Tiếng Việt":
+    active_lang = "vi"
+else:
+    if "ja" in browser_lang:
+        active_lang = "ja"
+    elif "vi" in browser_lang:
+        active_lang = "vi"
+    elif "en" in browser_lang and "zh" not in browser_lang:
+        active_lang = "en"
+    else:
+        active_lang = "zh-TW"
+
+if st.session_state.font_mode == "標準 (17px)":
+    base_px = 17
+elif st.session_state.font_mode == "大字 (20px)":
+    base_px = 20
+elif st.session_state.font_mode == "特大字 (23px)":
+    base_px = 23
+else:
+    base_px = 18
+
+t = I18N.get(active_lang, I18N["zh-TW"])
+
+
+def render_quiz_win_effect(stage_num: int, unit_title: str, praise_msg: str):
+    s_num = html.escape(str(stage_num))
+    u_title = html.escape(unit_title)
+    praise = html.escape(praise_msg)
+
+    html_code = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8">
     <style>
-        html, body, [class*="css"] {{
-            font-size: {active_font_size};
-        }}
-        .hero-box {{
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0f766e 100%);
-            color: #f8fafc;
-            padding: 1.4rem 1.6rem;
-            border-radius: 16px;
-            margin-bottom: 1rem;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
-        }}
-        .hero-box h1 {{
-            margin: 0 0 0.35rem 0;
-            font-size: 1.65rem;
-            color: #ffffff;
-        }}
-        .hero-sub {{
-            margin: 0 0 0.6rem 0;
-            color: #cbd5e1;
-            font-size: 0.98rem;
-        }}
-        .hero-tag {{
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.12);
-            padding: 0.3rem 0.75rem;
-            border-radius: 999px;
-            font-size: 0.85rem;
-            color: #e2e8f0;
-        }}
-        .pillar-card {{
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 1.1rem;
-            height: 100%;
-        }}
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { margin: 0; padding: 8px 4px; background: transparent; color: #fff; overflow: hidden; }
 
-top_left, top_right = st.columns([6, 1.5])
-with top_right:
+        @keyframes winBounce {
+            0% { opacity: 0; transform: scale(0.6) translateY(16px); }
+            55% { opacity: 1; transform: scale(1.04) translateY(-3px); }
+            80% { transform: scale(0.99) translateY(0px); }
+            100% { opacity: 1; transform: scale(1) translateY(0px); }
+        }
+        @keyframes haloExpand {
+            0% { transform: scale(0.94); opacity: 0.9; }
+            100% { transform: scale(1.22); opacity: 0; }
+        }
+        @keyframes trophyBob {
+            0%, 100% { transform: translateY(0px) rotate(-4deg); }
+            50% { transform: translateY(-6px) rotate(5deg); }
+        }
+        .win-wrap { position: relative; animation: winBounce 0.6s cubic-bezier(0.22, 1.3, 0.36, 1) forwards; }
+        .win-halo {
+            position: absolute; inset: -5px; border-radius: 24px;
+            border: 3px solid rgba(52, 211, 153, 0.85);
+            animation: haloExpand 0.95s ease-out forwards; pointer-events: none;
+        }
+        .win-card {
+            background: linear-gradient(135deg, #065f46 0%, #059669 55%, #0d9488 100%);
+            border: 2px solid rgba(167, 243, 208, 0.7); border-radius: 22px;
+            padding: 18px 22px; box-shadow: 0 12px 30px rgba(16, 185, 129, 0.38);
+        }
+        .win-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+        .win-pill { background: rgba(0, 0, 0, 0.25); padding: 4px 13px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #ecfdf5; }
+        .coin-pill {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #1e293b;
+            padding: 4px 14px; border-radius: 999px; font-size: 14.5px; font-weight: 800;
+            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.45);
+        }
+        .win-body { display: flex; align-items: center; gap: 14px; }
+        .trophy { font-size: 40px; line-height: 1; animation: trophyBob 1.5s ease-in-out infinite; }
+        .win-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+        .win-sub { font-size: 15.5px; color: #ecfdf5; line-height: 1.5; }
+    </style>
+    </head>
+    <body>
+        <div class="win-wrap">
+            <div class="win-halo"></div>
+            <div class="win-card">
+                <div class="win-top">
+                    <span class="win-pill">🛡️ #__S_NUM__ · __U_TITLE__</span>
+                    <span class="coin-pill">⭐ +50 Coins</span>
+                </div>
+                <div class="win-body">
+                    <div class="trophy">🏆</div>
+                    <div>
+                        <div class="win-title">STAGE CLEARED!</div>
+                        <div class="win-sub">__PRAISE__</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+    </html>
+    """.replace("__S_NUM__", s_num).replace("__U_TITLE__", u_title).replace("__PRAISE__", praise)
+    components.html(html_code, height=165)
+
+
+def trigger_full_screen_heartbeat_draw(draw_seq: int, card: dict, lang: str):
+    overlay_id = f"lucky-heartbeat-overlay-{draw_seq}"
+    style_id = f"lucky-heartbeat-style-{draw_seq}"
+
+    tier = html.escape(card["tier"])
+    buff = html.escape(get_card_field(card, "buff", lang))
+    title = html.escape(get_card_field(card, "title", lang))
+    desc = html.escape(get_card_field(card, "desc", lang))
+    icon = html.escape(card["icon"])
+    grad = card["grad"]
+    glow = card["glow"]
+
+    html_code = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8">
+    <style>
+        html, body { margin: 0; padding: 0; width: 0; height: 0; overflow: visible; background: transparent; }
+    </style>
+    </head>
+    <body>
+        <script>
+            (function() {
+                const doc = window.parent.document;
+                const overlayId = "__OVERLAY_ID__";
+                const styleId = "__STYLE_ID__";
+                const oldOverlay = doc.getElementById(overlayId);
+                const oldStyle = doc.getElementById(styleId);
+                if (oldOverlay) oldOverlay.remove();
+                if (oldStyle) oldStyle.remove();
+
+                const style = doc.createElement("style");
+                style.id = styleId;
+                style.textContent = `
+                    @keyframes hbPulse {
+                        0%, 100% { box-shadow: inset 0 0 85px rgba(244, 63, 94, 0.35), inset 0 0 160px rgba(245, 158, 11, 0.18); }
+                        50% { box-shadow: inset 0 0 135px rgba(244, 63, 94, 0.72), inset 0 0 240px rgba(251, 191, 36, 0.34); }
+                    }
+                    @keyframes hbShake {
+                        0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }
+                        20% { transform: translateX(-14px) rotate(-18deg) scale(1.1); }
+                        40% { transform: translateX(14px) rotate(18deg) scale(1.16); }
+                        60% { transform: translateX(-12px) rotate(-15deg) scale(1.22); }
+                        80% { transform: translateX(12px) rotate(15deg) scale(1.28); }
+                    }
+                    @keyframes hbPing {
+                        0% { transform: scale(0.55); opacity: 0.95; }
+                        100% { transform: scale(2.8); opacity: 0; }
+                    }
+                    @keyframes hbTextBlink {
+                        0%, 100% { opacity: 1; transform: scale(1); }
+                        50% { opacity: 0.72; transform: scale(1.04); }
+                    }
+                    @keyframes revealPop {
+                        0% { opacity: 0; transform: scale(0.55) translateY(30px); }
+                        60% { opacity: 1; transform: scale(1.04) translateY(-6px); }
+                        100% { opacity: 1; transform: scale(1) translateY(0); }
+                    }
+                    @keyframes shineSweepFull {
+                        0% { left: -120%; }
+                        60%, 100% { left: 165%; }
+                    }
+                    @keyframes floatIconBig {
+                        0%, 100% { transform: translateY(0px) scale(1); }
+                        50% { transform: translateY(-8px) scale(1.08); }
+                    }
+                    #__OVERLAY_ID__ {
+                        position: fixed; inset: 0; z-index: 999999;
+                        background: radial-gradient(circle at center, rgba(30, 27, 75, 0.90) 0%, rgba(9, 13, 28, 0.97) 100%);
+                        backdrop-filter: blur(8px);
+                        display: flex; flex-direction: column; align-items: center; justify-content: center;
+                        padding: 24px; animation: hbPulse 0.48s ease-in-out 4;
+                        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                    }
+                    #__OVERLAY_ID__ .phase-wait {
+                        display: flex; flex-direction: column; align-items: center; justify-content: center;
+                        gap: 18px; position: relative;
+                    }
+                    #__OVERLAY_ID__ .hb-ring {
+                        position: absolute; width: 160px; height: 160px; border-radius: 50%;
+                        border: 3px solid rgba(251, 191, 36, 0.75); animation: hbPing 0.65s ease-out infinite;
+                    }
+                    #__OVERLAY_ID__ .hb-cookie {
+                        position: relative; font-size: 108px;
+                        filter: drop-shadow(0 0 28px rgba(244, 63, 94, 0.75)) drop-shadow(0 0 42px rgba(251, 191, 36, 0.6));
+                        animation: hbShake 0.24s ease-in-out infinite; z-index: 2;
+                    }
+                    #__OVERLAY_ID__ .hb-label {
+                        position: relative; z-index: 2; font-size: 26px; font-weight: 900; color: #fef08a;
+                        letter-spacing: 2px; text-shadow: 0 0 18px rgba(244, 63, 94, 0.9);
+                        animation: hbTextBlink 0.36s ease-in-out infinite; text-align: center;
+                    }
+                    #__OVERLAY_ID__ .hb-sub {
+                        position: relative; z-index: 2; font-size: 17px; font-weight: 700; color: #fda4af; letter-spacing: 1px;
+                    }
+                    #__OVERLAY_ID__ .phase-result {
+                        display: none; width: min(680px, 94vw); position: relative; overflow: hidden;
+                        background: __GRAD__; border-radius: 28px; padding: 32px 34px;
+                        border: 3px solid rgba(255, 255, 255, 0.65);
+                        box-shadow: 0 20px 60px __GLOW__, 0 0 80px rgba(255, 255, 255, 0.2);
+                        color: #ffffff; animation: revealPop 0.55s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+                    }
+                    #__OVERLAY_ID__ .shine-full {
+                        position: absolute; top: 0; left: -120%; width: 55%; height: 100%;
+                        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.42), transparent);
+                        transform: skewX(-22deg); animation: shineSweepFull 2.2s ease-in-out infinite; pointer-events: none;
+                    }
+                    #__OVERLAY_ID__ .res-top {
+                        display: flex; align-items: center; justify-content: space-between;
+                        flex-wrap: wrap; gap: 10px; margin-bottom: 18px;
+                    }
+                    #__OVERLAY_ID__ .res-tier { background: rgba(0, 0, 0, 0.34); padding: 6px 16px; border-radius: 999px; font-size: 15.5px; font-weight: 800; }
+                    #__OVERLAY_ID__ .res-seq { background: rgba(255, 255, 255, 0.26); padding: 6px 16px; border-radius: 999px; font-size: 15px; font-weight: 800; }
+                    #__OVERLAY_ID__ .res-center {
+                        display: flex; flex-direction: column; align-items: center; text-align: center;
+                        gap: 12px; margin: 12px 0 20px 0;
+                    }
+                    #__OVERLAY_ID__ .res-icon {
+                        font-size: 76px; line-height: 1;
+                        filter: drop-shadow(0 6px 18px rgba(0,0,0,0.35)); animation: floatIconBig 1.8s ease-in-out infinite;
+                    }
+                    #__OVERLAY_ID__ .res-title { font-size: 28px; font-weight: 900; text-shadow: 0 3px 12px rgba(0,0,0,0.3); }
+                    #__OVERLAY_ID__ .res-buff {
+                        font-size: 16.5px; font-weight: 700; background: rgba(0, 0, 0, 0.22);
+                        padding: 5px 16px; border-radius: 999px;
+                    }
+                    #__OVERLAY_ID__ .res-desc {
+                        background: rgba(255, 255, 255, 0.18); padding: 16px 20px; border-radius: 16px;
+                        font-size: 17px; line-height: 1.65; margin-bottom: 22px;
+                    }
+                    #__OVERLAY_ID__ .res-close-btn {
+                        display: block; width: 100%; padding: 14px 20px; border-radius: 999px;
+                        border: 2px solid rgba(255,255,255,0.75); background: rgba(15, 23, 42, 0.85);
+                        color: #ffffff; font-size: 18px; font-weight: 800; cursor: pointer;
+                        transition: transform 0.2s ease, background 0.2s ease;
+                    }
+                    #__OVERLAY_ID__ .res-close-btn:hover { transform: scale(1.02); background: rgba(15, 23, 42, 1); }
+                `;
+                doc.head.appendChild(style);
+
+                const overlay = doc.createElement("div");
+                overlay.id = overlayId;
+                overlay.innerHTML = `
+                    <div class="phase-wait" id="wait-__OVERLAY_ID__">
+                        <div class="hb-ring"></div>
+                        <div class="hb-cookie">🥠</div>
+                        <div class="hb-label">⚡ 幸運餅乾開箱中...</div>
+                        <div class="hb-sub">+30 Coins</div>
+                    </div>
+                    <div class="phase-result" id="res-__OVERLAY_ID__">
+                        <div class="shine-full"></div>
+                        <div class="res-top">
+                            <span class="res-tier">__TIER__</span>
+                            <span class="res-seq">#__DRAW_SEQ__ ｜ +30 Coins</span>
+                        </div>
+                        <div class="res-center">
+                            <div class="res-icon">__ICON__</div>
+                            <div class="res-title">__TITLE__</div>
+                            <div class="res-buff">__BUFF__</div>
+                        </div>
+                        <div class="res-desc">__DESC__</div>
+                        <button class="res-close-btn" id="close-__OVERLAY_ID__">✨ 收下卡片</button>
+                    </div>
+                `;
+                doc.body.appendChild(overlay);
+
+                setTimeout(() => {
+                    const waitEl = doc.getElementById("wait-__OVERLAY_ID__");
+                    const resEl = doc.getElementById("res-__OVERLAY_ID__");
+                    if (waitEl) waitEl.style.display = "none";
+                    if (resEl) resEl.style.display = "block";
+                    overlay.style.animation = "none";
+                }, 1600);
+
+                const closeOverlay = () => {
+                    const el = doc.getElementById(overlayId);
+                    const st = doc.getElementById(styleId);
+                    if (el) el.remove();
+                    if (st) st.remove();
+                };
+                overlay.querySelector("#close-__OVERLAY_ID__").addEventListener("click", closeOverlay);
+                overlay.addEventListener("click", (e) => {
+                    if (e.target === overlay && doc.getElementById("res-__OVERLAY_ID__").style.display === "block") {
+                        closeOverlay();
+                    }
+                });
+            })();
+        </script>
+    </body>
+    </html>
+    """.replace("__OVERLAY_ID__", overlay_id).replace("__STYLE_ID__", style_id).replace("__GRAD__", grad).replace("__GLOW__", glow).replace("__TIER__", tier).replace("__BUFF__", buff).replace("__DRAW_SEQ__", str(draw_seq)).replace("__ICON__", icon).replace("__TITLE__", title).replace("__DESC__", desc)
+
+    components.html(html_code, height=0, width=0)
+
+
+def render_cookie_result_card(card: dict, draw_seq: int, lang: str, label_prefix: str = "🎉"):
+    tier = html.escape(card["tier"])
+    buff = html.escape(get_card_field(card, "buff", lang))
+    title = html.escape(get_card_field(card, "title", lang))
+    desc = html.escape(get_card_field(card, "desc", lang))
+    icon = html.escape(card["icon"])
+    prefix = html.escape(label_prefix)
+    grad = card["grad"]
+    glow = card["glow"]
+
+    html_code = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8">
+    <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { margin: 0; padding: 6px 4px; background: transparent; color: #fff; overflow: hidden; }
+
+        @keyframes settleIn { 0% { opacity: 0; transform: translateY(22px) scale(0.96); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes shineSweep { 0% { left: -120%; } 55%, 100% { left: 165%; } }
+        @keyframes floatIcon { 0%, 100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-5px) scale(1.08); } }
+
+        .card {
+            position: relative; overflow: hidden; background: __GRAD__; border-radius: 22px;
+            padding: 20px 24px; border: 2px solid rgba(255,255,255,0.45);
+            box-shadow: 0 12px 30px __GLOW__; animation: settleIn 0.45s ease-out forwards;
+        }
+        .shine {
+            position: absolute; top: 0; left: -120%; width: 55%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.38), transparent);
+            transform: skewX(-22deg); animation: shineSweep 2.5s ease-in-out infinite; pointer-events: none;
+        }
+        .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .badge { background: rgba(0, 0, 0, 0.32); padding: 5px 14px; border-radius: 999px; font-size: 14.5px; font-weight: 700; }
+        .crack-tag { background: rgba(255, 255, 255, 0.24); padding: 4px 13px; border-radius: 999px; font-size: 13.5px; font-weight: 700; }
+        .main-line { display: flex; align-items: center; gap: 14px; margin: 8px 0 12px 0; }
+        .big-icon { font-size: 44px; line-height: 1; animation: floatIcon 1.8s ease-in-out infinite; }
+        .title { font-size: 21px; font-weight: 800; text-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+        .desc { background: rgba(255, 255, 255, 0.16); padding: 12px 16px; border-radius: 14px; font-size: 15.5px; line-height: 1.6; }
+    </style>
+    </head>
+    <body>
+        <div class="card">
+            <div class="shine"></div>
+            <div class="top-row">
+                <span class="badge">__TIER__ ｜ __BUFF__</span>
+                <span class="crack-tag">__PREFIX__ #__DRAW_SEQ__</span>
+            </div>
+            <div class="main-line">
+                <div class="big-icon">__ICON__</div>
+                <div class="title">__TITLE__</div>
+            </div>
+            <div class="desc">__DESC__</div>
+        </div>
+    </body>
+    </html>
+    """.replace("__GRAD__", grad).replace("__GLOW__", glow).replace("__TIER__", tier).replace("__BUFF__", buff).replace("__PREFIX__", prefix).replace("__DRAW_SEQ__", str(draw_seq)).replace("__ICON__", icon).replace("__TITLE__", title).replace("__DESC__", desc)
+    components.html(html_code, height=225)
+
+
+# ==========================================
+# 🎨 全域 CSS 視覺設計（保留原有配色）
+# ==========================================
+st.markdown("""
+<style>
+    :root {
+        --base-font-size: __BASE_PX__px;
+    }
+
+    .stApp {
+        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+        color: #f8fafc;
+        font-size: var(--base-font-size) !important;
+    }
+
+    p, li, label, .stMarkdown, .stText, div[data-testid="stMarkdownContainer"] p, div[data-testid="stMarkdownContainer"] li {
+        font-size: var(--base-font-size) !important;
+        line-height: 1.72 !important;
+        overflow-wrap: break-word !important;
+    }
+
+    h1 { font-size: calc(var(--base-font-size) * 1.35) !important; }
+    h2, .stHeading h2 { font-size: calc(var(--base-font-size) * 1.12) !important; }
+    h3, .stHeading h3 { font-size: calc(var(--base-font-size) * 0.92) !important; }
+
+    section[data-testid="stSidebar"] * { font-size: calc(var(--base-font-size) * 0.95) !important; }
+    section[data-testid="stSidebar"] .stMarkdown h1,
+    section[data-testid="stSidebar"] .stMarkdown h2,
+    section[data-testid="stSidebar"] .stMarkdown h3 { font-size: calc(var(--base-font-size) * 0.9) !important; }
+
+    input, textarea, div[data-baseweb="select"] > div {
+        border-radius: 14px !important;
+        font-size: var(--base-font-size) !important;
+    }
+
+    div[data-testid="stAlert"] {
+        border-radius: 18px !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+        transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+        overflow-wrap: break-word !important;
+    }
+    div[data-testid="stAlert"]:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px rgba(99, 102, 241, 0.25) !important;
+    }
+
+    .stButton > button, div[data-testid="stFormSubmitButton"] > button, div[data-testid="stDownloadButton"] > button {
+        background: linear-gradient(90deg, #6366f1 0%, #ec4899 100%) !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 999px !important;
+        padding: 0.65rem 1.35rem !important;
+        font-size: calc(var(--base-font-size) * 0.95) !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.4px !important;
+        box-shadow: 0 6px 20px rgba(236, 72, 153, 0.35) !important;
+        transition: all 0.25s ease !important;
+    }
+    .stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover, div[data-testid="stDownloadButton"] > button:hover {
+        transform: scale(1.03) translateY(-2px) !important;
+        box-shadow: 0 10px 26px rgba(99, 102, 241, 0.55) !important;
+    }
+
+    div[data-testid="stForm"] {
+        border-radius: 22px !important;
+        border: 1px solid rgba(148, 163, 184, 0.2) !important;
+        background: rgba(30, 41, 59, 0.65) !important;
+        backdrop-filter: blur(10px);
+        padding: 1.6rem !important;
+    }
+
+    section[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #111827 0%, #1e1b4b 100%) !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-banner {
+        background: linear-gradient(120deg, #312e81 0%, #6d28d9 50%, #be185d 100%);
+        padding: 26px 32px;
+        border-radius: 24px;
+        box-shadow: 0 14px 36px rgba(109, 40, 217, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        margin-bottom: 20px;
+    }
+    .hero-title {
+        font-size: calc(var(--base-font-size) * 1.32);
+        font-weight: 800;
+        color: #ffffff;
+        margin: 0 0 8px 0;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    .hero-sub {
+        font-size: calc(var(--base-font-size) * 0.72);
+        color: #e0e7ff;
+        margin: 0 0 14px 0;
+    }
+    .hero-tag {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(6px);
+        padding: 7px 15px;
+        border-radius: 999px;
+        font-size: calc(var(--base-font-size) * 0.62);
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .stat-card {
+        background: rgba(30, 41, 59, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 20px;
+        padding: 20px 24px;
+        text-align: center;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        transition: transform 0.25s ease;
+    }
+    .stat-card:hover { transform: translateY(-4px); }
+    .stat-label { font-size: calc(var(--base-font-size) * 0.65); color: #cbd5e1; margin-bottom: 8px; }
+    .stat-value { font-size: calc(var(--base-font-size) * 0.95); font-weight: 800; color: #ffffff; }
+
+    .stage-header-card {
+        background: linear-gradient(135deg, rgba(49, 46, 129, 0.85) 0%, rgba(30, 41, 59, 0.9) 100%);
+        border: 1px solid rgba(129, 140, 248, 0.45);
+        border-radius: 20px;
+        padding: 18px 22px;
+        margin: 14px 0 18px 0;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .stage-badge {
+        display: inline-block;
+        background: rgba(99, 102, 241, 0.35);
+        border: 1px solid rgba(165, 180, 252, 0.45);
+        color: #e0e7ff;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+    .stage-title { font-size: 1.38rem; font-weight: 800; color: #ffffff; margin-bottom: 6px; }
+    .stage-desc { font-size: 1.05rem; color: #cbd5e1; line-height: 1.65; }
+</style>
+""".replace("__BASE_PX__", str(base_px)), unsafe_allow_html=True)
+
+
+# ==========================================
+# ⚙️ 右上角個人化設定列
+# ==========================================
+_, col_top_right = st.columns([8.2, 1.8])
+with col_top_right:
     with st.popover(t["pref_btn"], use_container_width=True):
         st.markdown(f"#### {t['pref_title']}")
-        new_lang = st.selectbox(
+        st.selectbox(
             t["lang_label"],
-            options=list(LANG_OPTIONS.keys()),
-            format_func=lambda k: LANG_OPTIONS[k],
-            index=list(LANG_OPTIONS.keys()).index(st.session_state["lang_choice"]),
-            key="lang_selector",
+            ["自動 (Auto)", "繁體中文", "English", "日本語", "Tiếng Việt"],
+            key="lang_mode",
         )
-        new_font = st.selectbox(
+        st.selectbox(
             t["font_label"],
-            options=["auto", "small", "medium", "large"],
-            format_func=lambda k: {
-                "auto": "Auto",
-                "small": "Small",
-                "medium": "Medium",
-                "large": "Large",
-            }[k],
-            index=["auto", "small", "medium", "large"].index(st.session_state["font_choice"]),
-            key="font_selector",
+            ["自動 (Auto)", "標準 (17px)", "大字 (20px)", "特大字 (23px)"],
+            key="font_mode",
         )
-        if new_lang != st.session_state["lang_choice"] or new_font != st.session_state["font_choice"]:
-            st.session_state["lang_choice"] = new_lang
-            st.session_state["font_choice"] = new_font
-            st.rerun()
         st.caption(t["auto_env_tip"])
 
-# 重新以最新選擇套用語言
-current_lang = (
-    detect_browser_lang()
-    if st.session_state["lang_choice"] == "auto"
-    else st.session_state["lang_choice"]
-)
-t = I18N.get(current_lang, I18N["zh-TW"])
+st.markdown(f"""
+<div class="hero-banner">
+    <div class="hero-title">{t['hero_title']}</div>
+    <div class="hero-sub">{t['hero_sub']}</div>
+    <div class="hero-tag">{t['hero_tag']}</div>
+</div>
+""", unsafe_allow_html=True)
 
-st.markdown(
-    f"""
-    <div class="hero-box">
-        <h1>{html.escape(t["hero_title"])}</h1>
-        <p class="hero-sub">{html.escape(t["hero_sub"])}</p>
-        <span class="hero-tag">{html.escape(t["hero_tag"])}</span>
+pts = st.session_state.user_points
+if pts >= 650:
+    level_str = "👑 數位資產素養大師 (Lv.5)"
+    rank_str = "Top 1%"
+elif pts >= 450:
+    level_str = "🏆 資安防禦專家 (Lv.4)"
+    rank_str = "Top 5%"
+elif pts >= 250:
+    level_str = "🥈 資安進階防護生 (Lv.3)"
+    rank_str = "Top 18%"
+elif pts >= 100:
+    level_str = "🥉 資安防護新手 (Lv.2)"
+    rank_str = "Top 45%"
+else:
+    level_str = "🌱 資安見習生 (Lv.1)"
+    rank_str = "Lv.1"
+
+col_s1, col_s2, col_s3 = st.columns(3)
+with col_s1:
+    st.markdown(f"""
+    <div class="stat-card">
+        <div class="stat-label">{t['visitor_label']}</div>
+        <div class="stat-value">{st.session_state.user_id}</div>
     </div>
-    """,
-    unsafe_allow_html=True,
-)
+    """, unsafe_allow_html=True)
+with col_s2:
+    st.markdown(f"""
+    <div class="stat-card">
+        <div class="stat-label">{t['points_label']}</div>
+        <div class="stat-value" style="color: #fbbf24;">{st.session_state.user_points} {t['pts_unit']}</div>
+    </div>
+    """, unsafe_allow_html=True)
+with col_s3:
+    st.markdown(f"""
+    <div class="stat-card">
+        <div class="stat-label">{t['level_label']}</div>
+        <div class="stat-value" style="color: #34d399;">{level_str}</div>
+    </div>
+    """, unsafe_allow_html=True)
 
-# 狀態列
-pts = st.session_state["points"]
-defense_tier = (
-    "LV4 Ambassador"
-    if pts >= 500
-    else "LV3 Vanguard"
-    if pts >= 300
-    else "LV2 Defender"
-    if pts >= 150
-    else "LV1 Starter"
-)
-
-m1, m2, m3 = st.columns(3)
-m1.metric(t["visitor_label"], st.session_state["visitor_id"])
-m2.metric(t["points_label"], f"{pts} {t['pts_unit']}")
-m3.metric(t["level_label"], defense_tier)
-
+st.write("")
 with st.expander(t["expander_rank"]):
-    st.markdown(
-        """
-        * **短影音微學習闖關**：每完成 1 關隨堂測驗可得 **+50 Coins**（10 關共 500 Coins）。
-        * **幸運餅乾盲盒開箱**：每日限開 **3 次**，每次可得 **+30 Coins**。
-        * **證照兌換門檻**：LV1（50 Coins）、LV2（150 Coins）、LV3（300 Coins）、LV4（500 Coins）。
-        """
+    st.markdown(f"""
+- **ID**: `{st.session_state.user_id}`
+- **Coins**: `{st.session_state.user_points} {t['pts_unit']}`
+- **Tier**: `{level_str}` ({rank_str})
+    """)
+
+st.markdown("---")
+
+st.sidebar.title(t["sidebar_title"])
+menu_idx = st.sidebar.radio(
+    t["menu_label"],
+    range(len(t["menu_items"])),
+    format_func=lambda idx: t["menu_items"][idx],
+)
+
+with st.sidebar.expander(t["vision_expander"]):
+    gemini_vision_key = st.text_input(
+        t["vision_key_label"],
+        type="password",
+        placeholder=t["vision_key_ph"],
     )
 
 # ==========================================
-# 🧭 側邊欄導覽
+# 1. 核心總覽
 # ==========================================
-with st.sidebar:
-    st.markdown(f"### {t['sidebar_title']}")
-    page = st.radio(t["menu_label"], t["menu_items"], index=0)
-    st.divider()
-    with st.expander(t["vision_expander"]):
-        gemini_key = st.text_input(
-            t["vision_key_label"],
-            type="password",
-            placeholder=t["vision_key_ph"],
-        )
-
-# ==========================================
-# 1. 專題核心與數位資產素養總覽
-# ==========================================
-if page == t["menu_items"][0]:
+if menu_idx == 0:
     st.header(t["overview_header"])
-    st.markdown(t["overview_intro"])
-    st.divider()
+    st.write(t["overview_intro"])
+
+    st.markdown("---")
     st.subheader(t["overview_essay_title"])
-    st.markdown(t["overview_essay_body"])
+    st.write(t["overview_essay_body"])
 
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        st.markdown(f'<div class="pillar-card">{t["p1_title"]}{t["p1_body"]}</div>', unsafe_allow_html=True)
-    with c2:
-        st.markdown(f'<div class="pillar-card">{t["p2_title"]}{t["p2_body"]}</div>', unsafe_allow_html=True)
-    with c3:
-        st.markdown(f'<div class="pillar-card">{t["p3_title"]}{t["p3_body"]}</div>', unsafe_allow_html=True)
+    col_d1, col_d2, col_d3 = st.columns(3)
+    with col_d1:
+        st.info(t["p1_title"] + t["p1_body"])
+    with col_d2:
+        st.warning(t["p2_title"] + t["p2_body"])
+    with col_d3:
+        st.success(t["p3_title"] + t["p3_body"])
 
 # ==========================================
-# 2. 短影音微學習專區 (10關)
+# 2. 短影音微學習專區（10 關多語系＋專屬視覺短片）
 # ==========================================
-elif page == t["menu_items"][1]:
+elif menu_idx == 1:
     st.header(t["video_header"])
-    st.markdown(t["video_desc"])
+    st.write(t["video_desc"])
 
-    st.markdown(f"**{t['video_map_title']}**")
-    map_cols = st.columns(5)
-    for idx, u in enumerate(UNITS_DATA):
-        col = map_cols[idx % 5]
-        done_mark = "✅ " if u["key"] in st.session_state["completed_units"] else ""
-        active_mark = "👉 " if idx == st.session_state["active_unit_idx"] else ""
-        lbl = f"{active_mark}{done_mark}{u['short_label'].get(current_lang, u['short_label']['zh-TW'])}"
-        if col.button(lbl, key=f"map_btn_{u['key']}", use_container_width=True):
-            st.session_state["active_unit_idx"] = idx
-            st.rerun()
+    st.markdown(t["video_map_title"])
+    row1_cols = st.columns(5)
+    row2_cols = st.columns(5)
+    all_nav_cols = row1_cols + row2_cols
 
-    st.divider()
-    unit = UNITS_DATA[st.session_state["active_unit_idx"]]
-    unit_title = unit["title"].get(current_lang, unit["title"]["zh-TW"])
-    unit_concept = unit["concept"].get(current_lang, unit["concept"]["zh-TW"])
-    frames = unit["story_frames"].get(current_lang, unit["story_frames"]["zh-TW"])
+    for i, u in enumerate(UNITS_DATA):
+        is_done = u["key"] in st.session_state.completed_units
+        is_curr = i == st.session_state.current_unit_idx
+        prefix = "✅" if is_done else ("▶" if is_curr else "🎯")
+        s_lbl = u["short_label"].get(active_lang, u["short_label"]["zh-TW"])
+        with all_nav_cols[i]:
+            if st.button(f"{prefix} {s_lbl}", key=f"nav_unit_{i}", use_container_width=True):
+                st.session_state.current_unit_idx = i
+                st.session_state.just_passed_unit = None
+                st.rerun()
 
-    left_col, right_col = st.columns([1.45, 1])
+    st.markdown("---")
 
-    with left_col:
-        st.subheader(f"{unit['badge_icon']} {unit_title}")
-        st.markdown(f"{t['video_concept_prefix']} {unit_concept}", unsafe_allow_html=True)
+    col_v1, col_v2 = st.columns([1.3, 0.7])
+    with col_v1:
+        curr_idx = st.session_state.current_unit_idx
+        curr_unit = UNITS_DATA[curr_idx]
+        u_key = curr_unit["key"]
+        u_title = curr_unit["title"].get(active_lang, curr_unit["title"]["zh-TW"])
+        u_concept = curr_unit["concept"].get(active_lang, curr_unit["concept"]["zh-TW"])
+        u_praise = curr_unit["praise"].get(active_lang, curr_unit["praise"]["zh-TW"])
+        u_q_title = curr_unit["q_title"].get(active_lang, curr_unit["q_title"]["zh-TW"])
+        u_options = curr_unit["options"].get(active_lang, curr_unit["options"]["zh-TW"])
+        u_correct = curr_unit["correct"].get(active_lang, curr_unit["correct"]["zh-TW"])
 
-        # 4 段自動分鏡短片播放器
-        slides_json = json.dumps(
-            [{"step": s, "desc": d, "tag": g} for s, d, g in frames],
-            ensure_ascii=False,
-        )
-        player_html = f"""
-        <div style="background:{unit['grad_css']};color:#fff;border-radius:16px;padding:18px;margin-top:10px;border:1px solid rgba(255,255,255,0.15);">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:0.85rem;opacity:0.9;">
-                <span>🎬 {html.escape(t['video_player_tag'])}</span>
-                <span id="clipCounter">1 / 4</span>
-            </div>
-            <div id="clipStep" style="font-size:1.15rem;font-weight:700;margin-bottom:6px;color:#fde68a;"></div>
-            <div id="clipDesc" style="font-size:1rem;line-height:1.5;margin-bottom:10px;"></div>
-            <div id="clipTag" style="display:inline-block;background:rgba(255,255,255,0.16);padding:4px 10px;border-radius:999px;font-size:0.82rem;margin-bottom:14px;"></div>
-            <div style="display:flex;gap:6px;margin-bottom:12px;">
-                <div class="seg" onclick="jumpClip(0)" style="flex:1;height:6px;border-radius:999px;background:#fff;cursor:pointer;"></div>
-                <div class="seg" onclick="jumpClip(1)" style="flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,0.28);cursor:pointer;"></div>
-                <div class="seg" onclick="jumpClip(2)" style="flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,0.28);cursor:pointer;"></div>
-                <div class="seg" onclick="jumpClip(3)" style="flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,0.28);cursor:pointer;"></div>
-            </div>
-            <div style="display:flex;gap:8px;">
-                <button id="toggleBtn" onclick="togglePlay()" style="background:#fff;color:#0f172a;border:none;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer;">{html.escape(t['video_pause'])}</button>
-                <button onclick="jumpClip(0)" style="background:rgba(255,255,255,0.18);color:#fff;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;">{html.escape(t['video_replay'])}</button>
-            </div>
+        st.markdown(f"""
+        <div class="stage-header-card">
+            <div class="stage-badge">{curr_idx + 1} / {len(UNITS_DATA)}</div>
+            <div class="stage-title">{curr_unit['badge_icon']} {u_title}</div>
+            <div class="stage-desc">{t['video_concept_prefix']}{u_concept}</div>
         </div>
-        <script>
-            const slides = {slides_json};
-            let cur = 0;
-            let playing = true;
-            const stepEl = document.getElementById('clipStep');
-            const descEl = document.getElementById('clipDesc');
-            const tagEl = document.getElementById('clipTag');
-            const cntEl = document.getElementById('clipCounter');
-            const btnEl = document.getElementById('toggleBtn');
-            const segs = document.querySelectorAll('.seg');
+        """, unsafe_allow_html=True)
 
-            function renderSlide(i) {{
-                cur = ((i % slides.length) + slides.length) % slides.length;
-                stepEl.textContent = slides[cur].step;
-                descEl.textContent = slides[cur].desc;
-                tagEl.textContent = slides[cur].tag;
-                cntEl.textContent = (cur + 1) + ' / ' + slides.length;
-                segs.forEach((s, idx) => {{
-                    s.style.background = idx <= cur ? '#ffffff' : 'rgba(255,255,255,0.28)';
-                }});
-            }}
+        render_unit_mini_video_player(curr_unit, curr_idx + 1, active_lang)
 
-            function jumpClip(i) {{
-                renderSlide(i);
-            }}
+        if u_key in st.session_state.completed_units:
+            if st.session_state.just_passed_unit == u_key:
+                render_quiz_win_effect(curr_idx + 1, u_title, u_praise)
+            else:
+                st.success(f"{t['video_passed_msg']}{u_praise}")
 
-            function togglePlay() {{
-                playing = !playing;
-                btnEl.textContent = playing ? {json.dumps(t['video_pause'])} : {json.dumps(t['video_resume'])};
-            }}
-
-            renderSlide(0);
-            setInterval(() => {{
-                if (playing) renderSlide(cur + 1);
-            }}, 3200);
-        </script>
-        """
-        components.html(player_html, height=235)
-
-        st.markdown("#### 📝 隨堂測驗")
-        q_text = unit["q_title"].get(current_lang, unit["q_title"]["zh-TW"])
-        opts = unit["options"].get(current_lang, unit["options"]["zh-TW"])
-        correct_ans = unit["correct"].get(current_lang, unit["correct"]["zh-TW"])
-        praise_msg = unit["praise"].get(current_lang, unit["praise"]["zh-TW"])
-
-        already_done = unit["key"] in st.session_state["completed_units"]
-        if already_done:
-            st.success(f"{t['video_passed_msg']}{praise_msg}")
-            if st.session_state["active_unit_idx"] < len(UNITS_DATA) - 1:
-                next_idx = st.session_state["active_unit_idx"] + 1
-                if st.button(f"{t['video_next_prefix']}{next_idx + 1} 關）", key=f"next_{unit['key']}"):
-                    st.session_state["active_unit_idx"] = next_idx
+            if curr_idx < len(UNITS_DATA) - 1:
+                next_unit = UNITS_DATA[curr_idx + 1]
+                next_title = next_unit["title"].get(active_lang, next_unit["title"]["zh-TW"])
+                if st.button(
+                    f"{t['video_next_prefix']}{curr_idx + 2}: {next_title})",
+                    key=f"next_btn_{u_key}",
+                    use_container_width=True,
+                ):
+                    st.session_state.current_unit_idx = curr_idx + 1
+                    st.session_state.just_passed_unit = None
                     st.rerun()
-            elif len(st.session_state["completed_units"]) == len(UNITS_DATA):
-                st.balloons()
+            else:
                 st.info(t["video_all_done"])
         else:
-            picked = st.radio(t["video_choose_label"], opts, key=f"radio_{unit['key']}")
-            if st.button(t["video_submit_btn"], key=f"submit_{unit['key']}", type="primary"):
-                if picked == correct_ans:
-                    st.session_state["completed_units"].append(unit["key"])
-                    st.session_state["points"] += 50
+            st.markdown(f"#### {u_q_title}")
+            user_choice = st.radio(t["video_choose_label"], u_options, key=f"radio_{u_key}_{active_lang}")
+
+            if st.button(t["video_submit_btn"], key=f"submit_{u_key}"):
+                if user_choice == u_correct:
+                    st.session_state.user_points += 50
+                    st.session_state.completed_units.append(u_key)
+                    st.session_state.just_passed_unit = u_key
+                    st.balloons()
                     st.rerun()
                 else:
                     st.error(t["video_wrong_msg"])
 
-    with right_col:
+    with col_v2:
         st.markdown(t["video_dash_title"])
-        cleared_cnt = len(st.session_state["completed_units"])
-        st.metric(t["video_dash_metric"], f"{cleared_cnt}{t['video_dash_unit']}")
-        st.progress(cleared_cnt / len(UNITS_DATA))
-        st.markdown(t["video_dash_info"])
+        completed_count = len(st.session_state.completed_units)
+        st.metric(label=t["video_dash_metric"], value=f"{completed_count}{t['video_dash_unit']}")
+        st.progress(completed_count / len(UNITS_DATA))
+        st.info(t["video_dash_info"])
 
 # ==========================================
-# 3. 防詐網址審核與留言牆
+# 3. 防詐動態牆
 # ==========================================
-elif page == t["menu_items"][2]:
-    st.header("🔍 防詐網址審核與社群留言牆")
-    st.markdown("輸入可疑網址進行風險初步檢核，並可留下防詐提醒或通報紀錄。")
+elif menu_idx == 2:
+    st.header("🔍 社群防詐網址審核與實況截圖留言牆")
+    st.write("支援**網址審核**與**截圖直接上傳分析**！就算手邊沒有完整網址，也能直接上傳截圖讓系統解析；若截圖過於模糊或線索不足，系統會主動提示您需要補充哪些資訊。")
 
-    with st.form("scam_check_form"):
-        input_url = st.text_input("🔗 可疑網址 (URL)", placeholder="https://example-airdrop.xyz/claim")
-        input_comment = st.text_area("💬 防詐觀察／留言內容", placeholder="例如：群組有人貼這個連結說可以免費領空投...")
-        submitted = st.form_submit_button("🔎 檢測並發布至留言牆", type="primary")
+    with st.expander("🔍 本平台如何審核網址與截圖？（審核依據與比對規則公開）", expanded=True):
+        st.markdown("""
+        **一句話說明**：本系統採用**「多維度規則特徵比對 ＋ 截圖文字／影像輔助分析」**的可解釋評分機制（0～100 分），每一項風險分數都會明確列出判斷依據，避免黑箱判定。
 
-    if submitted:
-        risk_lvl, reason_txt = analyze_url_risk(input_url)
-        now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
-        conn = sqlite3.connect(DB_PATH)
-        c = conn.cursor()
-        c.execute(
-            """
-            INSERT INTO scam_reports (visitor_id, url, risk_level, reason, comment, created_at)
-            VALUES (?, ?, ?, ?, ?, ?)
-            """,
-            (
-                st.session_state["visitor_id"],
-                input_url.strip() or "(僅留言)",
-                risk_lvl,
-                reason_txt,
-                input_comment.strip(),
-                now_str,
-            ),
+        **三步驟比對流程：**
+1. **網域與網址結構比對**：解析主網域與後綴，核對是否屬於 `.gov.tw`、`.edu.tw` 或常見台美股／加密貨幣／電商／社群常見網域；同時偵測短網址、純 IP 位址、Punycode（`xn--` 視覺相似字）、異常連字號與高風險誘餌參數（如 `airdrop`、`claim`、`seed`）。
+2. **品牌仿冒與話術交叉比對**：檢查「非官方主網域是否夾帶知名金融／交易品牌名稱」，並將截圖萃取文字與使用者留言比對高風險詐騙關鍵字（如保證獲利、穩賺、內線、帶單、助記詞、私鑰、無限授權等）。
+3. **分級風險輸出與防呆追問**：加總各項權重得出風險分數與等級（🟢 低風險 0–34 分、🟡 中度疑慮 35–64 分、🔴 高風險 65–100 分）；若截圖模糊或線索不足，系統會主動提示補充資訊而非硬判。
+
+        **⚠️ 風險提醒**：目前為規則引擎與圖文輔助分析，「低風險」僅代表**初步結構未見明顯高風險特徵**，不等於 100% 保證安全，進行轉帳或錢包簽名前仍請至官方管道與 165 專線查證。
+        """)
+
+    with st.expander("ℹ️ 查看大範圍審核涵蓋項目與指標說明"):
+        st.markdown("""
+- **雙軌輸入模式**：可同時輸入網址＋截圖，也可**只上傳截圖（網址留空）**直接進行圖片內容與情境分析。
+- **圖片解析與主動追問機制**：系統會檢查截圖清晰度並萃取畫面文字（或透過側邊欄選填的 Gemini API Key 進行視覺理解）；若畫面線索不足以判斷，會列出具體問題引導補充。
+- **多維度風險指標**：涵蓋政府查詢（`.gov.tw`）、台美股券商、加密貨幣交易所、短網址、仿冒網域與高風險話術比對。
+        """)
+
+    with st.form("report_form", clear_on_submit=True):
+        st.subheader("🚨 提交網址或截圖進行智慧審核")
+        input_url = st.text_input(
+            "輸入要審核的網址 (若只有截圖而無完整網址，可留空)：",
+            placeholder="例如：https://findbiz.nat.gov.tw/fts/company/03559500（沒有完整網址可不填）",
         )
-        conn.commit()
-        conn.close()
+        uploaded_file = st.file_uploader(
+            "上傳詐騙或可疑網頁截圖 (支援 PNG/JPG，可直接針對圖片進行分析)：",
+            type=["png", "jpg", "jpeg"],
+        )
+        input_comment = st.text_area(
+            "防詐心得留言 / 補充說明 (若截圖文字較少，建議在此補充對話或平台背景)：",
+            placeholder="例如：這張截圖是網路詐騙通報查詢網的 Rustp 交易所案件，標榜 USDT/BTC 合約交易、30秒快速註冊...",
+        )
 
-        if risk_lvl == "高風險":
-            st.error(f"🚨 **{risk_lvl}**：{reason_txt}")
-        elif risk_lvl == "中風險":
-            st.warning(f"⚠️ **{risk_lvl}**：{reason_txt}")
-        else:
-            st.success(f"🟢 **{risk_lvl}**：{reason_txt}")
+        submitted = st.form_submit_button("🤖 執行網址／截圖智慧審核 (完整分析可賺取 +100 積分)")
 
-    st.divider()
-    st.subheader("📌 最新社群防詐留言紀錄")
-    conn = sqlite3.connect(DB_PATH)
-    c = conn.cursor()
-    c.execute("SELECT visitor_id, url, risk_level, reason, comment, created_at FROM scam_reports ORDER BY id DESC LIMIT 20")
-    rows = c.fetchall()
-    conn.close()
+        if submitted:
+            clean_url = input_url.strip()
+            clean_comment = input_comment.strip()
 
-    if not rows:
-        st.info("目前尚無留言紀錄，歡迎送出第一則防詐檢測或提醒！")
-    else:
-        for vid, r_url, r_lvl, r_reason, r_comment, r_time in rows:
-            st.markdown(
-                f"**[{html.escape(r_lvl)}]** `{html.escape(r_url)}` — *{html.escape(vid)} · {html.escape(r_time)}*  \n"
-                f"{html.escape(r_reason)}"
-                + (f"  \n> {html.escape(r_comment)}" if r_comment else "")
+            if not clean_url and uploaded_file is None:
+                st.error("⚠️ 請至少輸入「網址」或「上傳一張截圖」其中一項，系統才能幫您分析喔！")
+            else:
+                url_ok = True
+                url_err = ""
+                if clean_url:
+                    url_ok, url_err = is_valid_url_input(clean_url)
+
+                if not url_ok:
+                    st.error(f"⚠️ {url_err}")
+                else:
+                    saved_image_path = None
+                    image_info = None
+                    if uploaded_file is not None:
+                        img_bytes = uploaded_file.getvalue()
+                        ext = os.path.splitext(uploaded_file.name)[1].lower()
+                        if ext not in [".png", ".jpg", ".jpeg"]:
+                            ext = ".png"
+                        filename = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{random.randint(1000, 9999)}{ext}"
+                        saved_image_path = os.path.join(UPLOAD_DIR, filename)
+                        with open(saved_image_path, "wb") as f:
+                            f.write(img_bytes)
+
+                        image_info = analyze_uploaded_image(img_bytes, uploaded_file.name, gemini_vision_key)
+
+                    analysis = analyze_url_comprehensive(clean_url, clean_comment, image_info=image_info)
+                    st.session_state.last_url_analysis = analysis
+
+                    if not analysis["needs_clarification"]:
+                        auto_risk = analysis["badge"]
+                        img_note_block = ""
+                        if image_info and image_info.get("extracted_text"):
+                            preview_txt = image_info["extracted_text"][:220].replace("\n", " ")
+                            img_note_block = f"\n\n**[圖片辨識摘要（{image_info['engine_used']}）]** {preview_txt}"
+
+                        detail_comment = (
+                            f"{clean_comment if clean_comment else '無額外留言說明。'}"
+                            f"{img_note_block}\n\n"
+                            f"**[網站／畫面用途介紹]** {analysis['purpose_intro']}\n\n"
+                            f"**[系統分析摘要]** 領域：{analysis['category']}｜主網域：`{analysis['reg_domain']}`\n\n"
+                            f"**[判斷依據與建議]** " + "；".join(analysis["reasons"])
+                        )
+
+                        add_wall_post(
+                            url=analysis["normalized_url"],
+                            comment=detail_comment,
+                            risk=auto_risk,
+                            reporter=st.session_state.user_id,
+                            image_path=saved_image_path,
+                        )
+                        st.session_state.user_points += 100
+                    st.rerun()
+
+    if st.session_state.last_url_analysis:
+        res = st.session_state.last_url_analysis
+        if res.get("needs_clarification"):
+            prompts_md = "\n".join(f"  - {p}" for p in res.get("clarification_prompts", []))
+            st.warning(
+                f"🤔 **截圖資訊目前較難完整判斷，請幫忙多補充一點線索！**\n\n"
+                f"• **系統偵測狀態**：{res['badge']}\n\n"
+                f"• **為什麼難以判斷 & 需要您補充的內容**：\n{prompts_md}\n\n"
+                f"👉 請在上方表單的「補充說明」欄位貼上畫面文字或背景情境後再按一次送出，即可完成精準分析並領取 `+100 Coins`！"
             )
+        else:
+            img_info = res.get("image_info")
+            img_line = ""
+            if img_info:
+                extracted_preview = (img_info.get("extracted_text") or "已附截圖佐證")[:240]
+                img_line = f"\n\n• **圖片分析結果（{img_info['engine_used']}）**：{extracted_preview}"
+
+            st.success(
+                f"✅ **最新審核完成（+100 Coins 已入帳）！**\n\n"
+                f"• **判斷結果**：{res['badge']}\n\n"
+                f"• **這是什麼網站／畫面（用途介紹）**：{res['purpose_intro']}\n\n"
+                f"• **領域分類與主網域**：{res['category']}（`{res['reg_domain']}`）"
+                f"{img_line}\n\n"
+                f"• **判斷依據**：" + "；".join(res["reasons"])
+            )
+
+    st.markdown("---")
+    st.subheader("🔥 全校防詐動態與審核通報牆（完整公開列表）")
+    wall_posts = get_wall_posts()
+    st.write(f"當前共有 **{len(wall_posts)}** 筆通報與審核紀錄：")
+
+    for idx, post in enumerate(wall_posts, 1):
+        risk_badge = post.get("risk", "⚠️ 需注意")
+        reporter_id = post.get("reporter", "匿名學生")
+        comment_text = post.get("comment", "")
+        img_path = post.get("image_path", None)
+        created_at = post.get("created_at", "")
+
+        st.markdown(f"### 📌 通報紀錄 #{idx} ({reporter_id}) — {created_at}")
+        if "高風險" in risk_badge:
+            st.error(f"**審核結果狀態：** {risk_badge}\n\n**檢測對象：** `{post['url']}`")
+        elif "低風險" in risk_badge or "合法" in risk_badge:
+            st.success(f"**審核結果狀態：** {risk_badge}\n\n**檢測對象：** `{post['url']}`")
+        else:
+            st.warning(f"**審核結果狀態：** {risk_badge}\n\n**檢測對象：** `{post['url']}`")
+
+        st.markdown(f"💬 **使用者留言與分析說明**：\n> {comment_text.replace(chr(10), chr(10) + '> ')}")
+        if img_path and os.path.exists(img_path):
+            st.image(img_path, caption=f"通報人 {reporter_id} 上傳的現場截圖佐證", use_container_width=True)
+        st.markdown("---")
+
+# ==========================================
+# 4. 幸運餅乾（完整多語系）
+# ==========================================
+elif menu_idx == 3:
+    st.header(t["cookie_header"])
+    st.write(t["cookie_desc"])
+
+    if st.session_state.play_draw_anim and st.session_state.cookie_count > 0 and st.session_state.latest_cookie:
+        trigger_full_screen_heartbeat_draw(
+            st.session_state.cookie_count,
+            st.session_state.latest_cookie,
+            active_lang,
+        )
+        st.session_state.play_draw_anim = False
+
+    col_g1, col_g2 = st.columns([1.3, 0.7])
+    with col_g1:
+        remaining = 3 - st.session_state.cookie_count
+        st.markdown(t["cookie_station"].format(rem=remaining))
+
+        if remaining > 0:
+            if st.button(t["cookie_btn"], use_container_width=True):
+                chosen = random.choice(FORTUNE_CARDS)
+                st.session_state.cookie_count += 1
+                st.session_state.user_points += 30
+                st.session_state.latest_cookie = chosen
+                st.session_state.cookie_history.insert(0, chosen)
+                st.session_state.play_draw_anim = True
+                st.rerun()
+        else:
+            st.warning(t["cookie_empty_warn"])
+
+        st.markdown("---")
+        st.markdown(t["cookie_result_header"])
+
+        if st.session_state.latest_cookie:
+            render_cookie_result_card(
+                st.session_state.latest_cookie,
+                st.session_state.cookie_count,
+                active_lang,
+                label_prefix="🎉",
+            )
+        else:
+            st.info(t["cookie_no_draw"])
+
+        if len(st.session_state.cookie_history) > 1:
+            st.markdown(t["cookie_history_header"])
+            total_draws = st.session_state.cookie_count
+            for idx, item in enumerate(st.session_state.cookie_history[1:], 1):
+                draw_num = total_draws - idx
+                i_title = get_card_field(item, "title", active_lang)
+                i_desc = get_card_field(item, "desc", active_lang)
+                st.info(f"**#{draw_num} · {item['icon']} {i_title}** ({item['tier']})\n\n{i_desc}")
+
+    with col_g2:
+        st.markdown(t["cookie_pool_header"])
+        st.info(t["cookie_pool_body"])
+
+# ==========================================
+# 5. 積分兌換證照中心（兌換解鎖看證照 → 下載時可自由決定是否加姓名）
+# ==========================================
+elif menu_idx == 4:
+    st.header(t["cert_header"])
+    st.write(t["cert_desc_top"].format(pts=st.session_state.user_points))
+    st.caption("💡 兌換解鎖後會先顯示乾淨原圖；需要下載時，再自行決定要不要填入姓名即可下載。")
+
+    st.markdown("---")
+
+    for cert in CERTIFICATES_CATALOG:
+        c_id = cert["id"]
+        c_name = cert["name"].get(active_lang, cert["name"]["zh-TW"])
+        c_desc = cert["desc"].get(active_lang, cert["desc"]["zh-TW"])
+        already_redeemed = c_id in st.session_state.redeemed_certs
+        can_afford = st.session_state.user_points >= cert["cost"]
+        staged_path = resolve_cert_asset_path(cert["asset_file"])
+        has_staged_img = bool(staged_path)
+
+        with st.container():
+            col_c_info, col_c_act = st.columns([1.45, 0.55])
+            with col_c_info:
+                status_tag = "🖼️ 底圖已備妥" if has_staged_img else "🧩 內建版面備援"
+                st.markdown(f"### {c_name} — `{cert['cost']} Coins`  `{status_tag}`")
+                st.write(c_desc)
+            with col_c_act:
+                if already_redeemed:
+                    st.success(t["cert_redeemed_badge"])
+                elif can_afford:
+                    if st.button(
+                        t["cert_redeem_btn"].format(cost=cert["cost"]),
+                        key=f"redeem_{c_id}",
+                        use_container_width=True,
+                    ):
+                        st.session_state.user_points -= cert["cost"]
+                        short_hash = hashlib.sha1(
+                            f"{c_id}-{st.session_state.user_id}-{datetime.now().isoformat()}".encode()
+                        ).hexdigest()[:8].upper()
+                        st.session_state.redeemed_certs[c_id] = {
+                            "code": f"YPU-SCAM-{short_hash}",
+                            "issued_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                        }
+                        st.balloons()
+                        st.rerun()
+                else:
+                    diff = cert["cost"] - st.session_state.user_points
+                    st.warning(t["cert_need_more"].format(diff=diff))
+
+            if already_redeemed:
+                rec = st.session_state.redeemed_certs[c_id]
+                base_png = build_certificate_png(
+                    cert=cert,
+                    holder_name="",
+                    visitor_id=st.session_state.user_id,
+                    cert_code=rec["code"],
+                    issued_at=rec["issued_at"],
+                )
+                if base_png:
+                    st.image(base_png, caption=f"{c_name}", use_container_width=True)
+                elif staged_path:
+                    st.image(staged_path, caption=f"{c_name}", use_container_width=True)
+
+                with st.expander(f"⬇️ 下載 {c_name}（可自行決定要不要加姓名）", expanded=False):
+                    dl_name_input = st.text_input(
+                        "想在證照上印姓名嗎？（可留空，留空即下載最乾淨的原圖）",
+                        value="",
+                        placeholder="例：林俊磊 / Yuki（選填）",
+                        max_chars=24,
+                        key=f"dl_name_{c_id}",
+                    ).strip()
+
+                    final_png = build_certificate_png(
+                        cert=cert,
+                        holder_name=dl_name_input,
+                        visitor_id=st.session_state.user_id,
+                        cert_code=rec["code"],
+                        issued_at=rec["issued_at"],
+                    )
+
+                    if final_png:
+                        if dl_name_input:
+                            st.image(
+                                final_png,
+                                caption=f"下載預覽（已加上：{dl_name_input}）",
+                                use_container_width=True,
+                            )
+                        fname_suffix = f"_{dl_name_input}" if dl_name_input else ""
+                        st.download_button(
+                            label=t["cert_dl_btn"].format(name=c_name),
+                            data=final_png,
+                            file_name=f"{c_id}{fname_suffix}_{rec['code']}.png",
+                            mime="image/png",
+                            key=f"dl_btn_{c_id}_{dl_name_input or 'clean'}",
+                            use_container_width=True,
+                        )
+
             st.markdown("---")
 
 # ==========================================
-# 4. 幸運餅乾盲盒開箱
+# 6. 團隊分工
 # ==========================================
-elif page == t["menu_items"][3]:
-    st.header(t["cookie_header"])
-    st.markdown(t["cookie_desc"])
-
-    rem = max(0, 3 - st.session_state["cookie_draws_today"])
-    st.markdown(t["cookie_station"].format(rem=rem))
-
-    if rem > 0:
-        if st.button(t["cookie_btn"], type="primary", use_container_width=True):
-            card = random.choice(FORTUNE_CARDS)
-            st.session_state["cookie_draws_today"] += 1
-            st.session_state["points"] += 30
-            entry = {
-                "time": datetime.now().strftime("%H:%M:%S"),
-                "card": card,
-            }
-            st.session_state["cookie_history"].insert(0, entry)
-            st.session_state["pending_cookie_reveal"] = card
-            st.rerun()
-    else:
-        st.warning(t["cookie_empty_warn"])
-
-    # 兩段式全螢幕開獎 Overlay
-    if st.session_state["pending_cookie_reveal"] is not None:
-        chosen = st.session_state["pending_cookie_reveal"]
-        c_title = get_card_field(chosen, "title", current_lang)
-        c_buff = get_card_field(chosen, "buff", current_lang)
-        c_desc = get_card_field(chosen, "desc", current_lang)
-
-        overlay_html = f"""
-        <div id="gachaOverlay" style="position:fixed;inset:0;z-index:999999;background:rgba(9,13,22,0.92);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;">
-            <div id="hbStage" style="text-align:center;color:#fff;">
-                <div style="font-size:4.2rem;animation:beat 0.65s infinite alternate;">🥠</div>
-                <div style="margin-top:12px;font-size:1.15rem;letter-spacing:1px;color:#fde68a;">♥ ♥ ♥</div>
-            </div>
-            <div id="cardStage" style="display:none;max-width:420px;width:100%;background:{chosen['grad']};color:#fff;border-radius:24px;padding:28px;text-align:center;box-shadow:0 20px 60px {chosen['glow']};border:2px solid rgba(255,255,255,0.35);">
-                <div style="font-size:0.9rem;font-weight:700;opacity:0.95;margin-bottom:8px;">{html.escape(chosen['tier'])}</div>
-                <div style="font-size:3.6rem;margin-bottom:10px;">{html.escape(chosen['icon'])}</div>
-                <div style="font-size:1.45rem;font-weight:800;margin-bottom:8px;">{html.escape(c_title)}</div>
-                <div style="display:inline-block;background:rgba(0,0,0,0.25);padding:4px 12px;border-radius:999px;font-size:0.9rem;margin-bottom:14px;">{html.escape(c_buff)}</div>
-                <div style="font-size:0.98rem;line-height:1.55;margin-bottom:22px;">{html.escape(c_desc)}</div>
-                <button onclick="closeOverlay()" style="background:#fff;color:#0f172a;border:none;border-radius:12px;padding:10px 24px;font-size:1rem;font-weight:700;cursor:pointer;">OK</button>
-            </div>
-        </div>
-        <style>
-            @keyframes beat {{
-                from {{ transform: scale(1); }}
-                to {{ transform: scale(1.22); }}
-            }}
-        </style>
-        <script>
-            setTimeout(() => {{
-                const hb = document.getElementById('hbStage');
-                const cd = document.getElementById('cardStage');
-                if (hb) hb.style.display = 'none';
-                if (cd) cd.style.display = 'block';
-            }}, 1100);
-            function closeOverlay() {{
-                const ov = document.getElementById('gachaOverlay');
-                if (ov) ov.style.display = 'none';
-            }}
-        </script>
-        """
-        components.html(overlay_html, height=440)
-        st.session_state["pending_cookie_reveal"] = None
-
-    st.divider()
-    st.subheader(t["cookie_result_header"])
-    if not st.session_state["cookie_history"]:
-        st.info(t["cookie_no_draw"])
-    else:
-        st.markdown(f"**{t['cookie_history_header']}**")
-        for item in st.session_state["cookie_history"]:
-            c_obj = item["card"]
-            st.markdown(
-                f"- `{item['time']}` **{html.escape(c_obj['tier'])}** {html.escape(c_obj['icon'])} "
-                f"**{html.escape(get_card_field(c_obj, 'title', current_lang))}** — "
-                f"{html.escape(get_card_field(c_obj, 'desc', current_lang))}"
-            )
-
-    st.divider()
-    st.subheader(t["cookie_pool_header"])
-    st.markdown(t["cookie_pool_body"])
-
-# ==========================================
-# 5. 積分兌換證照中心
-# ==========================================
-elif page == t["menu_items"][4]:
-    st.header(t["cert_header"])
-    st.markdown(t["cert_desc_top"].format(pts=st.session_state["points"]))
-
-    student_name_input = st.text_input(
-        t["cert_name_label"],
-        value="",
-        placeholder="例如：林俊磊 / Min / Sato / Minh",
-        key="cert_student_name",
-    )
-
-    st.divider()
-
-    for tier_obj in CERT_TIERS:
-        lvl = tier_obj["level"]
-        cost = tier_obj["cost"]
-        t_name = tier_obj["name"].get(current_lang, tier_obj["name"]["zh-TW"])
-        t_desc = tier_obj["desc"].get(current_lang, tier_obj["desc"]["zh-TW"])
-        is_unlocked = lvl in st.session_state["redeemed_certs"]
-        tpl_path = find_cert_template_path(tier_obj)
-
-        col_info, col_action = st.columns([2.4, 1.2])
-        with col_info:
-            st.markdown(f"### {t_name}")
-            st.markdown(t_desc)
-            st.caption(f"{t['cert_cost_label']}：{cost} Coins")
-
-        with col_action:
-            if is_unlocked:
-                st.success(t["cert_redeemed_badge"])
-            elif st.session_state["points"] >= cost:
-                if st.button(
-                    t["cert_redeem_btn"].format(cost=cost),
-                    key=f"redeem_lv{lvl}",
-                    type="primary",
-                    use_container_width=True,
-                ):
-                    st.session_state["points"] -= cost
-                    st.session_state["redeemed_certs"].append(lvl)
-                    st.rerun()
-            else:
-                diff = cost - st.session_state["points"]
-                st.button(
-                    t["cert_need_more"].format(diff=diff),
-                    key=f"lock_lv{lvl}",
-                    disabled=True,
-                    use_container_width=True,
-                )
-
-        if is_unlocked:
-            if tpl_path and HAS_PIL:
-                rendered_bytes = render_certificate_image(
-                    tpl_path,
-                    student_name=student_name_input,
-                    lang=current_lang,
-                )
-                st.image(rendered_bytes, caption=t_name, use_container_width=True)
-                file_slug = (
-                    f"{tier_obj['code']}_{student_name_input.strip()}.png"
-                    if student_name_input.strip()
-                    else f"{tier_obj['code']}.png"
-                )
-                st.download_button(
-                    label=t["cert_dl_btn"].format(name=tier_obj["code"]),
-                    data=rendered_bytes,
-                    file_name=file_slug,
-                    mime="image/png",
-                    key=f"dl_lv{lvl}",
-                )
-            else:
-                st.warning(
-                    f"找不到底圖檔案（搜尋路徑：`certificates/`、`assets/`、目前目錄；檔名：{tier_obj['filenames']}）或未安裝 Pillow。"
-                )
-
-        st.divider()
-
-# ==========================================
-# 6. 團隊成員與 WBS 分工
-# ==========================================
-elif page == t["menu_items"][5]:
+elif menu_idx == 5:
     st.header(t["team_header"])
     st.markdown(t["team_body"])
