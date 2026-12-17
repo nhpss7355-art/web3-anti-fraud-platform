@@ -60,17 +60,17 @@ I18N = {
         "vision_key_label": "Gemini API Key（啟用 AI 看圖識詐）：",
         "vision_key_ph": "選填，未填仍可使用本機 OCR 與關鍵字分析",
         "cookie_header": "🥠 Lucky Cookie - 資安幸運餅乾盲盒開箱",
-        "cookie_desc": "按下抽獎後全螢幕會進入心跳脈動開獎氛圍；動畫結束後結果會列到下方，上方按鈕可隨時繼續抽下一發！每位訪客每日享有 **3 次** 機會，每次可得 **+30 Coins**。",
+        "cookie_desc": "按下抽獎後全螢幕會進入心跳脈動等待氛圍，隨後在同一個全螢幕視窗直接滿版彈出抽中卡片；收下卡片後下方也會保留紀錄，可隨時再抽下一發！每位訪客每日享有 **3 次** 機會，每次可得 **+30 Coins**。",
         "cookie_台": "🎁 盲盒抽卡台（今日剩餘開箱次數：`{rem} / 3` 次）",
         "cookie_btn": "🥠⚡ 啟動心跳抽獎！（+30 Coins）",
         "cookie_empty_warn": "🔒 您今日的 3 次幸運餅乾盲盒額度已全部開啟完畢，明天再來試試手氣吧！",
         "cookie_result_header": "📜 開獎結果與抽籤紀錄區",
-        "cookie_no_draw": "👇 尚未抽獎，點擊上方「啟動心跳抽獎」後，開獎結果會列在這裡！",
+        "cookie_no_draw": "👇 尚未抽獎，點擊上方「啟動心跳抽獎」後，開獎結果會先全螢幕彈出再列在這裡！",
         "cookie_history_header": "🗂️ 歷史抽出紀錄（由新到舊）：",
         "cookie_pool_header": "🏆 盲盒獎池與機制說明",
         "cookie_pool_body": (
             "* **每日抽卡額度**：每位訪客每日限開 **3 次** 盲盒，每次必得 **+30 Coins** 學習積分。\n"
-            "* **心跳脈動抽獎**：按下後全螢幕進入緊張心跳光暈與餅乾震動，結束後結果 settle 到下方列表，可繼續抽下一發。\n"
+            "* **兩段式全螢幕開獎**：先全螢幕心跳脈動震動，接著在同一個全螢幕直接滿版彈出抽中卡片，點「收下卡片」回到頁面並保留下方紀錄。\n"
             "* **卡片陣容**：涵蓋 SSR 金卡、SR 翡翠卡、R 星耀卡與防詐特別警戒卡。"
         ),
     },
@@ -101,17 +101,17 @@ I18N = {
         "vision_key_label": "Gemini API Key (Image Scam Analysis):",
         "vision_key_ph": "Optional; falls back to local OCR & rules",
         "cookie_header": "🥠 Lucky Cookie - Cyber Defense Gacha",
-        "cookie_desc": "Triggers a full-screen heartbeat draw animation, then settles the card below so you can draw again! Up to **3 draws/day**, **+30 Coins** each.",
+        "cookie_desc": "Starts with a full-screen heartbeat anticipation phase, then reveals your drawn card full-screen in the same overlay before settling into history below! Up to **3 draws/day**, **+30 Coins** each.",
         "cookie_台": "🎁 Gacha Machine (Draws left today: `{rem} / 3`)",
         "cookie_btn": "🥠⚡ Start Heartbeat Draw! (+30 Coins)",
         "cookie_empty_warn": "🔒 You've used all 3 Lucky Cookie draws for today. Come back tomorrow!",
         "cookie_result_header": "📜 Draw Results & History",
-        "cookie_no_draw": "👇 No draws yet. Click 'Start Heartbeat Draw' above to reveal your card here!",
+        "cookie_no_draw": "👇 No draws yet. Click 'Start Heartbeat Draw' above to see the full-screen reveal!",
         "cookie_history_header": "🗂️ Previous Draws (Newest First):",
         "cookie_pool_header": "🏆 Gacha Pool & Rules",
         "cookie_pool_body": (
             "* **Daily Limit**: Up to **3 draws** per visitor per day, **+30 Coins** per draw.\n"
-            "* **Heartbeat Animation**: Full-screen pulse & cookie shake before settling below.\n"
+            "* **Two-Stage Full-Screen Reveal**: Heartbeat wait first, then full-screen card pop-up in the same overlay.\n"
             "* **Card Tiers**: SSR Gold, SR Emerald, R Starlight & Scam Alert cards."
         ),
     },
@@ -142,17 +142,17 @@ I18N = {
         "vision_key_label": "Gemini API Key（画像から詐欺判定）：",
         "vision_key_ph": "任意（未入力でもローカル解析が動作）",
         "cookie_header": "🥠 Lucky Cookie - セキュリティ開運ガチャ",
-        "cookie_desc": "ボタンを押すと全画面で鼓動演出が始まり、終了後に下がったカード一覧へ表示されます（1日 **3回** まで、毎回 **+30 Coins**）。",
+        "cookie_desc": "全画面の鼓動演出のあと、同じ全画面オーバーレイのまま当選カードがポップアップ表示され、閉じると下部の履歴にも残ります（1日 **3回** まで、毎回 **+30 Coins**）。",
         "cookie_台": "🎁 ガチャ台（本日の残り回数：`{rem} / 3` 回）",
         "cookie_btn": "🥠⚡ ハートビート抽選スタート！（+30 Coins）",
         "cookie_empty_warn": "🔒 本日の幸運クッキー（3回）はすべて開封済みです。また明日お試しください！",
         "cookie_result_header": "📜 抽選結果と履歴エリア",
-        "cookie_no_draw": "👇 まだ引いていません。上のボタンを押すとここに結果が表示されます！",
+        "cookie_no_draw": "👇 まだ引いていません。上のボタンを押すと全画面演出のあとに表示されます！",
         "cookie_history_header": "🗂️ 過去の抽選履歴（新しい順）：",
         "cookie_pool_header": "🏆 ガチャラインナップとルール",
         "cookie_pool_body": (
             "* **1日の上限**：1日 **3回** まで開封可能、毎回 **+30 Coins** 獲得。\n"
-            "* **鼓動演出**：全画面の鼓動＆クッキー振動の後、下部に結果が表示されます。\n"
+            "* **2段階フルスクリーン演出**：鼓動待機から同じ全画面のまま当選カードへ切替。\n"
             "* **カード種類**：SSRゴールド、SRエメラルド、Rスターライト、警戒カード。"
         ),
     }
@@ -564,9 +564,17 @@ def render_quiz_win_effect(stage_num: int, unit_title: str, praise_msg: str):
     components.html(html_code, height=165)
 
 
-def trigger_full_screen_heartbeat_draw(draw_seq: int):
+def trigger_full_screen_heartbeat_draw(draw_seq: int, card: dict):
     overlay_id = f"lucky-heartbeat-overlay-{draw_seq}"
     style_id = f"lucky-heartbeat-style-{draw_seq}"
+
+    tier = html.escape(card["tier"])
+    buff = html.escape(card["buff"])
+    title = html.escape(card["title"])
+    desc = html.escape(card["desc"])
+    icon = html.escape(card["icon"])
+    grad = card["grad"]
+    glow = card["glow"]
 
     html_code = """
     <!DOCTYPE html>
@@ -583,7 +591,10 @@ def trigger_full_screen_heartbeat_draw(draw_seq: int):
                 const doc = window.parent.document;
                 const overlayId = "__OVERLAY_ID__";
                 const styleId = "__STYLE_ID__";
-                if (doc.getElementById(overlayId)) return;
+                const oldOverlay = doc.getElementById(overlayId);
+                const oldStyle = doc.getElementById(styleId);
+                if (oldOverlay) oldOverlay.remove();
+                if (oldStyle) oldStyle.remove();
 
                 const style = doc.createElement("style");
                 style.id = styleId;
@@ -611,36 +622,52 @@ def trigger_full_screen_heartbeat_draw(draw_seq: int):
                         0%, 100% { opacity: 1; transform: scale(1); }
                         50% { opacity: 0.72; transform: scale(1.04); }
                     }
-                    @keyframes hbFadeOut {
-                        0% { opacity: 1; }
-                        100% { opacity: 0; visibility: hidden; }
+                    @keyframes revealPop {
+                        0% { opacity: 0; transform: scale(0.55) translateY(30px); }
+                        60% { opacity: 1; transform: scale(1.04) translateY(-6px); }
+                        100% { opacity: 1; transform: scale(1) translateY(0); }
+                    }
+                    @keyframes shineSweepFull {
+                        0% { left: -120%; }
+                        60%, 100% { left: 165%; }
+                    }
+                    @keyframes floatIconBig {
+                        0%, 100% { transform: translateY(0px) scale(1); }
+                        50% { transform: translateY(-8px) scale(1.08); }
                     }
                     #__OVERLAY_ID__ {
                         position: fixed;
                         inset: 0;
                         z-index: 999999;
-                        background: radial-gradient(circle at center, rgba(30, 27, 75, 0.84) 0%, rgba(9, 13, 28, 0.95) 100%);
-                        backdrop-filter: blur(6px);
+                        background: radial-gradient(circle at center, rgba(30, 27, 75, 0.90) 0%, rgba(9, 13, 28, 0.97) 100%);
+                        backdrop-filter: blur(8px);
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        justify-content: center;
+                        padding: 24px;
+                        animation: hbPulse 0.48s ease-in-out 4;
+                        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                    }
+                    #__OVERLAY_ID__ .phase-wait {
                         display: flex;
                         flex-direction: column;
                         align-items: center;
                         justify-content: center;
                         gap: 18px;
-                        animation: hbPulse 0.48s ease-in-out 4, hbFadeOut 0.35s ease-out 1.65s forwards;
-                        pointer-events: none;
-                        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                        position: relative;
                     }
                     #__OVERLAY_ID__ .hb-ring {
                         position: absolute;
-                        width: 150px;
-                        height: 150px;
+                        width: 160px;
+                        height: 160px;
                         border-radius: 50%;
                         border: 3px solid rgba(251, 191, 36, 0.75);
                         animation: hbPing 0.65s ease-out infinite;
                     }
                     #__OVERLAY_ID__ .hb-cookie {
                         position: relative;
-                        font-size: 98px;
+                        font-size: 108px;
                         filter: drop-shadow(0 0 28px rgba(244, 63, 94, 0.75)) drop-shadow(0 0 42px rgba(251, 191, 36, 0.6));
                         animation: hbShake 0.24s ease-in-out infinite;
                         z-index: 2;
@@ -648,22 +675,118 @@ def trigger_full_screen_heartbeat_draw(draw_seq: int):
                     #__OVERLAY_ID__ .hb-label {
                         position: relative;
                         z-index: 2;
-                        font-size: 24px;
+                        font-size: 26px;
                         font-weight: 900;
                         color: #fef08a;
                         letter-spacing: 2px;
                         text-shadow: 0 0 18px rgba(244, 63, 94, 0.9);
                         animation: hbTextBlink 0.36s ease-in-out infinite;
                         text-align: center;
-                        padding: 0 16px;
                     }
                     #__OVERLAY_ID__ .hb-sub {
                         position: relative;
                         z-index: 2;
-                        font-size: 16px;
+                        font-size: 17px;
                         font-weight: 700;
                         color: #fda4af;
                         letter-spacing: 1px;
+                    }
+                    #__OVERLAY_ID__ .phase-result {
+                        display: none;
+                        width: min(680px, 94vw);
+                        position: relative;
+                        overflow: hidden;
+                        background: __GRAD__;
+                        border-radius: 28px;
+                        padding: 32px 34px;
+                        border: 3px solid rgba(255, 255, 255, 0.65);
+                        box-shadow: 0 20px 60px __GLOW__, 0 0 80px rgba(255, 255, 255, 0.2);
+                        color: #ffffff;
+                        animation: revealPop 0.55s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+                    }
+                    #__OVERLAY_ID__ .shine-full {
+                        position: absolute;
+                        top: 0;
+                        left: -120%;
+                        width: 55%;
+                        height: 100%;
+                        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.42), transparent);
+                        transform: skewX(-22deg);
+                        animation: shineSweepFull 2.2s ease-in-out infinite;
+                        pointer-events: none;
+                    }
+                    #__OVERLAY_ID__ .res-top {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        flex-wrap: wrap;
+                        gap: 10px;
+                        margin-bottom: 18px;
+                    }
+                    #__OVERLAY_ID__ .res-tier {
+                        background: rgba(0, 0, 0, 0.34);
+                        padding: 6px 16px;
+                        border-radius: 999px;
+                        font-size: 15.5px;
+                        font-weight: 800;
+                    }
+                    #__OVERLAY_ID__ .res-seq {
+                        background: rgba(255, 255, 255, 0.26);
+                        padding: 6px 16px;
+                        border-radius: 999px;
+                        font-size: 15px;
+                        font-weight: 800;
+                    }
+                    #__OVERLAY_ID__ .res-center {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        text-align: center;
+                        gap: 12px;
+                        margin: 12px 0 20px 0;
+                    }
+                    #__OVERLAY_ID__ .res-icon {
+                        font-size: 76px;
+                        line-height: 1;
+                        filter: drop-shadow(0 6px 18px rgba(0,0,0,0.35));
+                        animation: floatIconBig 1.8s ease-in-out infinite;
+                    }
+                    #__OVERLAY_ID__ .res-title {
+                        font-size: 28px;
+                        font-weight: 900;
+                        text-shadow: 0 3px 12px rgba(0,0,0,0.3);
+                    }
+                    #__OVERLAY_ID__ .res-buff {
+                        font-size: 16.5px;
+                        font-weight: 700;
+                        background: rgba(0, 0, 0, 0.22);
+                        padding: 5px 16px;
+                        border-radius: 999px;
+                    }
+                    #__OVERLAY_ID__ .res-desc {
+                        background: rgba(255, 255, 255, 0.18);
+                        padding: 16px 20px;
+                        border-radius: 16px;
+                        font-size: 17px;
+                        line-height: 1.65;
+                        margin-bottom: 22px;
+                    }
+                    #__OVERLAY_ID__ .res-close-btn {
+                        display: block;
+                        width: 100%;
+                        padding: 14px 20px;
+                        border-radius: 999px;
+                        border: 2px solid rgba(255,255,255,0.75);
+                        background: rgba(15, 23, 42, 0.85);
+                        color: #ffffff;
+                        font-size: 18px;
+                        font-weight: 800;
+                        cursor: pointer;
+                        transition: transform 0.2s ease, background 0.2s ease;
+                    }
+                    #__OVERLAY_ID__ .res-close-btn:hover {
+                        transform: scale(1.02);
+                        background: rgba(15, 23, 42, 1);
                     }
                 `;
                 doc.head.appendChild(style);
@@ -671,24 +794,54 @@ def trigger_full_screen_heartbeat_draw(draw_seq: int):
                 const overlay = doc.createElement("div");
                 overlay.id = overlayId;
                 overlay.innerHTML = `
-                    <div class="hb-ring"></div>
-                    <div class="hb-cookie">🥠</div>
-                    <div class="hb-label">⚡ 幸運餅乾抽獎進行中...</div>
-                    <div class="hb-sub">心跳加速！好運即將揭曉，請稍候片刻</div>
+                    <div class="phase-wait" id="wait-__OVERLAY_ID__">
+                        <div class="hb-ring"></div>
+                        <div class="hb-cookie">🥠</div>
+                        <div class="hb-label">⚡ 幸運餅乾抽獎進行中...</div>
+                        <div class="hb-sub">心跳加速！好運即將揭曉</div>
+                    </div>
+                    <div class="phase-result" id="res-__OVERLAY_ID__">
+                        <div class="shine-full"></div>
+                        <div class="res-top">
+                            <span class="res-tier">__TIER__</span>
+                            <span class="res-seq">🎉 第 __DRAW_SEQ__ 抽 ｜ +30 Coins</span>
+                        </div>
+                        <div class="res-center">
+                            <div class="res-icon">__ICON__</div>
+                            <div class="res-title">__TITLE__</div>
+                            <div class="res-buff">__BUFF__</div>
+                        </div>
+                        <div class="res-desc">📜 <b>防詐錦囊：</b>__DESC__</div>
+                        <button class="res-close-btn" id="close-__OVERLAY_ID__">✨ 收下卡片，回到頁面</button>
+                    </div>
                 `;
                 doc.body.appendChild(overlay);
 
                 setTimeout(() => {
+                    const waitEl = doc.getElementById("wait-__OVERLAY_ID__");
+                    const resEl = doc.getElementById("res-__OVERLAY_ID__");
+                    if (waitEl) waitEl.style.display = "none";
+                    if (resEl) resEl.style.display = "block";
+                    overlay.style.animation = "none";
+                }, 1600);
+
+                const closeOverlay = () => {
                     const el = doc.getElementById(overlayId);
                     const st = doc.getElementById(styleId);
                     if (el) el.remove();
                     if (st) st.remove();
-                }, 2050);
+                };
+                overlay.querySelector("#close-__OVERLAY_ID__").addEventListener("click", closeOverlay);
+                overlay.addEventListener("click", (e) => {
+                    if (e.target === overlay && doc.getElementById("res-__OVERLAY_ID__").style.display === "block") {
+                        closeOverlay();
+                    }
+                });
             })();
         </script>
     </body>
     </html>
-    """.replace("__OVERLAY_ID__", overlay_id).replace("__STYLE_ID__", style_id)
+    """.replace("__OVERLAY_ID__", overlay_id).replace("__STYLE_ID__", style_id).replace("__GRAD__", grad).replace("__GLOW__", glow).replace("__TIER__", tier).replace("__BUFF__", buff).replace("__DRAW_SEQ__", str(draw_seq)).replace("__ICON__", icon).replace("__TITLE__", title).replace("__DESC__", desc)
 
     components.html(html_code, height=0, width=0)
 
@@ -1758,8 +1911,11 @@ elif menu_idx == 3:
     st.header(t["cookie_header"])
     st.write(t["cookie_desc"])
 
-    if st.session_state.play_draw_anim and st.session_state.cookie_count > 0:
-        trigger_full_screen_heartbeat_draw(st.session_state.cookie_count)
+    if st.session_state.play_draw_anim and st.session_state.cookie_count > 0 and st.session_state.latest_cookie:
+        trigger_full_screen_heartbeat_draw(
+            st.session_state.cookie_count,
+            st.session_state.latest_cookie
+        )
         st.session_state.play_draw_anim = False
 
     col_g1, col_g2 = st.columns([1.3, 0.7])
