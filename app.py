@@ -1262,7 +1262,6 @@ def build_certificate_png(cert: dict, holder_name: str, visitor_id: str, cert_co
             f_holder = load_font(max(32, int(H * 0.044)), bold=True)
             f_meta = load_font(max(20, int(H * 0.025)), bold=True)
 
-            # 在證書中下留白區加上清晰獲證者條與編號/日期資訊
             banner_y1 = int(H * 0.62)
             banner_y2 = int(H * 0.72)
             draw.rounded_rectangle(
@@ -1276,7 +1275,6 @@ def build_certificate_png(cert: dict, holder_name: str, visitor_id: str, cert_co
             h_lines = wrap_text_lines(draw, holder_txt, f_holder, int(W * 0.62))
             draw.text((int(W * 0.19), banner_y1 + int((banner_y2 - banner_y1) * 0.22)), h_lines[0], font=f_holder, fill=(15, 23, 42))
 
-            # 覆蓋更新底部編號與簽發日期
             foot_y1 = int(H * 0.84)
             foot_y2 = int(H * 0.90)
             draw.rounded_rectangle(
@@ -1299,7 +1297,6 @@ def build_certificate_png(cert: dict, holder_name: str, visitor_id: str, cert_co
         except Exception:
             pass
 
-    # Fallback 繪製 4 階典禮證書
     W, H = 1400, 960
     img = Image.new("RGB", (W, H), cert["paper_top"])
     draw = ImageDraw.Draw(img)
@@ -1338,484 +1335,6 @@ def build_certificate_png(cert: dict, holder_name: str, visitor_id: str, cert_co
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return buf.getvalue()
-
-
-# ==========================================
-# 🎨 全域 CSS 視覺設計
-# ==========================================
-st.markdown("""
-<style>
-    :root {
-        --base-font-size: __BASE_PX__px;
-    }
-
-    .stApp {
-        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
-        color: #f8fafc;
-        font-size: var(--base-font-size) !important;
-    }
-
-    p, li, label, .stMarkdown, .stText, div[data-testid="stMarkdownContainer"] p, div[data-testid="stMarkdownContainer"] li {
-        font-size: var(--base-font-size) !important;
-        line-height: 1.72 !important;
-        overflow-wrap: break-word !important;
-    }
-
-    h1 { font-size: calc(var(--base-font-size) * 1.35) !important; }
-    h2, .stHeading h2 { font-size: calc(var(--base-font-size) * 1.12) !important; }
-    h3, .stHeading h3 { font-size: calc(var(--base-font-size) * 0.92) !important; }
-
-    section[data-testid="stSidebar"] * { font-size: calc(var(--base-font-size) * 0.95) !important; }
-    section[data-testid="stSidebar"] .stMarkdown h1,
-    section[data-testid="stSidebar"] .stMarkdown h2,
-    section[data-testid="stSidebar"] .stMarkdown h3 { font-size: calc(var(--base-font-size) * 0.9) !important; }
-
-    input, textarea, div[data-baseweb="select"] > div {
-        border-radius: 14px !important;
-        font-size: var(--base-font-size) !important;
-    }
-
-    div[data-testid="stAlert"] {
-        border-radius: 18px !important;
-        border: 1px solid rgba(255, 255, 255, 0.12) !important;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
-        transition: transform 0.25s ease, box-shadow 0.25s ease !important;
-        overflow-wrap: break-word !important;
-    }
-    div[data-testid="stAlert"]:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 28px rgba(99, 102, 241, 0.25) !important;
-    }
-
-    .stButton > button, div[data-testid="stFormSubmitButton"] > button, div[data-testid="stDownloadButton"] > button {
-        background: linear-gradient(90deg, #6366f1 0%, #ec4899 100%) !important;
-        color: white !important;
-        border: none !important;
-        border-radius: 999px !important;
-        padding: 0.65rem 1.35rem !important;
-        font-size: calc(var(--base-font-size) * 0.95) !important;
-        font-weight: 700 !important;
-        letter-spacing: 0.4px !important;
-        box-shadow: 0 6px 20px rgba(236, 72, 153, 0.35) !important;
-        transition: all 0.25s ease !important;
-    }
-    .stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover, div[data-testid="stDownloadButton"] > button:hover {
-        transform: scale(1.03) translateY(-2px) !important;
-        box-shadow: 0 10px 26px rgba(99, 102, 241, 0.55) !important;
-    }
-
-    div[data-testid="stForm"] {
-        border-radius: 22px !important;
-        border: 1px solid rgba(148, 163, 184, 0.2) !important;
-        background: rgba(30, 41, 59, 0.65) !important;
-        backdrop-filter: blur(10px);
-        padding: 1.6rem !important;
-    }
-
-    section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #111827 0%, #1e1b4b 100%) !important;
-        border-right: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .hero-banner {
-        background: linear-gradient(120deg, #312e81 0%, #6d28d9 50%, #be185d 100%);
-        padding: 26px 32px;
-        border-radius: 24px;
-        box-shadow: 0 14px 36px rgba(109, 40, 217, 0.35);
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        margin-bottom: 20px;
-    }
-    .hero-title {
-        font-size: calc(var(--base-font-size) * 1.32);
-        font-weight: 800;
-        color: #ffffff;
-        margin: 0 0 8px 0;
-        text-shadow: 0 2px 10px rgba(0,0,0,0.3);
-    }
-    .hero-sub {
-        font-size: calc(var(--base-font-size) * 0.72);
-        color: #e0e7ff;
-        margin: 0 0 14px 0;
-    }
-    .hero-tag {
-        display: inline-block;
-        background: rgba(255, 255, 255, 0.18);
-        backdrop-filter: blur(6px);
-        padding: 7px 15px;
-        border-radius: 999px;
-        font-size: calc(var(--base-font-size) * 0.62);
-        color: #fff;
-        font-weight: 600;
-    }
-
-    .stat-card {
-        background: rgba(30, 41, 59, 0.72);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        border-radius: 20px;
-        padding: 20px 24px;
-        text-align: center;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-        transition: transform 0.25s ease;
-    }
-    .stat-card:hover { transform: translateY(-4px); }
-    .stat-label { font-size: calc(var(--base-font-size) * 0.65); color: #cbd5e1; margin-bottom: 8px; }
-    .stat-value { font-size: calc(var(--base-font-size) * 0.95); font-weight: 800; color: #ffffff; }
-
-    .stage-header-card {
-        background: linear-gradient(135deg, rgba(49, 46, 129, 0.85) 0%, rgba(30, 41, 59, 0.9) 100%);
-        border: 1px solid rgba(129, 140, 248, 0.45);
-        border-radius: 20px;
-        padding: 18px 22px;
-        margin: 14px 0 18px 0;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-    }
-    .stage-badge {
-        display: inline-block;
-        background: rgba(99, 102, 241, 0.35);
-        border: 1px solid rgba(165, 180, 252, 0.45);
-        color: #e0e7ff;
-        padding: 4px 12px;
-        border-radius: 999px;
-        font-size: 0.95rem;
-        font-weight: 700;
-        margin-bottom: 8px;
-    }
-    .stage-title { font-size: 1.38rem; font-weight: 800; color: #ffffff; margin-bottom: 6px; }
-    .stage-desc { font-size: 1.05rem; color: #cbd5e1; line-height: 1.65; }
-</style>
-""".replace("__BASE_PX__", str(base_px)), unsafe_allow_html=True)
-
-
-def render_quiz_win_effect(stage_num: int, unit_title: str, praise_msg: str):
-    s_num = html.escape(str(stage_num))
-    u_title = html.escape(unit_title)
-    praise = html.escape(praise_msg)
-
-    html_code = """
-    <!DOCTYPE html>
-    <html>
-    <head>
-    <meta charset="utf-8">
-    <style>
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { margin: 0; padding: 8px 4px; background: transparent; color: #fff; overflow: hidden; }
-
-        @keyframes winBounce {
-            0% { opacity: 0; transform: scale(0.6) translateY(16px); }
-            55% { opacity: 1; transform: scale(1.04) translateY(-3px); }
-            80% { transform: scale(0.99) translateY(0px); }
-            100% { opacity: 1; transform: scale(1) translateY(0px); }
-        }
-        @keyframes haloExpand {
-            0% { transform: scale(0.94); opacity: 0.9; }
-            100% { transform: scale(1.22); opacity: 0; }
-        }
-        @keyframes trophyBob {
-            0%, 100% { transform: translateY(0px) rotate(-4deg); }
-            50% { transform: translateY(-6px) rotate(5deg); }
-        }
-        .win-wrap { position: relative; animation: winBounce 0.6s cubic-bezier(0.22, 1.3, 0.36, 1) forwards; }
-        .win-halo {
-            position: absolute; inset: -5px; border-radius: 24px;
-            border: 3px solid rgba(52, 211, 153, 0.85);
-            animation: haloExpand 0.95s ease-out forwards; pointer-events: none;
-        }
-        .win-card {
-            background: linear-gradient(135deg, #065f46 0%, #059669 55%, #0d9488 100%);
-            border: 2px solid rgba(167, 243, 208, 0.7); border-radius: 22px;
-            padding: 18px 22px; box-shadow: 0 12px 30px rgba(16, 185, 129, 0.38);
-        }
-        .win-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
-        .win-pill { background: rgba(0, 0, 0, 0.25); padding: 4px 13px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #ecfdf5; }
-        .coin-pill {
-            background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #1e293b;
-            padding: 4px 14px; border-radius: 999px; font-size: 14.5px; font-weight: 800;
-            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.45);
-        }
-        .win-body { display: flex; align-items: center; gap: 14px; }
-        .trophy { font-size: 40px; line-height: 1; animation: trophyBob 1.5s ease-in-out infinite; }
-        .win-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
-        .win-sub { font-size: 15.5px; color: #ecfdf5; line-height: 1.5; }
-    </style>
-    </head>
-    <body>
-        <div class="win-wrap">
-            <div class="win-halo"></div>
-            <div class="win-card">
-                <div class="win-top">
-                    <span class="win-pill">🛡️ #__S_NUM__ · __U_TITLE__</span>
-                    <span class="coin-pill">⭐ +50 Coins</span>
-                </div>
-                <div class="win-body">
-                    <div class="trophy">🏆</div>
-                    <div>
-                        <div class="win-title">STAGE CLEARED!</div>
-                        <div class="win-sub">__PRAISE__</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </body>
-    </html>
-    """.replace("__S_NUM__", s_num).replace("__U_TITLE__", u_title).replace("__PRAISE__", praise)
-    components.html(html_code, height=165)
-
-
-def trigger_full_screen_heartbeat_draw(draw_seq: int, card: dict):
-    overlay_id = f"lucky-heartbeat-overlay-{draw_seq}"
-    style_id = f"lucky-heartbeat-style-{draw_seq}"
-
-    tier = html.escape(card["tier"])
-    buff = html.escape(card["buff"])
-    title = html.escape(card["title"])
-    desc = html.escape(card["desc"])
-    icon = html.escape(card["icon"])
-    grad = card["grad"]
-    glow = card["glow"]
-
-    html_code = """
-    <!DOCTYPE html>
-    <html>
-    <head>
-    <meta charset="utf-8">
-    <style>
-        html, body { margin: 0; padding: 0; width: 0; height: 0; overflow: visible; background: transparent; }
-    </style>
-    </head>
-    <body>
-        <script>
-            (function() {
-                const doc = window.parent.document;
-                const overlayId = "__OVERLAY_ID__";
-                const styleId = "__STYLE_ID__";
-                const oldOverlay = doc.getElementById(overlayId);
-                const oldStyle = doc.getElementById(styleId);
-                if (oldOverlay) oldOverlay.remove();
-                if (oldStyle) oldStyle.remove();
-
-                const style = doc.createElement("style");
-                style.id = styleId;
-                style.textContent = `
-                    @keyframes hbPulse {
-                        0%, 100% { box-shadow: inset 0 0 85px rgba(244, 63, 94, 0.35), inset 0 0 160px rgba(245, 158, 11, 0.18); }
-                        50% { box-shadow: inset 0 0 135px rgba(244, 63, 94, 0.72), inset 0 0 240px rgba(251, 191, 36, 0.34); }
-                    }
-                    @keyframes hbShake {
-                        0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }
-                        20% { transform: translateX(-14px) rotate(-18deg) scale(1.1); }
-                        40% { transform: translateX(14px) rotate(18deg) scale(1.16); }
-                        60% { transform: translateX(-12px) rotate(-15deg) scale(1.22); }
-                        80% { transform: translateX(12px) rotate(15deg) scale(1.28); }
-                    }
-                    @keyframes hbPing {
-                        0% { transform: scale(0.55); opacity: 0.95; }
-                        100% { transform: scale(2.8); opacity: 0; }
-                    }
-                    @keyframes hbTextBlink {
-                        0%, 100% { opacity: 1; transform: scale(1); }
-                        50% { opacity: 0.72; transform: scale(1.04); }
-                    }
-                    @keyframes revealPop {
-                        0% { opacity: 0; transform: scale(0.55) translateY(30px); }
-                        60% { opacity: 1; transform: scale(1.04) translateY(-6px); }
-                        100% { opacity: 1; transform: scale(1) translateY(0); }
-                    }
-                    @keyframes shineSweepFull {
-                        0% { left: -120%; }
-                        60%, 100% { left: 165%; }
-                    }
-                    @keyframes floatIconBig {
-                        0%, 100% { transform: translateY(0px) scale(1); }
-                        50% { transform: translateY(-8px) scale(1.08); }
-                    }
-                    #__OVERLAY_ID__ {
-                        position: fixed; inset: 0; z-index: 999999;
-                        background: radial-gradient(circle at center, rgba(30, 27, 75, 0.90) 0%, rgba(9, 13, 28, 0.97) 100%);
-                        backdrop-filter: blur(8px);
-                        display: flex; flex-direction: column; align-items: center; justify-content: center;
-                        padding: 24px; animation: hbPulse 0.48s ease-in-out 4;
-                        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-                    }
-                    #__OVERLAY_ID__ .phase-wait {
-                        display: flex; flex-direction: column; align-items: center; justify-content: center;
-                        gap: 18px; position: relative;
-                    }
-                    #__OVERLAY_ID__ .hb-ring {
-                        position: absolute; width: 160px; height: 160px; border-radius: 50%;
-                        border: 3px solid rgba(251, 191, 36, 0.75); animation: hbPing 0.65s ease-out infinite;
-                    }
-                    #__OVERLAY_ID__ .hb-cookie {
-                        position: relative; font-size: 108px;
-                        filter: drop-shadow(0 0 28px rgba(244, 63, 94, 0.75)) drop-shadow(0 0 42px rgba(251, 191, 36, 0.6));
-                        animation: hbShake 0.24s ease-in-out infinite; z-index: 2;
-                    }
-                    #__OVERLAY_ID__ .hb-label {
-                        position: relative; z-index: 2; font-size: 26px; font-weight: 900; color: #fef08a;
-                        letter-spacing: 2px; text-shadow: 0 0 18px rgba(244, 63, 94, 0.9);
-                        animation: hbTextBlink 0.36s ease-in-out infinite; text-align: center;
-                    }
-                    #__OVERLAY_ID__ .hb-sub {
-                        position: relative; z-index: 2; font-size: 17px; font-weight: 700; color: #fda4af; letter-spacing: 1px;
-                    }
-                    #__OVERLAY_ID__ .phase-result {
-                        display: none; width: min(680px, 94vw); position: relative; overflow: hidden;
-                        background: __GRAD__; border-radius: 28px; padding: 32px 34px;
-                        border: 3px solid rgba(255, 255, 255, 0.65);
-                        box-shadow: 0 20px 60px __GLOW__, 0 0 80px rgba(255, 255, 255, 0.2);
-                        color: #ffffff; animation: revealPop 0.55s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
-                    }
-                    #__OVERLAY_ID__ .shine-full {
-                        position: absolute; top: 0; left: -120%; width: 55%; height: 100%;
-                        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.42), transparent);
-                        transform: skewX(-22deg); animation: shineSweepFull 2.2s ease-in-out infinite; pointer-events: none;
-                    }
-                    #__OVERLAY_ID__ .res-top {
-                        display: flex; align-items: center; justify-content: space-between;
-                        flex-wrap: wrap; gap: 10px; margin-bottom: 18px;
-                    }
-                    #__OVERLAY_ID__ .res-tier { background: rgba(0, 0, 0, 0.34); padding: 6px 16px; border-radius: 999px; font-size: 15.5px; font-weight: 800; }
-                    #__OVERLAY_ID__ .res-seq { background: rgba(255, 255, 255, 0.26); padding: 6px 16px; border-radius: 999px; font-size: 15px; font-weight: 800; }
-                    #__OVERLAY_ID__ .res-center {
-                        display: flex; flex-direction: column; align-items: center; text-align: center;
-                        gap: 12px; margin: 12px 0 20px 0;
-                    }
-                    #__OVERLAY_ID__ .res-icon {
-                        font-size: 76px; line-height: 1;
-                        filter: drop-shadow(0 6px 18px rgba(0,0,0,0.35)); animation: floatIconBig 1.8s ease-in-out infinite;
-                    }
-                    #__OVERLAY_ID__ .res-title { font-size: 28px; font-weight: 900; text-shadow: 0 3px 12px rgba(0,0,0,0.3); }
-                    #__OVERLAY_ID__ .res-buff {
-                        font-size: 16.5px; font-weight: 700; background: rgba(0, 0, 0, 0.22);
-                        padding: 5px 16px; border-radius: 999px;
-                    }
-                    #__OVERLAY_ID__ .res-desc {
-                        background: rgba(255, 255, 255, 0.18); padding: 16px 20px; border-radius: 16px;
-                        font-size: 17px; line-height: 1.65; margin-bottom: 22px;
-                    }
-                    #__OVERLAY_ID__ .res-close-btn {
-                        display: block; width: 100%; padding: 14px 20px; border-radius: 999px;
-                        border: 2px solid rgba(255,255,255,0.75); background: rgba(15, 23, 42, 0.85);
-                        color: #ffffff; font-size: 18px; font-weight: 800; cursor: pointer;
-                        transition: transform 0.2s ease, background 0.2s ease;
-                    }
-                    #__OVERLAY_ID__ .res-close-btn:hover { transform: scale(1.02); background: rgba(15, 23, 42, 1); }
-                `;
-                doc.head.appendChild(style);
-
-                const overlay = doc.createElement("div");
-                overlay.id = overlayId;
-                overlay.innerHTML = `
-                    <div class="phase-wait" id="wait-__OVERLAY_ID__">
-                        <div class="hb-ring"></div>
-                        <div class="hb-cookie">🥠</div>
-                        <div class="hb-label">⚡ LUCKY COOKIE DRAW...</div>
-                        <div class="hb-sub">+30 Coins</div>
-                    </div>
-                    <div class="phase-result" id="res-__OVERLAY_ID__">
-                        <div class="shine-full"></div>
-                        <div class="res-top">
-                            <span class="res-tier">__TIER__</span>
-                            <span class="res-seq">#__DRAW_SEQ__ ｜ +30 Coins</span>
-                        </div>
-                        <div class="res-center">
-                            <div class="res-icon">__ICON__</div>
-                            <div class="res-title">__TITLE__</div>
-                            <div class="res-buff">__BUFF__</div>
-                        </div>
-                        <div class="res-desc">__DESC__</div>
-                        <button class="res-close-btn" id="close-__OVERLAY_ID__">✨ OK</button>
-                    </div>
-                `;
-                doc.body.appendChild(overlay);
-
-                setTimeout(() => {
-                    const waitEl = doc.getElementById("wait-__OVERLAY_ID__");
-                    const resEl = doc.getElementById("res-__OVERLAY_ID__");
-                    if (waitEl) waitEl.style.display = "none";
-                    if (resEl) resEl.style.display = "block";
-                    overlay.style.animation = "none";
-                }, 1600);
-
-                const closeOverlay = () => {
-                    const el = doc.getElementById(overlayId);
-                    const st = doc.getElementById(styleId);
-                    if (el) el.remove();
-                    if (st) st.remove();
-                };
-                overlay.querySelector("#close-__OVERLAY_ID__").addEventListener("click", closeOverlay);
-                overlay.addEventListener("click", (e) => {
-                    if (e.target === overlay && doc.getElementById("res-__OVERLAY_ID__").style.display === "block") {
-                        closeOverlay();
-                    }
-                });
-            })();
-        </script>
-    </body>
-    </html>
-    """.replace("__OVERLAY_ID__", overlay_id).replace("__STYLE_ID__", style_id).replace("__GRAD__", grad).replace("__GLOW__", glow).replace("__TIER__", tier).replace("__BUFF__", buff).replace("__DRAW_SEQ__", str(draw_seq)).replace("__ICON__", icon).replace("__TITLE__", title).replace("__DESC__", desc)
-
-    components.html(html_code, height=0, width=0)
-
-
-def render_cookie_result_card(card: dict, draw_seq: int, label_prefix: str = "🎉"):
-    tier = html.escape(card["tier"])
-    buff = html.escape(card["buff"])
-    title = html.escape(card["title"])
-    desc = html.escape(card["desc"])
-    icon = html.escape(card["icon"])
-    prefix = html.escape(label_prefix)
-    grad = card["grad"]
-    glow = card["glow"]
-
-    html_code = """
-    <!DOCTYPE html>
-    <html>
-    <head>
-    <meta charset="utf-8">
-    <style>
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { margin: 0; padding: 6px 4px; background: transparent; color: #fff; overflow: hidden; }
-
-        @keyframes settleIn { 0% { opacity: 0; transform: translateY(22px) scale(0.96); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
-        @keyframes shineSweep { 0% { left: -120%; } 55%, 100% { left: 165%; } }
-        @keyframes floatIcon { 0%, 100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-5px) scale(1.08); } }
-
-        .card {
-            position: relative; overflow: hidden; background: __GRAD__; border-radius: 22px;
-            padding: 20px 24px; border: 2px solid rgba(255,255,255,0.45);
-            box-shadow: 0 12px 30px __GLOW__; animation: settleIn 0.45s ease-out forwards;
-        }
-        .shine {
-            position: absolute; top: 0; left: -120%; width: 55%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.38), transparent);
-            transform: skewX(-22deg); animation: shineSweep 2.5s ease-in-out infinite; pointer-events: none;
-        }
-        .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-        .badge { background: rgba(0, 0, 0, 0.32); padding: 5px 14px; border-radius: 999px; font-size: 14.5px; font-weight: 700; }
-        .crack-tag { background: rgba(255, 255, 255, 0.24); padding: 4px 13px; border-radius: 999px; font-size: 13.5px; font-weight: 700; }
-        .main-line { display: flex; align-items: center; gap: 14px; margin: 8px 0 12px 0; }
-        .big-icon { font-size: 44px; line-height: 1; animation: floatIcon 1.8s ease-in-out infinite; }
-        .title { font-size: 21px; font-weight: 800; text-shadow: 0 2px 8px rgba(0,0,0,0.25); }
-        .desc { background: rgba(255, 255, 255, 0.16); padding: 12px 16px; border-radius: 14px; font-size: 15.5px; line-height: 1.6; }
-    </style>
-    </head>
-    <body>
-        <div class="card">
-            <div class="shine"></div>
-            <div class="top-row">
-                <span class="badge">__TIER__ ｜ __BUFF__</span>
-                <span class="crack-tag">__PREFIX__ #__DRAW_SEQ__</span>
-            </div>
-            <div class="main-line">
-                <div class="big-icon">__ICON__</div>
-                <div class="title">__TITLE__</div>
-            </div>
-            <div class="desc">__DESC__</div>
-        </div>
-    </body>
-    </html>
-    """.replace("__GRAD__", grad).replace("__GLOW__", glow).replace("__TIER__", tier).replace("__BUFF__", buff).replace("__PREFIX__", prefix).replace("__DRAW_SEQ__", str(draw_seq)).replace("__ICON__", icon).replace("__TITLE__", title).replace("__DESC__", desc)
-    components.html(html_code, height=225)
 
 
 # ==========================================
@@ -2333,6 +1852,547 @@ def analyze_url_comprehensive(raw_url: str, comment: str = "", image_info: dict 
 
 
 init_db()
+
+# ==========================================
+# 🧠 Session State 與語系／字體自動偵測初始化
+# ==========================================
+if "user_id" not in st.session_state:
+    st.session_state.user_id = f"Student-{random.randint(10000, 99999)}"
+if "user_points" not in st.session_state:
+    st.session_state.user_points = 0
+if "completed_units" not in st.session_state:
+    st.session_state.completed_units = []
+if "current_unit_idx" not in st.session_state:
+    st.session_state.current_unit_idx = 0
+if "just_passed_unit" not in st.session_state:
+    st.session_state.just_passed_unit = None
+if "last_url_analysis" not in st.session_state:
+    st.session_state.last_url_analysis = None
+if "cookie_count" not in st.session_state:
+    st.session_state.cookie_count = 0
+if "latest_cookie" not in st.session_state:
+    st.session_state.latest_cookie = None
+if "cookie_history" not in st.session_state:
+    st.session_state.cookie_history = []
+if "play_draw_anim" not in st.session_state:
+    st.session_state.play_draw_anim = False
+if "redeemed_certs" not in st.session_state:
+    st.session_state.redeemed_certs = {}
+if "lang_mode" not in st.session_state:
+    st.session_state.lang_mode = "自動 (Auto)"
+if "font_mode" not in st.session_state:
+    st.session_state.font_mode = "自動 (Auto)"
+
+browser_lang = ""
+try:
+    headers = getattr(st.context, "headers", None) or {}
+    browser_lang = (headers.get("Accept-Language") or "").lower()
+except Exception:
+    browser_lang = ""
+
+if st.session_state.lang_mode == "繁體中文":
+    active_lang = "zh-TW"
+elif st.session_state.lang_mode == "English":
+    active_lang = "en"
+elif st.session_state.lang_mode == "日本語":
+    active_lang = "ja"
+else:
+    if "ja" in browser_lang:
+        active_lang = "ja"
+    elif "en" in browser_lang and "zh" not in browser_lang:
+        active_lang = "en"
+    else:
+        active_lang = "zh-TW"
+
+if st.session_state.font_mode == "標準 (17px)":
+    base_px = 17
+elif st.session_state.font_mode == "大字 (20px)":
+    base_px = 20
+elif st.session_state.font_mode == "特大字 (23px)":
+    base_px = 23
+else:
+    base_px = 18
+
+t = I18N.get(active_lang, I18N["zh-TW"])
+
+
+def render_quiz_win_effect(stage_num: int, unit_title: str, praise_msg: str):
+    s_num = html.escape(str(stage_num))
+    u_title = html.escape(unit_title)
+    praise = html.escape(praise_msg)
+
+    html_code = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8">
+    <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { margin: 0; padding: 8px 4px; background: transparent; color: #fff; overflow: hidden; }
+
+        @keyframes winBounce {
+            0% { opacity: 0; transform: scale(0.6) translateY(16px); }
+            55% { opacity: 1; transform: scale(1.04) translateY(-3px); }
+            80% { transform: scale(0.99) translateY(0px); }
+            100% { opacity: 1; transform: scale(1) translateY(0px); }
+        }
+        @keyframes haloExpand {
+            0% { transform: scale(0.94); opacity: 0.9; }
+            100% { transform: scale(1.22); opacity: 0; }
+        }
+        @keyframes trophyBob {
+            0%, 100% { transform: translateY(0px) rotate(-4deg); }
+            50% { transform: translateY(-6px) rotate(5deg); }
+        }
+        .win-wrap { position: relative; animation: winBounce 0.6s cubic-bezier(0.22, 1.3, 0.36, 1) forwards; }
+        .win-halo {
+            position: absolute; inset: -5px; border-radius: 24px;
+            border: 3px solid rgba(52, 211, 153, 0.85);
+            animation: haloExpand 0.95s ease-out forwards; pointer-events: none;
+        }
+        .win-card {
+            background: linear-gradient(135deg, #065f46 0%, #059669 55%, #0d9488 100%);
+            border: 2px solid rgba(167, 243, 208, 0.7); border-radius: 22px;
+            padding: 18px 22px; box-shadow: 0 12px 30px rgba(16, 185, 129, 0.38);
+        }
+        .win-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+        .win-pill { background: rgba(0, 0, 0, 0.25); padding: 4px 13px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #ecfdf5; }
+        .coin-pill {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #1e293b;
+            padding: 4px 14px; border-radius: 999px; font-size: 14.5px; font-weight: 800;
+            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.45);
+        }
+        .win-body { display: flex; align-items: center; gap: 14px; }
+        .trophy { font-size: 40px; line-height: 1; animation: trophyBob 1.5s ease-in-out infinite; }
+        .win-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+        .win-sub { font-size: 15.5px; color: #ecfdf5; line-height: 1.5; }
+    </style>
+    </head>
+    <body>
+        <div class="win-wrap">
+            <div class="win-halo"></div>
+            <div class="win-card">
+                <div class="win-top">
+                    <span class="win-pill">🛡️ #__S_NUM__ · __U_TITLE__</span>
+                    <span class="coin-pill">⭐ +50 Coins</span>
+                </div>
+                <div class="win-body">
+                    <div class="trophy">🏆</div>
+                    <div>
+                        <div class="win-title">STAGE CLEARED!</div>
+                        <div class="win-sub">__PRAISE__</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+    </html>
+    """.replace("__S_NUM__", s_num).replace("__U_TITLE__", u_title).replace("__PRAISE__", praise)
+    components.html(html_code, height=165)
+
+
+def trigger_full_screen_heartbeat_draw(draw_seq: int, card: dict):
+    overlay_id = f"lucky-heartbeat-overlay-{draw_seq}"
+    style_id = f"lucky-heartbeat-style-{draw_seq}"
+
+    tier = html.escape(card["tier"])
+    buff = html.escape(card["buff"])
+    title = html.escape(card["title"])
+    desc = html.escape(card["desc"])
+    icon = html.escape(card["icon"])
+    grad = card["grad"]
+    glow = card["glow"]
+
+    html_code = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8">
+    <style>
+        html, body { margin: 0; padding: 0; width: 0; height: 0; overflow: visible; background: transparent; }
+    </style>
+    </head>
+    <body>
+        <script>
+            (function() {
+                const doc = window.parent.document;
+                const overlayId = "__OVERLAY_ID__";
+                const styleId = "__STYLE_ID__";
+                const oldOverlay = doc.getElementById(overlayId);
+                const oldStyle = doc.getElementById(styleId);
+                if (oldOverlay) oldOverlay.remove();
+                if (oldStyle) oldStyle.remove();
+
+                const style = doc.createElement("style");
+                style.id = styleId;
+                style.textContent = `
+                    @keyframes hbPulse {
+                        0%, 100% { box-shadow: inset 0 0 85px rgba(244, 63, 94, 0.35), inset 0 0 160px rgba(245, 158, 11, 0.18); }
+                        50% { box-shadow: inset 0 0 135px rgba(244, 63, 94, 0.72), inset 0 0 240px rgba(251, 191, 36, 0.34); }
+                    }
+                    @keyframes hbShake {
+                        0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }
+                        20% { transform: translateX(-14px) rotate(-18deg) scale(1.1); }
+                        40% { transform: translateX(14px) rotate(18deg) scale(1.16); }
+                        60% { transform: translateX(-12px) rotate(-15deg) scale(1.22); }
+                        80% { transform: translateX(12px) rotate(15deg) scale(1.28); }
+                    }
+                    @keyframes hbPing {
+                        0% { transform: scale(0.55); opacity: 0.95; }
+                        100% { transform: scale(2.8); opacity: 0; }
+                    }
+                    @keyframes hbTextBlink {
+                        0%, 100% { opacity: 1; transform: scale(1); }
+                        50% { opacity: 0.72; transform: scale(1.04); }
+                    }
+                    @keyframes revealPop {
+                        0% { opacity: 0; transform: scale(0.55) translateY(30px); }
+                        60% { opacity: 1; transform: scale(1.04) translateY(-6px); }
+                        100% { opacity: 1; transform: scale(1) translateY(0); }
+                    }
+                    @keyframes shineSweepFull {
+                        0% { left: -120%; }
+                        60%, 100% { left: 165%; }
+                    }
+                    @keyframes floatIconBig {
+                        0%, 100% { transform: translateY(0px) scale(1); }
+                        50% { transform: translateY(-8px) scale(1.08); }
+                    }
+                    #__OVERLAY_ID__ {
+                        position: fixed; inset: 0; z-index: 999999;
+                        background: radial-gradient(circle at center, rgba(30, 27, 75, 0.90) 0%, rgba(9, 13, 28, 0.97) 100%);
+                        backdrop-filter: blur(8px);
+                        display: flex; flex-direction: column; align-items: center; justify-content: center;
+                        padding: 24px; animation: hbPulse 0.48s ease-in-out 4;
+                        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                    }
+                    #__OVERLAY_ID__ .phase-wait {
+                        display: flex; flex-direction: column; align-items: center; justify-content: center;
+                        gap: 18px; position: relative;
+                    }
+                    #__OVERLAY_ID__ .hb-ring {
+                        position: absolute; width: 160px; height: 160px; border-radius: 50%;
+                        border: 3px solid rgba(251, 191, 36, 0.75); animation: hbPing 0.65s ease-out infinite;
+                    }
+                    #__OVERLAY_ID__ .hb-cookie {
+                        position: relative; font-size: 108px;
+                        filter: drop-shadow(0 0 28px rgba(244, 63, 94, 0.75)) drop-shadow(0 0 42px rgba(251, 191, 36, 0.6));
+                        animation: hbShake 0.24s ease-in-out infinite; z-index: 2;
+                    }
+                    #__OVERLAY_ID__ .hb-label {
+                        position: relative; z-index: 2; font-size: 26px; font-weight: 900; color: #fef08a;
+                        letter-spacing: 2px; text-shadow: 0 0 18px rgba(244, 63, 94, 0.9);
+                        animation: hbTextBlink 0.36s ease-in-out infinite; text-align: center;
+                    }
+                    #__OVERLAY_ID__ .hb-sub {
+                        position: relative; z-index: 2; font-size: 17px; font-weight: 700; color: #fda4af; letter-spacing: 1px;
+                    }
+                    #__OVERLAY_ID__ .phase-result {
+                        display: none; width: min(680px, 94vw); position: relative; overflow: hidden;
+                        background: __GRAD__; border-radius: 28px; padding: 32px 34px;
+                        border: 3px solid rgba(255, 255, 255, 0.65);
+                        box-shadow: 0 20px 60px __GLOW__, 0 0 80px rgba(255, 255, 255, 0.2);
+                        color: #ffffff; animation: revealPop 0.55s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+                    }
+                    #__OVERLAY_ID__ .shine-full {
+                        position: absolute; top: 0; left: -120%; width: 55%; height: 100%;
+                        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.42), transparent);
+                        transform: skewX(-22deg); animation: shineSweepFull 2.2s ease-in-out infinite; pointer-events: none;
+                    }
+                    #__OVERLAY_ID__ .res-top {
+                        display: flex; align-items: center; justify-content: space-between;
+                        flex-wrap: wrap; gap: 10px; margin-bottom: 18px;
+                    }
+                    #__OVERLAY_ID__ .res-tier { background: rgba(0, 0, 0, 0.34); padding: 6px 16px; border-radius: 999px; font-size: 15.5px; font-weight: 800; }
+                    #__OVERLAY_ID__ .res-seq { background: rgba(255, 255, 255, 0.26); padding: 6px 16px; border-radius: 999px; font-size: 15px; font-weight: 800; }
+                    #__OVERLAY_ID__ .res-center {
+                        display: flex; flex-direction: column; align-items: center; text-align: center;
+                        gap: 12px; margin: 12px 0 20px 0;
+                    }
+                    #__OVERLAY_ID__ .res-icon {
+                        font-size: 76px; line-height: 1;
+                        filter: drop-shadow(0 6px 18px rgba(0,0,0,0.35)); animation: floatIconBig 1.8s ease-in-out infinite;
+                    }
+                    #__OVERLAY_ID__ .res-title { font-size: 28px; font-weight: 900; text-shadow: 0 3px 12px rgba(0,0,0,0.3); }
+                    #__OVERLAY_ID__ .res-buff {
+                        font-size: 16.5px; font-weight: 700; background: rgba(0, 0, 0, 0.22);
+                        padding: 5px 16px; border-radius: 999px;
+                    }
+                    #__OVERLAY_ID__ .res-desc {
+                        background: rgba(255, 255, 255, 0.18); padding: 16px 20px; border-radius: 16px;
+                        font-size: 17px; line-height: 1.65; margin-bottom: 22px;
+                    }
+                    #__OVERLAY_ID__ .res-close-btn {
+                        display: block; width: 100%; padding: 14px 20px; border-radius: 999px;
+                        border: 2px solid rgba(255,255,255,0.75); background: rgba(15, 23, 42, 0.85);
+                        color: #ffffff; font-size: 18px; font-weight: 800; cursor: pointer;
+                        transition: transform 0.2s ease, background 0.2s ease;
+                    }
+                    #__OVERLAY_ID__ .res-close-btn:hover { transform: scale(1.02); background: rgba(15, 23, 42, 1); }
+                `;
+                doc.head.appendChild(style);
+
+                const overlay = doc.createElement("div");
+                overlay.id = overlayId;
+                overlay.innerHTML = `
+                    <div class="phase-wait" id="wait-__OVERLAY_ID__">
+                        <div class="hb-ring"></div>
+                        <div class="hb-cookie">🥠</div>
+                        <div class="hb-label">⚡ LUCKY COOKIE DRAW...</div>
+                        <div class="hb-sub">+30 Coins</div>
+                    </div>
+                    <div class="phase-result" id="res-__OVERLAY_ID__">
+                        <div class="shine-full"></div>
+                        <div class="res-top">
+                            <span class="res-tier">__TIER__</span>
+                            <span class="res-seq">#__DRAW_SEQ__ ｜ +30 Coins</span>
+                        </div>
+                        <div class="res-center">
+                            <div class="res-icon">__ICON__</div>
+                            <div class="res-title">__TITLE__</div>
+                            <div class="res-buff">__BUFF__</div>
+                        </div>
+                        <div class="res-desc">__DESC__</div>
+                        <button class="res-close-btn" id="close-__OVERLAY_ID__">✨ OK</button>
+                    </div>
+                `;
+                doc.body.appendChild(overlay);
+
+                setTimeout(() => {
+                    const waitEl = doc.getElementById("wait-__OVERLAY_ID__");
+                    const resEl = doc.getElementById("res-__OVERLAY_ID__");
+                    if (waitEl) waitEl.style.display = "none";
+                    if (resEl) resEl.style.display = "block";
+                    overlay.style.animation = "none";
+                }, 1600);
+
+                const closeOverlay = () => {
+                    const el = doc.getElementById(overlayId);
+                    const st = doc.getElementById(styleId);
+                    if (el) el.remove();
+                    if (st) st.remove();
+                };
+                overlay.querySelector("#close-__OVERLAY_ID__").addEventListener("click", closeOverlay);
+                overlay.addEventListener("click", (e) => {
+                    if (e.target === overlay && doc.getElementById("res-__OVERLAY_ID__").style.display === "block") {
+                        closeOverlay();
+                    }
+                });
+            })();
+        </script>
+    </body>
+    </html>
+    """.replace("__OVERLAY_ID__", overlay_id).replace("__STYLE_ID__", style_id).replace("__GRAD__", grad).replace("__GLOW__", glow).replace("__TIER__", tier).replace("__BUFF__", buff).replace("__DRAW_SEQ__", str(draw_seq)).replace("__ICON__", icon).replace("__TITLE__", title).replace("__DESC__", desc)
+
+    components.html(html_code, height=0, width=0)
+
+
+def render_cookie_result_card(card: dict, draw_seq: int, label_prefix: str = "🎉"):
+    tier = html.escape(card["tier"])
+    buff = html.escape(card["buff"])
+    title = html.escape(card["title"])
+    desc = html.escape(card["desc"])
+    icon = html.escape(card["icon"])
+    prefix = html.escape(label_prefix)
+    grad = card["grad"]
+    glow = card["glow"]
+
+    html_code = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8">
+    <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { margin: 0; padding: 6px 4px; background: transparent; color: #fff; overflow: hidden; }
+
+        @keyframes settleIn { 0% { opacity: 0; transform: translateY(22px) scale(0.96); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes shineSweep { 0% { left: -120%; } 55%, 100% { left: 165%; } }
+        @keyframes floatIcon { 0%, 100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-5px) scale(1.08); } }
+
+        .card {
+            position: relative; overflow: hidden; background: __GRAD__; border-radius: 22px;
+            padding: 20px 24px; border: 2px solid rgba(255,255,255,0.45);
+            box-shadow: 0 12px 30px __GLOW__; animation: settleIn 0.45s ease-out forwards;
+        }
+        .shine {
+            position: absolute; top: 0; left: -120%; width: 55%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.38), transparent);
+            transform: skewX(-22deg); animation: shineSweep 2.5s ease-in-out infinite; pointer-events: none;
+        }
+        .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .badge { background: rgba(0, 0, 0, 0.32); padding: 5px 14px; border-radius: 999px; font-size: 14.5px; font-weight: 700; }
+        .crack-tag { background: rgba(255, 255, 255, 0.24); padding: 4px 13px; border-radius: 999px; font-size: 13.5px; font-weight: 700; }
+        .main-line { display: flex; align-items: center; gap: 14px; margin: 8px 0 12px 0; }
+        .big-icon { font-size: 44px; line-height: 1; animation: floatIcon 1.8s ease-in-out infinite; }
+        .title { font-size: 21px; font-weight: 800; text-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+        .desc { background: rgba(255, 255, 255, 0.16); padding: 12px 16px; border-radius: 14px; font-size: 15.5px; line-height: 1.6; }
+    </style>
+    </head>
+    <body>
+        <div class="card">
+            <div class="shine"></div>
+            <div class="top-row">
+                <span class="badge">__TIER__ ｜ __BUFF__</span>
+                <span class="crack-tag">__PREFIX__ #__DRAW_SEQ__</span>
+            </div>
+            <div class="main-line">
+                <div class="big-icon">__ICON__</div>
+                <div class="title">__TITLE__</div>
+            </div>
+            <div class="desc">__DESC__</div>
+        </div>
+    </body>
+    </html>
+    """.replace("__GRAD__", grad).replace("__GLOW__", glow).replace("__TIER__", tier).replace("__BUFF__", buff).replace("__PREFIX__", prefix).replace("__DRAW_SEQ__", str(draw_seq)).replace("__ICON__", icon).replace("__TITLE__", title).replace("__DESC__", desc)
+    components.html(html_code, height=225)
+
+
+# ==========================================
+# 🎨 全域 CSS 視覺設計
+# ==========================================
+st.markdown("""
+<style>
+    :root {
+        --base-font-size: __BASE_PX__px;
+    }
+
+    .stApp {
+        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+        color: #f8fafc;
+        font-size: var(--base-font-size) !important;
+    }
+
+    p, li, label, .stMarkdown, .stText, div[data-testid="stMarkdownContainer"] p, div[data-testid="stMarkdownContainer"] li {
+        font-size: var(--base-font-size) !important;
+        line-height: 1.72 !important;
+        overflow-wrap: break-word !important;
+    }
+
+    h1 { font-size: calc(var(--base-font-size) * 1.35) !important; }
+    h2, .stHeading h2 { font-size: calc(var(--base-font-size) * 1.12) !important; }
+    h3, .stHeading h3 { font-size: calc(var(--base-font-size) * 0.92) !important; }
+
+    section[data-testid="stSidebar"] * { font-size: calc(var(--base-font-size) * 0.95) !important; }
+    section[data-testid="stSidebar"] .stMarkdown h1,
+    section[data-testid="stSidebar"] .stMarkdown h2,
+    section[data-testid="stSidebar"] .stMarkdown h3 { font-size: calc(var(--base-font-size) * 0.9) !important; }
+
+    input, textarea, div[data-baseweb="select"] > div {
+        border-radius: 14px !important;
+        font-size: var(--base-font-size) !important;
+    }
+
+    div[data-testid="stAlert"] {
+        border-radius: 18px !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+        transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+        overflow-wrap: break-word !important;
+    }
+    div[data-testid="stAlert"]:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px rgba(99, 102, 241, 0.25) !important;
+    }
+
+    .stButton > button, div[data-testid="stFormSubmitButton"] > button, div[data-testid="stDownloadButton"] > button {
+        background: linear-gradient(90deg, #6366f1 0%, #ec4899 100%) !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 999px !important;
+        padding: 0.65rem 1.35rem !important;
+        font-size: calc(var(--base-font-size) * 0.95) !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.4px !important;
+        box-shadow: 0 6px 20px rgba(236, 72, 153, 0.35) !important;
+        transition: all 0.25s ease !important;
+    }
+    .stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover, div[data-testid="stDownloadButton"] > button:hover {
+        transform: scale(1.03) translateY(-2px) !important;
+        box-shadow: 0 10px 26px rgba(99, 102, 241, 0.55) !important;
+    }
+
+    div[data-testid="stForm"] {
+        border-radius: 22px !important;
+        border: 1px solid rgba(148, 163, 184, 0.2) !important;
+        background: rgba(30, 41, 59, 0.65) !important;
+        backdrop-filter: blur(10px);
+        padding: 1.6rem !important;
+    }
+
+    section[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #111827 0%, #1e1b4b 100%) !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-banner {
+        background: linear-gradient(120deg, #312e81 0%, #6d28d9 50%, #be185d 100%);
+        padding: 26px 32px;
+        border-radius: 24px;
+        box-shadow: 0 14px 36px rgba(109, 40, 217, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        margin-bottom: 20px;
+    }
+    .hero-title {
+        font-size: calc(var(--base-font-size) * 1.32);
+        font-weight: 800;
+        color: #ffffff;
+        margin: 0 0 8px 0;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    .hero-sub {
+        font-size: calc(var(--base-font-size) * 0.72);
+        color: #e0e7ff;
+        margin: 0 0 14px 0;
+    }
+    .hero-tag {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(6px);
+        padding: 7px 15px;
+        border-radius: 999px;
+        font-size: calc(var(--base-font-size) * 0.62);
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .stat-card {
+        background: rgba(30, 41, 59, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 20px;
+        padding: 20px 24px;
+        text-align: center;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        transition: transform 0.25s ease;
+    }
+    .stat-card:hover { transform: translateY(-4px); }
+    .stat-label { font-size: calc(var(--base-font-size) * 0.65); color: #cbd5e1; margin-bottom: 8px; }
+    .stat-value { font-size: calc(var(--base-font-size) * 0.95); font-weight: 800; color: #ffffff; }
+
+    .stage-header-card {
+        background: linear-gradient(135deg, rgba(49, 46, 129, 0.85) 0%, rgba(30, 41, 59, 0.9) 100%);
+        border: 1px solid rgba(129, 140, 248, 0.45);
+        border-radius: 20px;
+        padding: 18px 22px;
+        margin: 14px 0 18px 0;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .stage-badge {
+        display: inline-block;
+        background: rgba(99, 102, 241, 0.35);
+        border: 1px solid rgba(165, 180, 252, 0.45);
+        color: #e0e7ff;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+    .stage-title { font-size: 1.38rem; font-weight: 800; color: #ffffff; margin-bottom: 6px; }
+    .stage-desc { font-size: 1.05rem; color: #cbd5e1; line-height: 1.65; }
+</style>
+""".replace("__BASE_PX__", str(base_px)), unsafe_allow_html=True)
+
 
 # ==========================================
 # ⚙️ 右上角個人化設定列
