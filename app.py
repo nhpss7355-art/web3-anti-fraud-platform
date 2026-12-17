@@ -29,12 +29,14 @@ DB_PATH = "anti_scam.db"
 UPLOAD_DIR = "uploads"
 CERT_DIR = "certificates"
 ASSET_DIR = "assets"
+FONT_CACHE_DIR = ".font_cache"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 os.makedirs(CERT_DIR, exist_ok=True)
 os.makedirs(ASSET_DIR, exist_ok=True)
+os.makedirs(FONT_CACHE_DIR, exist_ok=True)
 
 # ==========================================
-# 🌐 完整多語系字典（涵蓋標題、總覽、10關短影音、測驗、證照中心、團隊分工）
+# 🌐 完整多語系字典
 # ==========================================
 I18N = {
     "zh-TW": {
@@ -109,7 +111,7 @@ I18N = {
         "cookie_pool_body": (
             "* **每日抽卡額度**：每位訪客每日限開 **3 次** 盲盒，每次必得 **+30 Coins** 學習積分。\n"
             "* **兩段式全螢幕開獎**：先全螢幕心跳脈動震動，接著在同一個全螢幕直接滿版彈出抽中卡片，點「收下卡片」回到頁面並保留下方紀錄。\n"
-            "* **卡片陣容**：涵蓋 SSR 金卡、SR 翡翠卡、R 星耀卡與防詐特別警戒卡。"
+            "* **卡片陣容**：涵蓋 SSR 金卡、SR 翡翠卡與 R 星耀卡防詐增益卡。"
         ),
         "cert_header": "🎓 積分兌換階級成就證照中心",
         "cert_desc_top": "您目前擁有 **{pts} Coins**！可輸入想印在證照上的姓名或暱稱，兌換四個不同階級的防詐成就證書，並直接下載高畫質 PNG 證照圖檔保存。",
@@ -202,7 +204,7 @@ I18N = {
         "cookie_pool_body": (
             "* **Daily Limit**: Up to **3 draws** per visitor per day, **+30 Coins** per draw.\n"
             "* **Two-Stage Full-Screen Reveal**: Heartbeat wait first, then full-screen card pop-up in the same overlay.\n"
-            "* **Card Tiers**: SSR Gold, SR Emerald, R Starlight & Scam Alert cards."
+            "* **Card Tiers**: SSR Gold, SR Emerald & R Starlight defense cards."
         ),
         "cert_header": "🎓 Tiered Anti-Scam Certificate Center",
         "cert_desc_top": "You currently have **{pts} Coins**! Enter the name to print on your certificate, redeem any of the 4 tiers, and download a high-resolution PNG certificate.",
@@ -295,7 +297,7 @@ I18N = {
         "cookie_pool_body": (
             "* **1日の上限**：1日 **3回** まで開封可能、毎回 **+30 Coins** 獲得。\n"
             "* **2段階フルスクリーン演出**：鼓動待機から同じ全画面のまま当選カードへ切替。\n"
-            "* **カード種類**：SSRゴールド、SRエメラルド、Rスターライト、警戒カード。"
+            "* **カード種類**：SSRゴールド、SRエメラルド、Rスターライトの防御カード。"
         ),
         "cert_header": "🎓 コイン交換・段階別認定証センター",
         "cert_desc_top": "現在の所持コイン：**{pts} Coins**！認定証に表示する名前を入力し、4段階の認定証から選んで高画質 PNG をダウンロードできます。",
@@ -317,6 +319,104 @@ I18N = {
         ),
     }
 }
+
+# ==========================================
+# 🥠 幸運餅乾多語系獎池
+# ==========================================
+FORTUNE_CARDS = [
+    {
+        "tier": "SSR ★★★★★",
+        "icon": "🌟",
+        "grad": "linear-gradient(135deg, #b45309 0%, #f59e0b 55%, #ea580c 100%)",
+        "glow": "rgba(245, 158, 11, 0.55)",
+        "title": {
+            "zh-TW": "【SSR】防詐護盾 +100%",
+            "en": "【SSR】Shield +100%",
+            "ja": "【SSR】詐欺ガード +100%"
+        },
+        "buff": {
+            "zh-TW": "增益：+30 Coins",
+            "en": "Buff: +30 Coins",
+            "ja": "効果：+30 Coins"
+        },
+        "desc": {
+            "zh-TW": "穩賺不賠、內線飆股與假空投都別輕信，先查證再行動！",
+            "en": "Stay sharp against guaranteed-profit & fake airdrop traps!",
+            "ja": "「絶対儲かる」や偽エアドロップに惑わされず、まず確認しましょう！"
+        }
+    },
+    {
+        "tier": "SR ★★★★☆",
+        "icon": "🍀",
+        "grad": "linear-gradient(135deg, #065f46 0%, #10b981 55%, #0d9488 100%)",
+        "glow": "rgba(16, 185, 129, 0.5)",
+        "title": {
+            "zh-TW": "【SR】空投雷達 +85%",
+            "en": "【SR】Airdrop Radar +85%",
+            "ja": "【SR】エアドロップレーダー +85%"
+        },
+        "buff": {
+            "zh-TW": "增益：+30 Coins",
+            "en": "Buff: +30 Coins",
+            "ja": "効果：+30 Coins"
+        },
+        "desc": {
+            "zh-TW": "陌生私訊送空投先懷疑，回官方公告管道核對後再連接錢包！",
+            "en": "Always verify official channels before connecting a wallet!",
+            "ja": "見知らぬDMの案内はすぐ開かず、公式告知で確認してから操作しましょう！"
+        }
+    },
+    {
+        "tier": "SR ★★★★☆",
+        "icon": "🎯",
+        "grad": "linear-gradient(135deg, #047857 0%, #34d399 55%, #059669 100%)",
+        "glow": "rgba(52, 211, 153, 0.5)",
+        "title": {
+            "zh-TW": "【SR】離線金鑰守護 +90%",
+            "en": "【SR】Offline Key Guard +90%",
+            "ja": "【SR】オフライン鍵ガード +90%"
+        },
+        "buff": {
+            "zh-TW": "增益：+30 Coins",
+            "en": "Buff: +30 Coins",
+            "ja": "効果：+30 Coins"
+        },
+        "desc": {
+            "zh-TW": "助記詞與私鑰絕對不上雲端、不拍照存相簿、不交給任何人！",
+            "en": "Keep seed phrases offline and never in cloud photo rolls!",
+            "ja": "シードフレーズや秘密鍵はクラウドや写真に保存せず、安全に管理しましょう！"
+        }
+    },
+    {
+        "tier": "R ★★★☆☆",
+        "icon": "💡",
+        "grad": "linear-gradient(135deg, #3730a3 0%, #6366f1 55%, #8b5cf6 100%)",
+        "glow": "rgba(99, 102, 241, 0.5)",
+        "title": {
+            "zh-TW": "【R】授權額度檢查 +70%",
+            "en": "【R】Approval Check +70%",
+            "ja": "【R】承認上限チェック +70%"
+        },
+        "buff": {
+            "zh-TW": "增益：+30 Coins",
+            "en": "Buff: +30 Coins",
+            "ja": "効果：+30 Coins"
+        },
+        "desc": {
+            "zh-TW": "簽署交易或代幣授權前看清楚額度，避免隨便開啟無限授權！",
+            "en": "Check token approval limits carefully before signing!",
+            "ja": "署名や承認の前に利用上限を確認し、安易な無制限許可を避けましょう！"
+        }
+    }
+]
+
+
+def get_card_field(card: dict, field: str, lang: str) -> str:
+    val = card.get(field, "")
+    if isinstance(val, dict):
+        return val.get(lang) or val.get("zh-TW") or next(iter(val.values()), "")
+    return str(val)
+
 
 # ==========================================
 # 🎬 10 關多語系短影音教材＋隨堂測驗題庫
@@ -896,7 +996,6 @@ UNITS_DATA = [
 
 
 def render_unit_mini_video_player(unit: dict, stage_num: int, lang: str):
-    """每題專屬、零外部套件依賴、自動循環播放的簡單易懂防詐短片播放器（支援多語系）。"""
     player_id = f"mini-video-{unit['key']}"
     badge_icon = html.escape(unit["badge_icon"])
     short_lbl = html.escape(unit["short_label"].get(lang, unit["short_label"]["zh-TW"]))
@@ -1122,7 +1221,7 @@ def render_unit_mini_video_player(unit: dict, stage_num: int, lang: str):
 
 
 # ==========================================
-# 🎓 4 階成就證照中心（整合階級底圖＋動態疊印姓名／編號／日期）
+# 🎓 4 階成就證照中心（套用四張專屬底圖＋疊印獲證學員與編號）
 # ==========================================
 CERTIFICATES_CATALOG = [
     {
@@ -1142,7 +1241,7 @@ CERTIFICATES_CATALOG = [
         },
         "accent": (29, 78, 216),
         "gold": (180, 83, 9),
-        "paper_top": (255, 251, 235),
+        "paper_top": (252, 249, 240),
         "paper_bot": (254, 243, 199),
     },
     {
@@ -1162,7 +1261,7 @@ CERTIFICATES_CATALOG = [
         },
         "accent": (4, 120, 87),
         "gold": (180, 83, 9),
-        "paper_top": (240, 253, 250),
+        "paper_top": (244, 247, 246),
         "paper_bot": (209, 250, 229),
     },
     {
@@ -1182,7 +1281,7 @@ CERTIFICATES_CATALOG = [
         },
         "accent": (157, 23, 77),
         "gold": (180, 83, 9),
-        "paper_top": (253, 242, 248),
+        "paper_top": (252, 249, 240),
         "paper_bot": (252, 231, 243),
     },
     {
@@ -1202,30 +1301,60 @@ CERTIFICATES_CATALOG = [
         },
         "accent": (124, 45, 18),
         "gold": (202, 138, 4),
-        "paper_top": (255, 251, 235),
+        "paper_top": (252, 249, 240),
         "paper_bot": (253, 230, 138),
     }
 ]
 
 
-def load_font(size: int, bold: bool = False):
-    if not HAS_PIL:
-        return None
+def ensure_cjk_font_path(bold: bool = False) -> str | None:
+    """尋找或快取支援繁體中文／日文／英數的 TTF 字型檔，避免 Linux 出現方框亂碼。"""
     candidates = [
         "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc" if bold else "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
         "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc" if bold else "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSansTC-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoSansTC-Regular.ttf",
         "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/arphic/uming.ttc",
         "C:/Windows/Fonts/msjhbd.ttc" if bold else "C:/Windows/Fonts/msjh.ttc",
-        "C:/Windows/Fonts/arialbd.ttf" if bold else "C:/Windows/Fonts/arial.ttf",
+        "C:/Windows/Fonts/mingliu.ttc",
         "/System/Library/Fonts/PingFang.ttc",
+        "/System/Library/Fonts/STHeiti Light.ttc",
     ]
     for path in candidates:
         if os.path.exists(path):
-            try:
-                return ImageFont.truetype(path, size=size)
-            except Exception:
-                continue
+            return path
+
+    cached_path = os.path.join(FONT_CACHE_DIR, "NotoSansTC-Bold.ttf" if bold else "NotoSansTC-Regular.ttf")
+    if os.path.exists(cached_path) and os.path.getsize(cached_path) > 50000:
+        return cached_path
+
+    font_urls = [
+        "https://github.com/google/fonts/raw/main/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf",
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf",
+    ]
+    for url in font_urls:
+        try:
+            req = Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urlopen(req, timeout=8) as resp:
+                data = resp.read()
+                if len(data) > 50000:
+                    with open(cached_path, "wb") as f:
+                        f.write(data)
+                    return cached_path
+        except Exception:
+            continue
+    return None
+
+
+def load_font(size: int, bold: bool = False):
+    if not HAS_PIL:
+        return None
+    font_path = ensure_cjk_font_path(bold=bold)
+    if font_path:
+        try:
+            return ImageFont.truetype(font_path, size=size)
+        except Exception:
+            pass
     try:
         return ImageFont.load_default(size=size)
     except TypeError:
@@ -1248,55 +1377,91 @@ def wrap_text_lines(draw, text: str, font, max_width: int) -> list[str]:
     return lines
 
 
-def build_certificate_png(cert: dict, holder_name: str, visitor_id: str, cert_code: str, issued_at: str) -> bytes | None:
+def build_certificate_png(
+    cert: dict,
+    holder_name: str,
+    visitor_id: str,
+    cert_code: str,
+    issued_at: str
+) -> bytes | None:
     if not HAS_PIL:
         return None
 
+    # 1. 優先使用四張專屬證照底圖，疊印獲證學員徽章條並更新底部編號與簽發日期
     asset_path = os.path.join(ASSET_DIR, cert.get("asset_file", ""))
     if os.path.exists(asset_path):
         try:
-            base_img = Image.open(asset_path).convert("RGB")
-            W, H = base_img.size
-            draw = ImageDraw.Draw(base_img)
+            img = Image.open(asset_path).convert("RGB")
+            W, H = img.size
+            draw = ImageDraw.Draw(img)
 
-            f_holder = load_font(max(32, int(H * 0.044)), bold=True)
-            f_meta = load_font(max(20, int(H * 0.025)), bold=True)
+            f_holder = load_font(max(30, int(H * 0.036)), bold=True)
+            f_sub = load_font(max(18, int(H * 0.020)), bold=True)
 
-            banner_y1 = int(H * 0.62)
-            banner_y2 = int(H * 0.72)
+            holder_text = f"獲證學員：{holder_name}（{visitor_id}）"
+            bbox = draw.textbbox((0, 0), holder_text, font=f_holder)
+            tw = bbox[2] - bbox[0]
+            th = bbox[3] - bbox[1]
+
+            pad_x = int(W * 0.03)
+            pad_y = int(H * 0.014)
+            box_w = min(int(W * 0.68), tw + pad_x * 2)
+            box_h = th + pad_y * 2
+            bx1 = (W - box_w) // 2
+            by1 = int(H * 0.545)
+            bx2 = bx1 + box_w
+            by2 = by1 + box_h
+
             draw.rounded_rectangle(
-                [int(W * 0.16), banner_y1, int(W * 0.84), banner_y2],
+                [bx1, by1, bx2, by2],
                 radius=16,
-                fill=(255, 255, 255),
+                fill=(255, 253, 247),
                 outline=cert["gold"],
-                width=3
+                width=max(3, int(H * 0.003))
             )
-            holder_txt = f"{holder_name} ({visitor_id})"
-            h_lines = wrap_text_lines(draw, holder_txt, f_holder, int(W * 0.62))
-            draw.text((int(W * 0.19), banner_y1 + int((banner_y2 - banner_y1) * 0.22)), h_lines[0], font=f_holder, fill=(15, 23, 42))
 
-            foot_y1 = int(H * 0.84)
-            foot_y2 = int(H * 0.90)
-            draw.rounded_rectangle(
-                [int(W * 0.24), foot_y1, int(W * 0.76), foot_y2],
-                radius=12,
-                fill=(255, 251, 235),
-                outline=cert["gold"],
-                width=2
-            )
+            cur_font = f_holder
+            while (
+                draw.textbbox((0, 0), holder_text, font=cur_font)[2]
+                - draw.textbbox((0, 0), holder_text, font=cur_font)[0]
+            ) > box_w - 36 and cur_font.size > 20:
+                cur_font = load_font(cur_font.size - 2, bold=True)
+
+            nb = draw.textbbox((0, 0), holder_text, font=cur_font)
+            ntw = nb[2] - nb[0]
+            nth = nb[3] - nb[1]
             draw.text(
-                (int(W * 0.26), foot_y1 + 10),
-                f"證書編號：{cert_code}   |   簽發日期：{issued_at}",
-                font=f_meta,
+                (bx1 + (box_w - ntw) // 2, by1 + (box_h - nth) // 2 - 2),
+                holder_text,
+                font=cur_font,
                 fill=(15, 23, 42)
             )
 
+            bottom_bg = cert.get("paper_top", (252, 249, 240))
+            foot_y1 = int(H * 0.882)
+            foot_y2 = int(H * 0.936)
+            draw.rectangle([int(W * 0.16), foot_y1, int(W * 0.84), foot_y2], fill=bottom_bg)
+
+            roc_year = datetime.now().year - 1911
+            date_str = f"中華民國 {roc_year} 年（{issued_at}）"
+            foot_text = f"證書編號：{cert_code}  ｜  簽發日期：{date_str}"
+            fb = draw.textbbox((0, 0), foot_text, font=f_sub)
+            ftw = fb[2] - fb[0]
+            fth = fb[3] - fb[1]
+            draw.text(
+                ((W - ftw) // 2, foot_y1 + (foot_y2 - foot_y1 - fth) // 2),
+                foot_text,
+                font=f_sub,
+                fill=(30, 41, 59)
+            )
+
             buf = io.BytesIO()
-            base_img.save(buf, format="PNG")
+            img.save(buf, format="PNG")
             return buf.getvalue()
         except Exception:
             pass
 
+    # 2. 尚未放底圖時的備援證照畫布
     W, H = 1400, 960
     img = Image.new("RGB", (W, H), cert["paper_top"])
     draw = ImageDraw.Draw(img)
@@ -1312,25 +1477,25 @@ def build_certificate_png(cert: dict, holder_name: str, visitor_id: str, cert_co
     draw.rounded_rectangle([32, 32, W - 32, H - 32], radius=26, outline=cert["accent"], width=7)
     draw.rounded_rectangle([52, 52, W - 52, H - 52], radius=20, outline=cert["gold"], width=3)
 
-    f_top = load_font(22, bold=True)
+    f_top = load_font(24, bold=True)
     f_title = load_font(54, bold=True)
-    f_holder = load_font(48, bold=True)
-    f_desc = load_font(27, bold=False)
+    f_holder = load_font(46, bold=True)
+    f_desc = load_font(28, bold=False)
     f_meta = load_font(24, bold=True)
 
-    draw.text((100, 88), f"元培醫事科技大學 資訊管理系 · {cert['tier_label']}", font=f_top, fill=cert["accent"])
-    draw.text((100, 150), cert["name"]["zh-TW"], font=f_title, fill=cert["accent"])
-    draw.line([(100, 235), (W - 100, 235)], fill=cert["gold"], width=4)
+    draw.text((100, 86), f"元培醫事科技大學 資訊管理系 · {cert['tier_label']}", font=f_top, fill=cert["accent"])
+    draw.text((100, 145), cert["name"]["zh-TW"], font=f_title, fill=cert["accent"])
+    draw.line([(100, 232), (W - 100, 232)], fill=cert["gold"], width=4)
 
-    draw.rounded_rectangle([100, 275, W - 100, 375], radius=16, fill=(255, 255, 255), outline=cert["accent"], width=3)
-    draw.text((130, 298), f"獲證者：{holder_name} ({visitor_id})", font=f_holder, fill=(15, 23, 42))
+    draw.rounded_rectangle([100, 272, W - 100, 372], radius=16, fill=(255, 255, 255), outline=cert["accent"], width=3)
+    draw.text((130, 296), f"獲證學員：{holder_name}（{visitor_id}）", font=f_holder, fill=(15, 23, 42))
 
     y_d = 415
     for dl in wrap_text_lines(draw, cert["desc"]["zh-TW"], f_desc, W - 220):
         draw.text((100, y_d), dl, font=f_desc, fill=(30, 41, 59))
-        y_d += 42
+        y_d += 44
 
-    draw.text((100, H - 180), f"證書編號：{cert_code}   |   兌換門檻：{cert['cost']} Coins   |   簽發日期：{issued_at}", font=f_meta, fill=(15, 23, 42))
+    draw.text((100, H - 175), f"證書編號：{cert_code}   |   兌換門檻：{cert['cost']} Coins   |   簽發日期：{issued_at}", font=f_meta, fill=(15, 23, 42))
 
     buf = io.BytesIO()
     img.save(buf, format="PNG")
@@ -1991,14 +2156,14 @@ def render_quiz_win_effect(stage_num: int, unit_title: str, praise_msg: str):
     components.html(html_code, height=165)
 
 
-def trigger_full_screen_heartbeat_draw(draw_seq: int, card: dict):
+def trigger_full_screen_heartbeat_draw(draw_seq: int, card: dict, lang: str):
     overlay_id = f"lucky-heartbeat-overlay-{draw_seq}"
     style_id = f"lucky-heartbeat-style-{draw_seq}"
 
     tier = html.escape(card["tier"])
-    buff = html.escape(card["buff"])
-    title = html.escape(card["title"])
-    desc = html.escape(card["desc"])
+    buff = html.escape(get_card_field(card, "buff", lang))
+    title = html.escape(get_card_field(card, "title", lang))
+    desc = html.escape(get_card_field(card, "desc", lang))
     icon = html.escape(card["icon"])
     grad = card["grad"]
     glow = card["glow"]
@@ -2138,7 +2303,7 @@ def trigger_full_screen_heartbeat_draw(draw_seq: int, card: dict):
                     <div class="phase-wait" id="wait-__OVERLAY_ID__">
                         <div class="hb-ring"></div>
                         <div class="hb-cookie">🥠</div>
-                        <div class="hb-label">⚡ LUCKY COOKIE DRAW...</div>
+                        <div class="hb-label">⚡ 幸運餅乾開箱中...</div>
                         <div class="hb-sub">+30 Coins</div>
                     </div>
                     <div class="phase-result" id="res-__OVERLAY_ID__">
@@ -2153,7 +2318,7 @@ def trigger_full_screen_heartbeat_draw(draw_seq: int, card: dict):
                             <div class="res-buff">__BUFF__</div>
                         </div>
                         <div class="res-desc">__DESC__</div>
-                        <button class="res-close-btn" id="close-__OVERLAY_ID__">✨ OK</button>
+                        <button class="res-close-btn" id="close-__OVERLAY_ID__">✨ 收下卡片</button>
                     </div>
                 `;
                 doc.body.appendChild(overlay);
@@ -2187,11 +2352,11 @@ def trigger_full_screen_heartbeat_draw(draw_seq: int, card: dict):
     components.html(html_code, height=0, width=0)
 
 
-def render_cookie_result_card(card: dict, draw_seq: int, label_prefix: str = "🎉"):
+def render_cookie_result_card(card: dict, draw_seq: int, lang: str, label_prefix: str = "🎉"):
     tier = html.escape(card["tier"])
-    buff = html.escape(card["buff"])
-    title = html.escape(card["title"])
-    desc = html.escape(card["desc"])
+    buff = html.escape(get_card_field(card, "buff", lang))
+    title = html.escape(get_card_field(card, "title", lang))
+    desc = html.escape(get_card_field(card, "desc", lang))
     icon = html.escape(card["icon"])
     prefix = html.escape(label_prefix)
     grad = card["grad"]
@@ -2743,7 +2908,7 @@ elif menu_idx == 2:
         st.markdown("---")
 
 # ==========================================
-# 4. 幸運餅乾
+# 4. 幸運餅乾（完整多語系）
 # ==========================================
 elif menu_idx == 3:
     st.header(t["cookie_header"])
@@ -2752,7 +2917,8 @@ elif menu_idx == 3:
     if st.session_state.play_draw_anim and st.session_state.cookie_count > 0 and st.session_state.latest_cookie:
         trigger_full_screen_heartbeat_draw(
             st.session_state.cookie_count,
-            st.session_state.latest_cookie
+            st.session_state.latest_cookie,
+            active_lang
         )
         st.session_state.play_draw_anim = False
 
@@ -2763,45 +2929,7 @@ elif menu_idx == 3:
 
         if remaining > 0:
             if st.button(t["cookie_btn"], use_container_width=True):
-                fortunes = [
-                    {
-                        "tier": "SSR ★★★★★",
-                        "icon": "🌟",
-                        "grad": "linear-gradient(135deg, #b45309 0%, #f59e0b 55%, #ea580c 100%)",
-                        "glow": "rgba(245, 158, 11, 0.55)",
-                        "title": "【SSR】Shield +100%",
-                        "buff": "+30 Coins",
-                        "desc": "Stay sharp against guaranteed-profit & fake airdrop traps!"
-                    },
-                    {
-                        "tier": "SR ★★★★☆",
-                        "icon": "🍀",
-                        "grad": "linear-gradient(135deg, #065f46 0%, #10b981 55%, #0d9488 100%)",
-                        "glow": "rgba(16, 185, 129, 0.5)",
-                        "title": "【SR】Airdrop Radar +85%",
-                        "buff": "+30 Coins",
-                        "desc": "Always verify official channels before connecting a wallet!"
-                    },
-                    {
-                        "tier": "SR ★★★★☆",
-                        "icon": "🎯",
-                        "grad": "linear-gradient(135deg, #047857 0%, #34d399 55%, #059669 100%)",
-                        "glow": "rgba(52, 211, 153, 0.5)",
-                        "title": "【SR】Offline Key Guard +90%",
-                        "buff": "+30 Coins",
-                        "desc": "Keep seed phrases offline and never in cloud photo rolls!"
-                    },
-                    {
-                        "tier": "R ★★★☆☆",
-                        "icon": "💡",
-                        "grad": "linear-gradient(135deg, #3730a3 0%, #6366f1 55%, #8b5cf6 100%)",
-                        "glow": "rgba(99, 102, 241, 0.5)",
-                        "title": "【R】Approval Check +70%",
-                        "buff": "+30 Coins",
-                        "desc": "Check token approval limits carefully before signing!"
-                    }
-                ]
-                chosen = random.choice(fortunes)
+                chosen = random.choice(FORTUNE_CARDS)
                 st.session_state.cookie_count += 1
                 st.session_state.user_points += 30
                 st.session_state.latest_cookie = chosen
@@ -2818,6 +2946,7 @@ elif menu_idx == 3:
             render_cookie_result_card(
                 st.session_state.latest_cookie,
                 st.session_state.cookie_count,
+                active_lang,
                 label_prefix="🎉"
             )
         else:
@@ -2828,14 +2957,16 @@ elif menu_idx == 3:
             total_draws = st.session_state.cookie_count
             for idx, item in enumerate(st.session_state.cookie_history[1:], 1):
                 draw_num = total_draws - idx
-                st.info(f"**#{draw_num} · {item['icon']} {item['title']}** ({item['tier']})\n\n{item['desc']}")
+                i_title = get_card_field(item, "title", active_lang)
+                i_desc = get_card_field(item, "desc", active_lang)
+                st.info(f"**#{draw_num} · {item['icon']} {i_title}** ({item['tier']})\n\n{i_desc}")
 
     with col_g2:
         st.markdown(t["cookie_pool_header"])
         st.info(t["cookie_pool_body"])
 
 # ==========================================
-# 5. 積分兌換證照中心（4 階證照圖＋動態疊印＋PNG 下載）
+# 5. 積分兌換證照中心
 # ==========================================
 elif menu_idx == 4:
     st.header(t["cert_header"])
