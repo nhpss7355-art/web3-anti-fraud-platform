@@ -2982,7 +2982,7 @@ elif menu_idx == 4:
         c_desc = cert["desc"].get(active_lang, cert["desc"]["zh-TW"])
         already_redeemed = c_id in st.session_state.redeemed_certs
         can_afford = st.session_state.user_points >= cert["cost"]
-        staged_path = os.path.join(ASSET_DIR, cert["asset_file"])
+        staged_path = cert["asset_file"]
         has_staged_img = os.path.exists(staged_path)
 
         with st.container():
