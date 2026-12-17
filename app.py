@@ -1637,6 +1637,7 @@ def build_certificate_png(
 
     clean_name = (holder_name or "").strip()
     cert_name_color = (0, 0, 0)
+    display_label = f"學員：{clean_name}" if clean_name else ""
 
     asset_path = resolve_cert_asset_path(cert.get("asset_file", ""))
     if asset_path and os.path.exists(asset_path):
@@ -1645,17 +1646,17 @@ def build_certificate_png(
             W, H = img.size
             draw = ImageDraw.Draw(img)
 
-            # 只有在使用者「有填寫姓名」時才印上去，並以純黑色置中渲染
-            if clean_name:
-                f_holder = load_font(max(32, int(H * 0.038)), bold=True)
-                bbox = draw.textbbox((0, 0), clean_name, font=f_holder)
+            # 放在「推廣能力 / 特頒此證以資表彰」下方正中間，使用純黑色
+            if display_label:
+                f_holder = load_font(max(28, int(H * 0.032)), bold=True)
+                bbox = draw.textbbox((0, 0), display_label, font=f_holder)
                 tw = bbox[2] - bbox[0]
                 th = bbox[3] - bbox[1]
 
                 tx = (W - tw) // 2
-                ty = int(H * 0.62) - th // 2
-
-                draw.text((tx, ty), clean_name, font=f_holder, fill=cert_name_color)
+                ty = int(H * 0.68)
+                ty = min(ty, H - th - max(20, int(H * 0.04)))
+                draw.text((tx, ty), display_label, font=f_holder, fill=cert_name_color)
 
             buf = io.BytesIO()
             img.save(buf, format="PNG")
@@ -1680,20 +1681,24 @@ def build_certificate_png(
 
     f_top = load_font(24, bold=True)
     f_title = load_font(54, bold=True)
-    f_holder = load_font(46, bold=True)
+    f_holder = load_font(38, bold=True)
     f_desc = load_font(28, bold=False)
 
     draw.text((100, 86), f"元培醫事科技大學 資訊管理系 · {cert['tier_label']}", font=f_top, fill=cert["accent"])
     draw.text((100, 145), cert["name"]["zh-TW"], font=f_title, fill=cert["accent"])
     draw.line([(100, 232), (W - 100, 232)], fill=cert["gold"], width=4)
 
-    if clean_name:
-        draw.text((100, 296), clean_name, font=f_holder, fill=cert_name_color)
-
-    y_d = 415
+    y_d = 290
     for dl in wrap_text_lines(draw, cert["desc"]["zh-TW"], f_desc, W - 220):
         draw.text((100, y_d), dl, font=f_desc, fill=(30, 41, 59))
         y_d += 44
+
+    if display_label:
+        bbox = draw.textbbox((0, 0), display_label, font=f_holder)
+        tw = bbox[2] - bbox[0]
+        tx = (W - tw) // 2
+        ty = y_d + 24
+        draw.text((tx, ty), display_label, font=f_holder, fill=cert_name_color)
 
     buf = io.BytesIO()
     img.save(buf, format="PNG")
@@ -3252,7 +3257,7 @@ elif menu_idx == 4:
                         if dl_name_input:
                             st.image(
                                 final_png,
-                                caption=f"下載預覽（已加上：{dl_name_input}）",
+                                caption=f"下載預覽（已加上：學員：{dl_name_input}）",
                                 use_container_width=True,
                             )
                         fname_suffix = f"_{dl_name_input}" if dl_name_input else ""
