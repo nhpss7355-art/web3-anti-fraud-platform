@@ -1556,7 +1556,7 @@ def resolve_cert_asset_path(filename: str) -> str | None:
     return None
 
 
-def ensure_cjk_font_path(bold: bool = False) -> str | None:
+def ensure_cjk_font_path(bold: bool = True) -> str | None:
     candidates = [
         "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc" if bold else "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
         "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc" if bold else "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
@@ -1566,7 +1566,7 @@ def ensure_cjk_font_path(bold: bool = False) -> str | None:
         "C:/Windows/Fonts/msjhbd.ttc" if bold else "C:/Windows/Fonts/msjh.ttc",
         "C:/Windows/Fonts/mingliu.ttc",
         "/System/Library/Fonts/PingFang.ttc",
-        "/System/Library/Fonts/STHeiti Light.ttc",
+        "/System/Library/Fonts/STHeiti Medium.ttc",
     ]
     for path in candidates:
         if os.path.exists(path):
@@ -1636,7 +1636,7 @@ def build_certificate_png(
         return None
 
     clean_name = (holder_name or "").strip()
-    cert_name_color = (0, 0, 0)
+    cert_name_color = (24, 24, 27)
     display_label = f"學員：{clean_name}" if clean_name else ""
 
     asset_path = resolve_cert_asset_path(cert.get("asset_file", ""))
@@ -1646,16 +1646,19 @@ def build_certificate_png(
             W, H = img.size
             draw = ImageDraw.Draw(img)
 
-            # 放在「推廣能力 / 特頒此證以資表彰」下方正中間，使用純黑色
             if display_label:
-                f_holder = load_font(max(28, int(H * 0.032)), bold=True)
+                font_size = max(24, int(H * 0.029))
+                f_holder = load_font(font_size, bold=True)
                 bbox = draw.textbbox((0, 0), display_label, font=f_holder)
                 tw = bbox[2] - bbox[0]
                 th = bbox[3] - bbox[1]
 
                 tx = (W - tw) // 2
-                ty = int(H * 0.68)
-                ty = min(ty, H - th - max(20, int(H * 0.04)))
+                ty = int(H * 0.73)
+                ty = min(ty, H - th - max(24, int(H * 0.05)))
+
+                for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                    draw.text((tx + dx, ty + dy), display_label, font=f_holder, fill=cert_name_color)
                 draw.text((tx, ty), display_label, font=f_holder, fill=cert_name_color)
 
             buf = io.BytesIO()
@@ -1681,7 +1684,7 @@ def build_certificate_png(
 
     f_top = load_font(24, bold=True)
     f_title = load_font(54, bold=True)
-    f_holder = load_font(38, bold=True)
+    f_holder = load_font(30, bold=True)
     f_desc = load_font(28, bold=False)
 
     draw.text((100, 86), f"元培醫事科技大學 資訊管理系 · {cert['tier_label']}", font=f_top, fill=cert["accent"])
@@ -1697,7 +1700,7 @@ def build_certificate_png(
         bbox = draw.textbbox((0, 0), display_label, font=f_holder)
         tw = bbox[2] - bbox[0]
         tx = (W - tw) // 2
-        ty = y_d + 24
+        ty = y_d + 28
         draw.text((tx, ty), display_label, font=f_holder, fill=cert_name_color)
 
     buf = io.BytesIO()
