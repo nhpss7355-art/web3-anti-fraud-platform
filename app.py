@@ -201,6 +201,9 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
 def render_quiz_win_effect(stage_num: int, unit_title: str, praise_msg: str):
+    """
+    答對隨堂測驗時跳出的情緒價值通關特效卡。
+    """
     s_num = html.escape(str(stage_num))
     u_title = html.escape(unit_title)
     praise = html.escape(praise_msg)
@@ -330,6 +333,12 @@ def render_quiz_win_effect(stage_num: int, unit_title: str, praise_msg: str):
 
 
 def render_cookie_popup_effect(card: dict, draw_seq: int):
+    """
+    三階段抽獎開箱劇場：
+    1. 餅乾蓄力搖晃（0s ~ 1.15s）
+    2. 喀滋爆裂閃光與彩紙粒子噴發（1.08s ~ 1.8s）
+    3. 整版護身符卡片翻牌展開（1.2s 後）
+    """
     tier = html.escape(card["tier"])
     buff = html.escape(card["buff"])
     title = html.escape(card["title"])
@@ -345,56 +354,111 @@ def render_cookie_popup_effect(card: dict, draw_seq: int):
     <meta charset="utf-8">
     <style>
         * {{ box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }}
-        body {{ margin: 0; padding: 10px 6px; background: transparent; color: #fff; overflow: hidden; }}
+        body {{ margin: 0; padding: 8px 6px; background: transparent; color: #fff; overflow: hidden; }}
 
-        @keyframes cookiePop {{
-            0% {{
-                opacity: 0;
-                transform: scale(0.45) rotate(-8deg);
-                filter: brightness(2.2);
-            }}
-            55% {{
-                opacity: 1;
-                transform: scale(1.06) rotate(2deg);
-                filter: brightness(1.35);
-            }}
-            80% {{
-                transform: scale(0.98) rotate(-1deg);
-            }}
-            100% {{
-                opacity: 1;
-                transform: scale(1) rotate(0deg);
-                filter: brightness(1);
-            }}
-        }}
-
-        @keyframes pulseRing {{
-            0% {{ transform: scale(0.9); opacity: 0.85; }}
-            100% {{ transform: scale(1.35); opacity: 0; }}
-        }}
-
-        @keyframes shineSweep {{
-            0% {{ left: -120%; }}
-            60%, 100% {{ left: 160%; }}
-        }}
-
-        @keyframes floatIcon {{
-            0%, 100% {{ transform: translateY(0px) scale(1); }}
-            50% {{ transform: translateY(-6px) scale(1.12); }}
-        }}
-
-        .stage {{
+        .arena {{
             position: relative;
-            animation: cookiePop 0.65s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+            width: 100%;
+            min-height: 290px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 26px;
+            background: radial-gradient(circle at center, rgba(99,102,241,0.22) 0%, rgba(15,23,42,0.55) 75%);
+            border: 1px solid rgba(255,255,255,0.12);
+            overflow: hidden;
+            padding: 16px;
+        }}
+
+        .cookie-stage {{
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            animation: hideCookie 0.25s ease-out 1.15s forwards;
+            z-index: 5;
+        }}
+        .cookie-emoji {{
+            font-size: 86px;
+            filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.75));
+            animation: shakeHard 0.22s ease-in-out 5, popBurst 0.25s ease-out 1.05s forwards;
+        }}
+        .loading-text {{
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #fde68a;
+            text-shadow: 0 2px 10px rgba(245, 158, 11, 0.6);
+        }}
+
+        @keyframes shakeHard {{
+            0%, 100% {{ transform: translateX(0) rotate(0deg) scale(1); }}
+            25% {{ transform: translateX(-10px) rotate(-14deg) scale(1.08); }}
+            75% {{ transform: translateX(10px) rotate(14deg) scale(1.12); }}
+        }}
+        @keyframes popBurst {{
+            0% {{ transform: scale(1.1); opacity: 1; }}
+            100% {{ transform: scale(2.2); opacity: 0; }}
+        }}
+        @keyframes hideCookie {{
+            to {{ opacity: 0; visibility: hidden; pointer-events: none; }}
         }}
 
         .burst-ring {{
             position: absolute;
-            inset: -6px;
-            border-radius: 28px;
-            border: 3px solid {glow};
-            animation: pulseRing 0.9s ease-out forwards;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid {glow};
+            opacity: 0;
+            animation: ringExpand 0.75s ease-out 1.08s forwards;
             pointer-events: none;
+            z-index: 4;
+        }}
+        @keyframes ringExpand {{
+            0% {{ transform: scale(0.4); opacity: 1; }}
+            100% {{ transform: scale(4.8); opacity: 0; }}
+        }}
+
+        .flash {{
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, rgba(255,255,255,0.92) 0%, rgba(251,191,36,0.4) 40%, transparent 75%);
+            opacity: 0;
+            pointer-events: none;
+            animation: flashBang 0.55s ease-out 1.08s forwards;
+            z-index: 6;
+        }}
+        @keyframes flashBang {{
+            0% {{ opacity: 0.95; }}
+            100% {{ opacity: 0; }}
+        }}
+
+        .spark {{
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 4;
+        }}
+
+        .result-wrap {{
+            width: 100%;
+            opacity: 0;
+            transform: scale(0.45) rotateY(70deg);
+            animation: cardReveal 0.7s cubic-bezier(0.22, 1.35, 0.36, 1) 1.2s forwards;
+            z-index: 3;
+        }}
+        @keyframes cardReveal {{
+            0% {{ opacity: 0; transform: scale(0.45) rotateY(70deg); }}
+            65% {{ opacity: 1; transform: scale(1.03) rotateY(-6deg); }}
+            100% {{ opacity: 1; transform: scale(1) rotateY(0deg); }}
         }}
 
         .card {{
@@ -402,21 +466,24 @@ def render_cookie_popup_effect(card: dict, draw_seq: int):
             overflow: hidden;
             background: {grad};
             border-radius: 24px;
-            padding: 24px 26px;
-            border: 2px solid rgba(255,255,255,0.45);
-            box-shadow: 0 14px 36px {glow};
+            padding: 24px 28px;
+            border: 2px solid rgba(255,255,255,0.5);
+            box-shadow: 0 16px 40px {glow};
         }}
-
         .shine {{
             position: absolute;
             top: 0;
             left: -120%;
-            width: 60%;
+            width: 55%;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.38), transparent);
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.42), transparent);
             transform: skewX(-22deg);
-            animation: shineSweep 2.2s ease-in-out infinite;
+            animation: shineSweep 2.4s ease-in-out 1.8s infinite;
             pointer-events: none;
+        }}
+        @keyframes shineSweep {{
+            0% {{ left: -120%; }}
+            55%, 100% {{ left: 165%; }}
         }}
 
         .top-row {{
@@ -427,44 +494,41 @@ def render_cookie_popup_effect(card: dict, draw_seq: int):
             flex-wrap: wrap;
             margin-bottom: 12px;
         }}
-
         .badge {{
             background: rgba(0, 0, 0, 0.32);
             padding: 6px 15px;
             border-radius: 999px;
             font-size: 15px;
             font-weight: 700;
-            letter-spacing: 0.4px;
         }}
-
         .crack-tag {{
-            background: rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.25);
             padding: 5px 14px;
             border-radius: 999px;
             font-size: 14px;
             font-weight: 700;
         }}
-
         .main-line {{
             display: flex;
             align-items: center;
             gap: 16px;
-            margin: 10px 0 14px 0;
+            margin: 12px 0 16px 0;
         }}
-
         .big-icon {{
-            font-size: 48px;
+            font-size: 52px;
             line-height: 1;
             animation: floatIcon 1.8s ease-in-out infinite;
-            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.25));
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3));
         }}
-
+        @keyframes floatIcon {{
+            0%, 100% {{ transform: translateY(0px) scale(1); }}
+            50% {{ transform: translateY(-6px) scale(1.1); }}
+        }}
         .title {{
             font-size: 24px;
             font-weight: 800;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.25);
+            text-shadow: 0 2px 8px rgba(0,0,0,0.28);
         }}
-
         .desc {{
             background: rgba(255, 255, 255, 0.16);
             backdrop-filter: blur(4px);
@@ -476,25 +540,65 @@ def render_cookie_popup_effect(card: dict, draw_seq: int):
     </style>
     </head>
     <body>
-        <div class="stage" id="box-{draw_seq}">
+        <div class="arena" id="arena-{draw_seq}">
+            <div class="flash"></div>
             <div class="burst-ring"></div>
-            <div class="card">
-                <div class="shine"></div>
-                <div class="top-row">
-                    <span class="badge">{tier} ｜ {buff}</span>
-                    <span class="crack-tag">🥠 喀滋！餅乾開箱 #{draw_seq}</span>
+
+            <div class="cookie-stage">
+                <div class="cookie-emoji">🥠</div>
+                <div class="loading-text">✨ 喀滋開獎中，好運即將揭曉...</div>
+            </div>
+
+            <div class="result-wrap">
+                <div class="card">
+                    <div class="shine"></div>
+                    <div class="top-row">
+                        <span class="badge">{tier} ｜ {buff}</span>
+                        <span class="crack-tag">🎉 抽獎開箱 #{draw_seq}</span>
+                    </div>
+                    <div class="main-line">
+                        <div class="big-icon">{icon}</div>
+                        <div class="title">{title}</div>
+                    </div>
+                    <div class="desc">📜 <b>防詐錦囊：</b>{desc}</div>
                 </div>
-                <div class="main-line">
-                    <div class="big-icon">{icon}</div>
-                    <div class="title">{title}</div>
-                </div>
-                <div class="desc">📜 <b>防詐錦囊：</b>{desc}</div>
             </div>
         </div>
+
+        <script>
+            (function() {{
+                const arena = document.getElementById("arena-{draw_seq}");
+                const colors = ["#fde047", "#34d399", "#60a5fa", "#f472b6", "#ffffff", "#fb923c"];
+                for (let i = 0; i < 26; i++) {{
+                    const p = document.createElement("div");
+                    p.className = "spark";
+                    const angle = (Math.PI * 2 * i) / 26 + (Math.random() * 0.2);
+                    const dist = 110 + Math.random() * 140;
+                    const dx = Math.cos(angle) * dist;
+                    const dy = Math.sin(angle) * dist;
+                    const size = 6 + Math.random() * 8;
+                    p.style.width = size + "px";
+                    p.style.height = size + "px";
+                    p.style.background = colors[i % colors.length];
+                    p.style.borderRadius = (i % 3 === 0) ? "2px" : "50%";
+                    p.animate([
+                        {{ transform: "translate(-50%, -50%) scale(1)", opacity: 0, offset: 0 }},
+                        {{ transform: "translate(-50%, -50%) scale(1.2)", opacity: 1, offset: 0.08 }},
+                        {{ transform: `translate(calc(-50% + ${{dx}}px), calc(-50% + ${{dy}}px)) scale(0.3) rotate(240deg)`, opacity: 0, offset: 1 }}
+                    ], {{
+                        duration: 900 + Math.random() * 450,
+                        delay: 1080,
+                        easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+                        fill: "forwards"
+                    }});
+                    arena.appendChild(p);
+                }}
+            }})();
+        </script>
     </body>
     </html>
     """
-    components.html(html_code, height=255)
+    components.html(html_code, height=320)
 
 
 def init_db():
@@ -627,10 +731,6 @@ def extract_registered_domain(hostname: str) -> str:
 
 
 def analyze_uploaded_image(image_bytes: bytes, file_name: str, api_key: str = "") -> dict:
-    """
-    對上傳的截圖進行品質檢測、OCR 文字萃取（若有安裝）與選填 Gemini 視覺分析。
-    當圖片過於模糊、缺少文字線索時，回傳 needs_more_info=True 與具體補充建議。
-    """
     width, height = 0, 0
     quality_notes = []
     if HAS_PIL:
@@ -651,7 +751,6 @@ def analyze_uploaded_image(image_bytes: bytes, file_name: str, api_key: str = ""
     extracted_urls = []
     engine_used = "本機影像結構與關鍵字掃描"
 
-    # 1. 若有提供 Gemini API Key，直接進行多模態視覺解析
     clean_key = (api_key or "").strip()
     if clean_key:
         try:
@@ -687,7 +786,6 @@ def analyze_uploaded_image(image_bytes: bytes, file_name: str, api_key: str = ""
         except Exception as e:
             quality_notes.append(f"雲端視覺模型連線失敗，已自動切換為本機圖片分析（{str(e)[:40]}）。")
 
-    # 2. 本機 OCR 文字萃取備援（支援 easyocr 或 pytesseract，若未安裝則安全略過）
     if not extracted_text and HAS_PIL:
         try:
             import pytesseract
@@ -712,7 +810,6 @@ def analyze_uploaded_image(image_bytes: bytes, file_name: str, api_key: str = ""
     if extracted_text:
         extracted_urls = re.findall(r"https?://[^\s\)\]\>\"']+", extracted_text)
 
-    # 評估圖片是否「資訊不足、難以判斷」
     missing_reasons = list(quality_notes)
     if len(extracted_text.strip()) < 12 and not vision_summary:
         missing_reasons.append(
@@ -768,7 +865,7 @@ def describe_site_purpose(
     if is_edu:
         return f"這是大專院校或學術教育機構網站（`{reg_domain}`），用於教學研究、校園行政或教育資源發布。"
     if is_shortener:
-        return f"這是第三方短網址跳轉服務（`{reg_domain}`），用途是把原本較長的網址縮短方便傳送，但無法從網址外觀直接看出最終會連去哪個網站。"
+        return f"這是第三方短網址跳轉服務（`{reg_domain}`），用途是把原本較長的網址縮短方便傳送，但無法從網址外觀直接看出最終目的地。"
     if hit_brands:
         return (
             f"這是包含知名平台字樣（{', '.join(hit_brands)}）但非官方主網域的外部頁面（`{reg_domain}`），"
@@ -957,7 +1054,6 @@ def analyze_url_comprehensive(raw_url: str, comment: str = "", image_info: dict 
 
     score = max(0, min(100, score))
 
-    # 判斷是否「資訊太少導致難以精準分析」，主動要求使用者補充
     needs_clarification = False
     clarification_prompts = []
     if image_info and image_info.get("needs_more_info") and not has_url and len(comment.strip()) < 15:
@@ -1119,17 +1215,17 @@ if menu == "🏠 專題核心與數位資產素養總覽":
     st.write("""
     本專題針對大專院校學生與青年世代，打造兼具**「數位資產素養教育」**、**「短影音微學習」**與**「社群同儕防詐互助」**的 Web3 資安教育生態系。
     """)
-    
+
     st.markdown("---")
     st.subheader("📖 深度專論：現代青年如何使用新興數位資產與建立素養？")
     st.write("""
     在 Web3、區塊鏈與去中心化金融（DeFi）迅速發展的時代，現代青年世代參與和使用新興數位資產的模式已高度多樣化：
     * **多元應用參與**：青年族群普遍透過加密貨幣與穩定幣（如 USDT）進行跨境理財、參與 NFT 數位收藏品鑄造、體驗去中心化金融（DeFi）質押挖礦，或透過 Discord / Telegram 參與各類社群空投（Airdrop）活動。
     * **資安自主與風險**：個人享有完全自主管理資產的權利（Self-Sovereignty），但這也伴隨著絕對的個人資安責任。在傳統集中式金融（CeFi）中，如銀行帳戶遭盜領可透過客服凍結；但在區塊鏈上，交易一旦透過私鑰簽章送出即**絕對不可逆（Irreversibility）**。
-    
+
     因此，本專題將「數位資產素養」深化拆解為以下三大核心防禦構面：
     """)
-    
+
     col_d1, col_d2, col_d3 = st.columns(3)
     with col_d1:
         st.info("🧠 **1. 技術認知構面 (Technical)**\n\n* **核心內涵**：理解區塊鏈底層心智模型、公私鑰加密原理。\n* **防禦重點**：明確區分冷熱錢包管理差異，牢記「助記詞/私鑰絕對不上雲端」之鐵律。")
@@ -1311,7 +1407,7 @@ elif menu == "🎬 短影音微學習專區":
             "• **防刷分保護**：已通關單元會自動鎖定積分發放，不可重複刷分，確保學習紀錄真實有效。"
         )
 
-# 3. 防詐動態牆（支援純圖片分析＋資訊不足要求補充）
+# 3. 防詐動態牆
 elif menu == "🔍 防詐網址審核與留言牆":
     st.header("🔍 社群防詐網址審核與實況截圖留言牆")
     st.write("支援**網址審核**與**截圖直接上傳分析**！就算手邊沒有完整網址，也能直接上傳截圖讓系統解析；若截圖過於模糊或線索不足，系統會主動提示您需要補充哪些資訊。")
@@ -1372,7 +1468,6 @@ elif menu == "🔍 防詐網址審核與留言牆":
                     analysis = analyze_url_comprehensive(clean_url, clean_comment, image_info=image_info)
                     st.session_state.last_url_analysis = analysis
 
-                    # 若系統判斷「資訊不足、難以分析」，先要求使用者補充，暫不寫入資料庫與發放積分
                     if not analysis["needs_clarification"]:
                         auto_risk = analysis["badge"]
                         img_note_block = ""
@@ -1398,7 +1493,6 @@ elif menu == "🔍 防詐網址審核與留言牆":
                         st.session_state.user_points += 100
                     st.rerun()
 
-    # 提交後顯示即時分析結果（或主動要求補充的引導卡片）
     if st.session_state.last_url_analysis:
         res = st.session_state.last_url_analysis
         if res.get("needs_clarification"):
@@ -1450,10 +1544,10 @@ elif menu == "🔍 防詐網址審核與留言牆":
             st.image(img_path, caption=f"通報人 {reporter_id} 上傳的現場截圖佐證", use_container_width=True)
         st.markdown("---")
 
-# 4. 幸運餅乾（一抽即跳出動態特效版）
+# 4. 幸運餅乾（三階段抽獎開箱劇場 + 氣球慶祝）
 elif menu == "🥠 幸運餅乾盲盒開箱":
     st.header("🥠 Lucky Cookie - 資安幸運餅乾盲盒開箱")
-    st.write("按下去那一刻直接彈出護身符光效卡片！每位訪客每日享有 **3 次** 開箱機會，每次可得 **+30 Coins**。")
+    st.write("按下去那一刻啟動抽獎搖晃與爆裂開箱劇場！每位訪客每日享有 **3 次** 開箱機會，每次可得 **+30 Coins**。")
 
     col_g1, col_g2 = st.columns([1.3, 0.7])
     with col_g1:
@@ -1461,7 +1555,7 @@ elif menu == "🥠 幸運餅乾盲盒開箱":
         st.markdown(f"### 🎁 盲盒抽卡台（今日剩餘開箱次數：`{remaining} / 3` 次）")
 
         if remaining > 0:
-            if st.button("🥠✨ 咬開幸運餅乾！（一抽即開箱 +30 Coins）"):
+            if st.button("🥠✨ 咬開幸運餅乾！（啟動抽獎開箱 +30 Coins）"):
                 fortunes = [
                     {
                         "tier": "SSR 傳說金卡 ★★★★★",
@@ -1514,6 +1608,7 @@ elif menu == "🥠 幸運餅乾盲盒開箱":
                 st.session_state.user_points += 30
                 st.session_state.latest_cookie = chosen
                 st.session_state.cookie_history.insert(0, chosen)
+                st.balloons()
                 st.rerun()
         else:
             st.warning("🔒 您今日的 3 次幸運餅乾盲盒額度已全部開啟完畢，明天再來試試手氣吧！")
@@ -1530,7 +1625,7 @@ elif menu == "🥠 幸運餅乾盲盒開箱":
         st.markdown("### 🏆 盲盒獎池與機制說明")
         st.info("""
         * **每日抽卡額度**：每位訪客每日限開 **3 次** 盲盒，每次必得 **+30 Coins** 學習積分。
-        * **抽卡特效**：點擊後會以彈跳光環與流光卡片方式立即呈現抽中結果。
+        * **抽獎開箱劇場**：點擊後會先搖晃餅乾並爆裂噴出彩紙光環，再翻牌揭示完整護身符卡片。
         * **卡片陣容**：涵蓋 SSR 金卡、SR 翡翠卡、R 星耀卡與防詐特別警戒卡。
         """)
 
