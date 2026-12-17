@@ -6,7 +6,6 @@ import os
 import re
 import html
 import io
-import math
 import base64
 import json
 import hashlib
@@ -15,16 +14,10 @@ from urllib.request import Request, urlopen
 from datetime import datetime
 
 try:
-    from PIL import Image, ImageDraw, ImageFont, ImageStat, ImageFilter
+    from PIL import Image, ImageDraw, ImageFont, ImageStat
     HAS_PIL = True
 except ImportError:
     HAS_PIL = False
-
-try:
-    import imageio.v2 as imageio
-    HAS_IMAGEIO = True
-except ImportError:
-    HAS_IMAGEIO = False
 
 st.set_page_config(
     page_title="數位資產素養與社群防詐平台",
@@ -34,10 +27,8 @@ st.set_page_config(
 
 DB_PATH = "anti_scam.db"
 UPLOAD_DIR = "uploads"
-VIDEO_DIR = "videos"
 CERT_DIR = "certificates"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
-os.makedirs(VIDEO_DIR, exist_ok=True)
 os.makedirs(CERT_DIR, exist_ok=True)
 
 # ==========================================
@@ -46,7 +37,7 @@ os.makedirs(CERT_DIR, exist_ok=True)
 I18N = {
     "zh-TW": {
         "hero_title": "🛡️ 數位資產素養與社群防詐推廣平台",
-        "hero_sub": "結合原創視覺短影音微學習、多維度識詐引擎與成就證照兌換之新興互動生態系",
+        "hero_sub": "結合 10 關視覺化防詐短片微學習、多維度識詐引擎與成就證照兌換之新興互動生態系",
         "hero_tag": "🎓 115學年度元培醫事科技大學資管系畢業專題 ｜ 指導老師：杜建志 ｜ 組員：林俊磊、吳品毅、林建愷、楊杰斯",
         "pref_btn": "⚙️ 偏好設定",
         "pref_title": "個人化設定（右上角快速調整）",
@@ -73,7 +64,7 @@ I18N = {
         "vision_key_ph": "選填，未填仍可使用本機 OCR 與關鍵字分析",
         "cookie_header": "🥠 Lucky Cookie - 資安幸運餅乾盲盒開箱",
         "cookie_desc": "按下抽獎後全螢幕會進入心跳脈動等待氛圍，隨後在同一個全螢幕視窗直接滿版彈出抽中卡片；收下卡片後下方也會保留紀錄，可隨時再抽下一發！每位訪客每日享有 **3 次** 機會，每次可得 **+30 Coins**。",
-        "cookie_台": "🎁 盲盒抽卡台（今日剩餘開箱次數：`{rem} / 3` 次）",
+        "cookie_station": "🎁 盲盒抽卡台（今日剩餘開箱次數：`{rem} / 3` 次）",
         "cookie_btn": "🥠⚡ 啟動心跳抽獎！（+30 Coins）",
         "cookie_empty_warn": "🔒 您今日的 3 次幸運餅乾盲盒額度已全部開啟完畢，明天再來試試手氣吧！",
         "cookie_result_header": "📜 開獎結果與抽籤紀錄區",
@@ -88,7 +79,7 @@ I18N = {
     },
     "en": {
         "hero_title": "🛡️ Digital Asset Literacy & Anti-Scam Platform",
-        "hero_sub": "Original Micro-Videos, Multi-Dimensional Scam Detection & Redeemable Certificates",
+        "hero_sub": "10-Stage Visual Anti-Scam Micro-Videos, Scam Scanner & Downloadable Certificates",
         "hero_tag": "🎓 Yuanpei University Dept. of Information Management Capstone ｜ Advisor: Chien-Chih Tu",
         "pref_btn": "⚙️ Preferences",
         "pref_title": "Personalization Settings",
@@ -115,7 +106,7 @@ I18N = {
         "vision_key_ph": "Optional; falls back to local OCR & rules",
         "cookie_header": "🥠 Lucky Cookie - Cyber Defense Gacha",
         "cookie_desc": "Starts with a full-screen heartbeat anticipation phase, then reveals your drawn card full-screen in the same overlay before settling into history below! Up to **3 draws/day**, **+30 Coins** each.",
-        "cookie_台": "🎁 Gacha Machine (Draws left today: `{rem} / 3`)",
+        "cookie_station": "🎁 Gacha Machine (Draws left today: `{rem} / 3`)",
         "cookie_btn": "🥠⚡ Start Heartbeat Draw! (+30 Coins)",
         "cookie_empty_warn": "🔒 You've used all 3 Lucky Cookie draws for today. Come back tomorrow!",
         "cookie_result_header": "📜 Draw Results & History",
@@ -130,7 +121,7 @@ I18N = {
     },
     "ja": {
         "hero_title": "🛡️ デジタル資産リテラシー＆詐欺対策プラットフォーム",
-        "hero_sub": "オリジナル動画マイクロ学習×詐欺検知エンジン×修了証ダウンロード",
+        "hero_sub": "全10問ビジュアル動画マイクロ学習×詐欺検知×認定証ダウンロード",
         "hero_tag": "🎓 元培医事科技大学 情報管理学科 卒業制作 ｜ 指導教員：杜建志",
         "pref_btn": "⚙️ 個人設定",
         "pref_title": "パーソナライズ設定",
@@ -157,7 +148,7 @@ I18N = {
         "vision_key_ph": "任意（未入力でもローカル解析が動作）",
         "cookie_header": "🥠 Lucky Cookie - セキュリティ開運ガチャ",
         "cookie_desc": "全画面の鼓動演出のあと、同じ全画面オーバーレイのまま当選カードがポップアップ表示され、閉じると下部の履歴にも残ります（1日 **3回** まで、毎回 **+30 Coins**）。",
-        "cookie_台": "🎁 ガチャ台（本日の残り回数：`{rem} / 3` 回）",
+        "cookie_station": "🎁 ガチャ台（本日の残り回数：`{rem} / 3` 回）",
         "cookie_btn": "🥠⚡ ハートビート抽選スタート！（+30 Coins）",
         "cookie_empty_warn": "🔒 本日の幸運クッキー（3回）はすべて開封済みです。また明日お試しください！",
         "cookie_result_header": "📜 抽選結果と履歴エリア",
@@ -276,7 +267,7 @@ base_px = resolve_base_font_px()
 t = I18N.get(active_lang, I18N["zh-TW"])
 
 # ==========================================
-# 🔤 字型載入工具（支援中文字型自動搜尋與安全退回）
+# 🔤 字型載入工具
 # ==========================================
 def load_font(size: int, bold: bool = False):
     if not HAS_PIL:
@@ -296,11 +287,14 @@ def load_font(size: int, bold: bool = False):
                 return ImageFont.truetype(path, size=size)
             except Exception:
                 continue
-    return ImageFont.load_default()
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
 
 
 # ==========================================
-# 🎬 10 關短影音教材定義＋自動生成簡單易懂視覺短影音
+# 🎬 10 關短影音教材＋每題專屬簡單易懂視覺短片播放器
 # ==========================================
 UNITS_DATA = [
     {
@@ -308,13 +302,14 @@ UNITS_DATA = [
         "short_label": "第1關",
         "title": "保證獲利、穩賺不賠群組",
         "badge_icon": "🚨",
-        "theme_color": (225, 29, 72),
+        "accent_hex": "#f43f5e",
+        "grad_css": "linear-gradient(135deg, #1e1b4b 0%, #881337 100%)",
         "concept": "凡是群組或老師喊出「保證獲利、穩賺不賠、內線飆股」，100% 是詐騙話術，先出金小甜頭再誘騙大筆加碼。",
-        "visual_steps": [
-            "1. 陌生群組拉人，喊出「穩賺不賠、每日翻倍」",
-            "2. 前期先給一點小利潤，讓你放下戒心",
-            "3. 投入大筆資金後，客服失聯或要求繳稅解凍",
-            "防詐口訣：穩賺不賠＝直接退出＋封鎖檢舉！"
+        "story_frames": [
+            ("STEP 1・進群話術", "群組或老師狂喊「保證獲利、穩賺不賠、內線帶單」", "📈 甜言蜜語吸睛"),
+            ("STEP 2・先給小甜頭", "前期先讓你領到一點小錢，讓你誤以為真的能穩賺", "🍬 降低你的戒心"),
+            ("STEP 3・加碼被卡關", "投入大筆資金想出金時，卻出現各種理由卡住或失聯", "🔒 本金拿不回來"),
+            ("防詐口訣", "穩賺不賠＝100% 詐騙！直接退出＋封鎖＋165 查證", "🛡️ 守住辛苦錢")
         ],
         "praise": "你對『穩賺不賠、保證獲利』群組零妥協，防詐雷達滿格！",
         "q_title": "隨堂考：遇到社群群組宣稱「保證獲利、穩賺不賠、帶單操作」，最安全的做法是？",
@@ -330,13 +325,14 @@ UNITS_DATA = [
         "short_label": "第2關",
         "title": "助記詞絕對不上雲端",
         "badge_icon": "🔐",
-        "theme_color": (99, 102, 241),
+        "accent_hex": "#6366f1",
+        "grad_css": "linear-gradient(135deg, #0f172a 0%, #3730a3 100%)",
         "concept": "12 或 24 個英文助記詞就是錢包最高權限。千萬不要拍照存相簿、貼到 LINE 記事本或丟上雲端硬碟。",
-        "visual_steps": [
-            "1. 助記詞＝錢包金庫的唯一萬能鑰匙",
-            "2. 放進雲端相簿、LINE 記事本＝暴露在駭客視線下",
-            "3. 正確做法：手抄在紙上或金屬板，離線妥善保存",
-            "防詐口訣：助記詞不上雲端，誰要都不給！"
+        "story_frames": [
+            ("STEP 1・什麼是助記詞", "12 或 24 個單字＝錢包金庫的唯一萬能鑰匙", "🔑 誰拿到就能轉走資產"),
+            ("STEP 2・雲端風險", "拍照存相簿、放 LINE 記事本或雲端硬碟，一旦帳號外洩就完蛋", "☁️ 雲端不是保險箱"),
+            ("STEP 3・正確保存", "用筆抄寫在紙本或金屬板上，放在安全隱密處", "📝 離線保存最安心"),
+            ("防詐口訣", "助記詞不上雲端，任何自稱客服或朋友要都不給！", "🛡️ 金庫不外流")
         ],
         "praise": "助記詞不上雲端是最高鐵律，你的錢包金庫安全穩固！",
         "q_title": "隨堂考：下列哪一種保存助記詞的方式最危險、最容易被盜走資產？",
@@ -352,13 +348,14 @@ UNITS_DATA = [
         "short_label": "第3關",
         "title": "Discord / TG 假官方空投",
         "badge_icon": "🎁",
-        "theme_color": (16, 185, 129),
+        "accent_hex": "#10b981",
+        "grad_css": "linear-gradient(135deg, #0f172a 0%, #065f46 100%)",
         "concept": "突然收到自稱官方人員或管理員私訊「中大獎／免費空投」，點進去連錢包往往就是惡意釣魚網站。",
-        "visual_steps": [
-            "1. 收到私訊：「恭喜獲得免費空投／白名單！」",
-            "2. 附帶看似像官網的連結，催促你趕快連接錢包",
-            "3. 一旦簽署交易，錢包裡的代幣可能瞬間被轉走",
-            "防詐口訣：天上掉下來的免費空投，先懷疑再查證！"
+        "story_frames": [
+            ("STEP 1・突發好康私訊", "陌生管理員私訊：「恭喜你抽中免費空投／白名單！」", "🎁 天上掉下來的禮物"),
+            ("STEP 2・假官網連結", "附帶看似像官方的網址，催促你趕快連接錢包領取", "🎣 釣魚網站等上鉤"),
+            ("STEP 3・資產被清空", "一按下連接或簽名，錢包裡的代幣可能立刻被轉走", "💸 領空投變丟代幣"),
+            ("防詐口訣", "陌生私訊送空投先懷疑，回官方公告查證再說！", "🛡️ 不盲點不明連結")
         ],
         "praise": "面對假空投誘惑不心動、不盲點，釣魚駭客拿你沒轍！",
         "q_title": "隨堂考：在 Discord 收到陌生管理員私訊通知領取免費空投並附連結，您應該？",
@@ -374,13 +371,14 @@ UNITS_DATA = [
         "short_label": "第4關",
         "title": "Permit2 無限授權陷阱",
         "badge_icon": "✍️",
-        "theme_color": (245, 158, 11),
+        "accent_hex": "#f59e0b",
+        "grad_css": "linear-gradient(135deg, #1e1b4b 0%, #92400e 100%)",
         "concept": "簽署授權（Approval / Permit）時若按下「無限額度」，未來即使離開該網站，惡意合約仍可能把代幣搬空。",
-        "visual_steps": [
-            "1. 網頁跳出簽署視窗，要求授權你的代幣額度",
-            "2. 若選「無限授權」，等於開了自動提款權限",
-            "3. 交易完成後，記得定期檢查並撤銷不需要的授權",
-            "防詐口訣：看清額度再簽名，不隨便開無限權限！"
+        "story_frames": [
+            ("STEP 1・跳出授權視窗", "網頁要求你簽署代幣授權額度，預設常跳出大額或無限", "📄 看清楚再按確認"),
+            ("STEP 2・無限授權風險", "選「無限授權」就像把提款卡交給對方且不設上限", "⚠️ 潛在風險高"),
+            ("STEP 3・控管與撤銷", "只授權剛好需要的額度，不用的授權記得定期撤銷", "🧹 定期清理權限"),
+            ("防詐口訣", "簽名之前看額度，不隨便開無限授權！", "🛡️ 權限精準控管")
         ],
         "praise": "懂得控管授權額度就是資安高手的日常，資產安全再加分！",
         "q_title": "隨堂考：簽署錢包代幣授權時，遇到「無限授權」請求，較安全的做法是？",
@@ -396,13 +394,14 @@ UNITS_DATA = [
         "short_label": "第5關",
         "title": "仿冒網域與相似拼字",
         "badge_icon": "🕵️",
-        "theme_color": (139, 92, 246),
+        "accent_hex": "#8b5cf6",
+        "grad_css": "linear-gradient(135deg, #0f172a 0%, #5b21b6 100%)",
         "concept": "釣魚網站常把字母替換成相似字元（例如少一劃、多一槓或 Punycode），外觀超像但網域完全不同。",
-        "visual_steps": [
-            "1. 搜尋引擎廣告或假客服傳來「官方登入頁」",
-            "2. 仔細看網址列：主網域多字、少字或奇怪後綴",
-            "3. 重要資產操作務必用自己平常存好的書籤進入",
-            "防詐口訣：看清楚主網域再登入，別點廣告進錢包！"
+        "story_frames": [
+            ("STEP 1・長得超像的網址", "搜尋廣告或假客服丟來連結，乍看跟官網幾乎一模一樣", "👀 拼字只差一點點"),
+            ("STEP 2・檢查主網域", "仔細看網址列主網域：多字、少字或奇怪的網域後綴", "🔍 對照官方正確網址"),
+            ("STEP 3・書籤最安全", "要登入或操作資產時，用自己平常存好的書籤進入", "⭐ 不點來路不明廣告"),
+            ("防詐口訣", "看準主網域再登入，相似拼字多一分警覺！", "🛡️ 識破假官網")
         ],
         "praise": "火眼金睛識破假網域，釣魚網站根本騙不到你！",
         "q_title": "隨堂考：準備登入交易所或錢包網頁前，最應該先檢查哪裡？",
@@ -418,13 +417,14 @@ UNITS_DATA = [
         "short_label": "第6關",
         "title": "假客服與解除分期／凍結",
         "badge_icon": "📞",
-        "theme_color": (236, 72, 153),
+        "accent_hex": "#ec4899",
+        "grad_css": "linear-gradient(135deg, #1e1b4b 0%, #9d174d 100%)",
         "concept": "無論是網購假客服還是假交易所客服，只要說「帳戶異常、需轉帳驗證或繳保證金才能解鎖」，就是詐騙。",
-        "visual_steps": [
-            "1. 突然收到通知：「您的帳戶違規／凍結／需驗證」",
-            "2. 要求你操作 ATM、網銀轉帳或匯入加密貨幣",
-            "3. 掛斷電話或離開對話，改撥官方公開客服查證",
-            "防詐口訣：要求轉帳匯款來「解鎖／驗證」＝詐騙！"
+        "story_frames": [
+            ("STEP 1・製造緊張氣氛", "自稱客服通知：「帳戶異常、違規凍結或誤設分期！」", "⏰ 催你趕快處理"),
+            ("STEP 2・要求轉帳驗證", "指示你去 ATM、網銀轉帳或匯款才能解除限制", "🚫 合法平台不會要你轉錢解鎖"),
+            ("STEP 3・獨立查證", "掛斷或離開該對話，自己找官方網站公布的客服查證", "📞 走官方管道確認"),
+            ("防詐口訣", "只要叫你轉帳匯款來「解鎖／驗證」，就是詐騙！", "🛡️ 遇轉帳先喊停")
         ],
         "praise": "遇到假客服要求轉帳直接識破，守住荷包超冷靜！",
         "q_title": "隨堂考：有人自稱平台客服，說您的帳戶被凍結，必須先轉帳一筆資金才能解鎖，您應該？",
@@ -440,13 +440,14 @@ UNITS_DATA = [
         "short_label": "第7關",
         "title": "高息質押與龐氏騙局話術",
         "badge_icon": "📉",
-        "theme_color": (20, 184, 166),
+        "accent_hex": "#14b8a6",
+        "grad_css": "linear-gradient(135deg, #0f172a 0%, #115e59 100%)",
         "concept": "宣稱「躺賺年化超高利息、穩領分紅、拉人頭加碼」的投資方案，往往是用後面人的本金付前面人的利息。",
-        "visual_steps": [
-            "1. 標榜「零風險高息、每天固定領幣」",
-            "2. 鼓勵揪朋友一起加入、拉下線拿額外獎勵",
-            "3. 一旦新資金變少，出金就會卡關或直接跑路",
-            "防詐口訣：高息無風險多半是陷阱，本金安全擺第一！"
+        "story_frames": [
+            ("STEP 1・超高報酬誘惑", "宣稱「零風險躺賺超高利息、每天穩領分紅」", "💰 報酬高得不合常理"),
+            ("STEP 2・鼓勵拉人頭", "主打推薦朋友加入、拉下線就能拿額外獎金", "👥 靠新資金撐場面"),
+            ("STEP 3・資金斷鏈風險", "一旦沒有新資金進來，出金就會延遲甚至停止", "📉 隨時可能無法出金"),
+            ("防詐口訣", "超高息又拉人頭要小心，本金安全永遠第一！", "🛡️ 不貪不盲跟")
         ],
         "praise": "看穿超高息與拉人頭話術，不被甜頭沖昏頭！",
         "q_title": "隨堂考：某平台宣稱「穩領超高利息且推薦朋友加入可拿高獎金」，最需要警覺什麼風險？",
@@ -462,13 +463,14 @@ UNITS_DATA = [
         "short_label": "第8關",
         "title": "社交工程與假交友投資",
         "badge_icon": "💔",
-        "theme_color": (249, 115, 22),
+        "accent_hex": "#f97316",
+        "grad_css": "linear-gradient(135deg, #1e1b4b 0%, #9a3412 100%)",
         "concept": "網路認識不久就熱烈關心、建立信任，隨後帶你操作特定交易平台或投資標的，是常見的養套殺手法。",
-        "visual_steps": [
-            "1. 網友快速建立高度情感信任與日常噓寒問暖",
-            "2. 聊到理財時，引導你去「他熟悉的專屬平台」操作",
-            "3. 帳面看似賺錢，想領出大筆金額卻處處受阻",
-            "防詐口訣：感情升溫卻帶你去陌生平台投資，快踩煞車！"
+        "story_frames": [
+            ("STEP 1・快速建立感情", "剛認識不久就天天噓寒問暖、建立高度信任感", "💬 讓你卸下防備心"),
+            ("STEP 2・引導特定平台", "聊到理財時，帶你到「他熟悉的專屬平台」操作", "📊 帳面數字看似很甜"),
+            ("STEP 3・出金處處受阻", "想把獲利或本金領出來時，卻被要求繳費或卡住", "💔 感情與資金雙失"),
+            ("防詐口訣", "網聊升溫卻帶你去陌生平台投資，立刻踩煞車！", "🛡️ 交友不碰陌生投資")
         ],
         "praise": "理智線穩穩在線，交友與投資界線劃分得非常清楚！",
         "q_title": "隨堂考：剛在網路認識不久的朋友，熱心教您在特定平台做投資並秀出獲利截圖，您應該？",
@@ -484,13 +486,14 @@ UNITS_DATA = [
         "short_label": "第9關",
         "title": "錢包分層管理（熱錢包／冷錢包）",
         "badge_icon": "🧱",
-        "theme_color": (59, 130, 246),
+        "accent_hex": "#3b82f6",
+        "grad_css": "linear-gradient(135deg, #0f172a 0%, #1e40af 100%)",
         "concept": "日常互動、領測試或玩 DApp 用「小額熱錢包」；主力資產放「冷錢包／安全錢包」，把風險隔離開來。",
-        "visual_steps": [
-            "1. 日常互動與新專案測試 → 只放小額資金",
-            "2. 主力數位資產 → 隔離存放，不隨便連接陌生網站",
-            "3. 就算日常錢包遇到風險，主力資產也能受到保護",
-            "防詐口訣：雞蛋不同籃，日常互動與主力資產要分開！"
+        "story_frames": [
+            ("STEP 1・日常互動錢包", "平常逛網站、測試互動只放「小額資金」", "⚡ 方便但風險隔離"),
+            ("STEP 2・主力安全錢包", "主要資產分開存放，不隨便連接陌生網頁簽名", "🧊 降低單點全軍覆沒風險"),
+            ("STEP 3・風險最小化", "就算日常錢包遇到狀況，主力資產也能受到保護", "🧱 分層防護更穩健"),
+            ("防詐口訣", "雞蛋不放同一個籃子，日常互動與主力資產要分開！", "🛡️ 分層管理最穩")
         ],
         "praise": "懂得把資產分層隔離，風險控管意識已經很專業了！",
         "q_title": "隨堂考：平常想要體驗新網站或互動時，較建議怎麼做來降低風險？",
@@ -506,13 +509,14 @@ UNITS_DATA = [
         "short_label": "第10關",
         "title": "遇到可疑連結／截圖怎麼查證？",
         "badge_icon": "🛡️",
-        "theme_color": (168, 85, 247),
+        "accent_hex": "#a855f7",
+        "grad_css": "linear-gradient(135deg, #0f172a 0%, #6b21a8 100%)",
         "concept": "遇到可疑網址、投資群組或截圖，先停看聽、查證官方來源，並善用防詐查詢工具與 165 反詐騙專線。",
-        "visual_steps": [
-            "1. 停：先暫停轉帳、登入或簽署授權動作",
-            "2. 查：核對官方網域、公司登記或防詐通報資訊",
-            "3. 報：遇疑似詐騙可撥打 165 或向平台通報分享",
-            "防詐口訣：多一秒查證，少一分損失，大家一起防詐！"
+        "story_frames": [
+            ("STEP 1・先停下來", "遇到可疑連結或催促操作，先暫停轉帳與簽名", "⏸️ 給自己冷靜幾秒"),
+            ("STEP 2・核對與查證", "檢查網域、官方公告或丟進防詐審核牆交叉比對", "🔎 查證來源真偽"),
+            ("STEP 3・通報與分享", "發現可疑詐騙趕快通報並提醒身邊的人", "📢 165 與同儕一起防詐"),
+            ("防詐口訣", "多一秒查證，少一分損失，大家一起守住防線！", "🏆 恭喜完成 10 關")
         ],
         "praise": "恭喜完成全部 10 關！你已經是合格的數位資產防詐小尖兵！",
         "q_title": "隨堂考：看到可疑的投資連結或詐騙截圖時，下列哪個步驟最完整？",
@@ -526,78 +530,240 @@ UNITS_DATA = [
 ]
 
 
-def generate_unit_video(unit: dict) -> str | None:
-    """為每一關自動生成簡單易懂的視覺化短影音 (.mp4)，若本機有自製影片則優先播放。"""
-    custom_mp4 = os.path.join(VIDEO_DIR, f"{unit['key']}_custom.mp4")
-    if os.path.exists(custom_mp4):
-        return custom_mp4
+def render_unit_mini_video_player(unit: dict, stage_num: int):
+    """每題專屬、零外部套件依賴、自動循環播放的簡單易懂防詐短片播放器。"""
+    player_id = f"mini-video-{unit['key']}"
+    badge_icon = html.escape(unit["badge_icon"])
+    short_lbl = html.escape(unit["short_label"])
+    title_txt = html.escape(unit["title"])
+    accent_hex = unit["accent_hex"]
+    grad_css = unit["grad_css"]
+    frames_json = json.dumps(unit["story_frames"], ensure_ascii=False)
 
-    auto_mp4 = os.path.join(VIDEO_DIR, f"{unit['key']}_auto.mp4")
-    if os.path.exists(auto_mp4):
-        return auto_mp4
+    html_code = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8">
+    <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; }
+        body { margin: 0; padding: 4px; background: transparent; color: #ffffff; }
 
-    if not (HAS_PIL and HAS_IMAGEIO):
-        return None
+        .vp-box {
+            background: __GRAD_CSS__;
+            border: 2px solid rgba(255, 255, 255, 0.22);
+            border-radius: 22px;
+            padding: 20px 22px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+        }
+        .vp-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .vp-tag {
+            background: rgba(255, 255, 255, 0.16);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+        .vp-controls {
+            display: flex;
+            gap: 8px;
+        }
+        .vp-btn {
+            background: rgba(15, 23, 42, 0.72);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            padding: 5px 13px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .vp-btn:hover { background: rgba(15, 23, 42, 0.95); }
 
-    try:
-        W, H = 960, 540
-        r, g, b = unit["theme_color"]
-        f_badge = load_font(34, bold=True)
-        f_title = load_font(42, bold=True)
-        f_step = load_font(28, bold=True)
-        f_tip = load_font(22, bold=False)
+        @keyframes slidePop {
+            0% { opacity: 0.25; transform: translateY(8px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .vp-stage {
+            background: rgba(15, 23, 42, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 18px;
+            padding: 22px 24px;
+            min-height: 155px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 10px;
+            animation: slidePop 0.32s ease-out;
+        }
+        .vp-step-badge {
+            display: inline-block;
+            align-self: flex-start;
+            background: __ACCENT_HEX__;
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 800;
+        }
+        .vp-main-line {
+            font-size: 21px;
+            font-weight: 800;
+            line-height: 1.45;
+            color: #ffffff;
+        }
+        .vp-sub-pill {
+            display: inline-block;
+            align-self: flex-start;
+            background: rgba(251, 191, 36, 0.18);
+            border: 1px solid rgba(251, 191, 36, 0.55);
+            color: #fef08a;
+            padding: 4px 13px;
+            border-radius: 999px;
+            font-size: 14.5px;
+            font-weight: 700;
+        }
+        .vp-dots {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .vp-dot {
+            flex: 1;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.22);
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .vp-dot-fill {
+            height: 100%;
+            width: 0%;
+            background: #fbbf24;
+            transition: width 0.12s linear;
+        }
+    </style>
+    </head>
+    <body>
+        <div class="vp-box" id="__PLAYER_ID__">
+            <div class="vp-top">
+                <span class="vp-tag">🎬 易懂防詐短片・__SHORT_LBL__：__BADGE_ICON__ __TITLE_TXT__</span>
+                <div class="vp-controls">
+                    <button class="vp-btn" id="toggle-__PLAYER_ID__">⏸ 暫停</button>
+                    <button class="vp-btn" id="replay-__PLAYER_ID__">🔁 重播</button>
+                </div>
+            </div>
+            <div class="vp-stage" id="stage-__PLAYER_ID__">
+                <span class="vp-step-badge" id="badge-__PLAYER_ID__"></span>
+                <div class="vp-main-line" id="main-__PLAYER_ID__"></div>
+                <span class="vp-sub-pill" id="sub-__PLAYER_ID__"></span>
+            </div>
+            <div class="vp-dots" id="dots-__PLAYER_ID__"></div>
+        </div>
 
-        frames = []
-        steps = unit["visual_steps"]
-        # 每個重點步驟停留 28 幀（約 1.4 秒 @ 20fps），整支約 5.6 秒循環易懂視覺短片
-        for step_idx, step_text in enumerate(steps):
-            for local_f in range(28):
-                img = Image.new("RGB", (W, H), (15, 23, 42))
-                draw = ImageDraw.Draw(img)
+        <script>
+            (function() {
+                const frames = __FRAMES_JSON__;
+                const stepDuration = 2200;
+                let idx = 0;
+                let elapsed = 0;
+                let playing = true;
+                let lastTs = performance.now();
 
-                # 頂部漸層色條與關卡徽章
-                draw.rectangle([0, 0, W, 92], fill=(r, g, b))
-                header_txt = f"{unit['badge_icon']}  {unit['short_label']}｜{unit['title']}"
-                draw.text((28, 22), header_txt, font=f_title, fill=(255, 255, 255))
+                const badgeEl = document.getElementById("badge-__PLAYER_ID__");
+                const mainEl = document.getElementById("main-__PLAYER_ID__");
+                const subEl = document.getElementById("sub-__PLAYER_ID__");
+                const stageEl = document.getElementById("stage-__PLAYER_ID__");
+                const dotsWrap = document.getElementById("dots-__PLAYER_ID__");
+                const toggleBtn = document.getElementById("toggle-__PLAYER_ID__");
+                const replayBtn = document.getElementById("replay-__PLAYER_ID__");
 
-                # 顯示 4 步驟進度卡片，目前進行中的步驟高亮發光
-                y_start = 118
-                for s_i, s_txt in enumerate(steps):
-                    box_y1 = y_start + s_i * 86
-                    box_y2 = box_y1 + 72
-                    is_active = (s_i == step_idx)
-                    is_done = (s_i < step_idx)
+                const fills = [];
+                frames.forEach((_, i) => {
+                    const dot = document.createElement("div");
+                    dot.className = "vp-dot";
+                    dot.title = "切換到第 " + (i + 1) + " 段";
+                    const fill = document.createElement("div");
+                    fill.className = "vp-dot-fill";
+                    dot.appendChild(fill);
+                    dot.addEventListener("click", () => {
+                        idx = i;
+                        elapsed = 0;
+                        renderFrame(true);
+                    });
+                    dotsWrap.appendChild(dot);
+                    fills.push(fill);
+                });
 
-                    if is_active:
-                        bg_col = (30, 41, 59)
-                        border_col = (251, 191, 36)
-                        txt_col = (254, 240, 138)
-                        draw.rounded_rectangle([36, box_y1, W - 36, box_y2], radius=16, fill=bg_col, outline=border_col, width=3)
-                    elif is_done:
-                        draw.rounded_rectangle([36, box_y1, W - 36, box_y2], radius=16, fill=(20, 35, 50), outline=(52, 211, 153), width=2)
-                        txt_col = (167, 243, 208)
-                    else:
-                        draw.rounded_rectangle([36, box_y1, W - 36, box_y2], radius=16, fill=(22, 30, 46), outline=(51, 65, 85), width=1)
-                        txt_col = (148, 163, 184)
+                function renderFrame(animateStage) {
+                    const f = frames[idx];
+                    badgeEl.textContent = f[0] + " (" + (idx + 1) + "/" + frames.length + ")";
+                    mainEl.textContent = f[1];
+                    subEl.textContent = f[2];
+                    if (animateStage) {
+                        stageEl.style.animation = "none";
+                        void stageEl.offsetWidth;
+                        stageEl.style.animation = "slidePop 0.32s ease-out";
+                    }
+                    fills.forEach((fl, i) => {
+                        if (i < idx) fl.style.width = "100%";
+                        else if (i > idx) fl.style.width = "0%";
+                    });
+                }
 
-                    prefix = "▶ " if is_active else ("✓ " if is_done else "  ")
-                    draw.text((56, box_y1 + 18), f"{prefix}{s_txt}", font=f_step, fill=txt_col)
+                toggleBtn.addEventListener("click", () => {
+                    playing = !playing;
+                    toggleBtn.textContent = playing ? "⏸ 暫停" : "▶ 繼續";
+                    lastTs = performance.now();
+                });
 
-                # 底部進度條
-                prog_ratio = ((step_idx * 28) + local_f + 1) / (len(steps) * 28)
-                draw.rectangle([0, H - 12, W, H], fill=(30, 41, 59))
-                draw.rectangle([0, H - 12, int(W * prog_ratio), H], fill=(251, 191, 36))
+                replayBtn.addEventListener("click", () => {
+                    idx = 0;
+                    elapsed = 0;
+                    playing = true;
+                    toggleBtn.textContent = "⏸ 暫停";
+                    lastTs = performance.now();
+                    renderFrame(true);
+                });
 
-                frames.append(img)
+                renderFrame(true);
 
-        imageio.mimsave(auto_mp4, frames, fps=20, codec="libx264", macro_block_size=1)
-        return auto_mp4
-    except Exception:
-        return None
+                function tick(now) {
+                    const dt = now - lastTs;
+                    lastTs = now;
+                    if (playing) {
+                        elapsed += dt;
+                        const pct = Math.min(100, (elapsed / stepDuration) * 100);
+                        fills[idx].style.width = pct + "%";
+                        if (elapsed >= stepDuration) {
+                            fills[idx].style.width = "100%";
+                            elapsed = 0;
+                            idx = (idx + 1) % frames.length;
+                            renderFrame(true);
+                        }
+                    }
+                    requestAnimationFrame(tick);
+                }
+                requestAnimationFrame(tick);
+            })();
+        </script>
+    </body>
+    </html>
+    """.replace("__PLAYER_ID__", player_id).replace("__SHORT_LBL__", short_lbl).replace("__BADGE_ICON__", badge_icon).replace("__TITLE_TXT__", title_txt).replace("__ACCENT_HEX__", accent_hex).replace("__GRAD_CSS__", grad_css).replace("__FRAMES_JSON__", frames_json)
+
+    components.html(html_code, height=285)
 
 
 # ==========================================
-# 🎓 積分兌換證照中心：4 款成就證照＋高質感 PNG 證書繪製
+# 🎓 積分兌換證照中心：高對比典禮證書 PNG 繪製
 # ==========================================
 CERTIFICATES_CATALOG = [
     {
@@ -606,10 +772,10 @@ CERTIFICATES_CATALOG = [
         "en_title": "DIGITAL ANTI-SCAM FOUNDATION CERTIFICATE",
         "cost": 150,
         "tier_tag": "FOUNDATION TIER",
-        "accent": (56, 189, 248),
-        "gold": (250, 204, 21),
-        "bg_top": (15, 23, 42),
-        "bg_bot": (30, 58, 138),
+        "accent": (29, 78, 216),
+        "gold": (180, 83, 9),
+        "paper_top": (255, 251, 235),
+        "paper_bot": (254, 243, 199),
         "desc": "表彰學習者已完成基礎防詐認知訓練，能辨識常見投資話術與假客服陷阱，建立第一道數位防線。"
     },
     {
@@ -618,10 +784,10 @@ CERTIFICATES_CATALOG = [
         "en_title": "ON-CHAIN SECURITY GUARDIAN CERTIFICATE",
         "cost": 300,
         "tier_tag": "GUARDIAN TIER",
-        "accent": (52, 211, 153),
-        "gold": (251, 191, 36),
-        "bg_top": (6, 78, 59),
-        "bg_bot": (15, 23, 42),
+        "accent": (4, 120, 87),
+        "gold": (180, 83, 9),
+        "paper_top": (240, 253, 250),
+        "paper_bot": (209, 250, 229),
         "desc": "表彰學習者熟悉助記詞離線保存、Permit2 授權控管與仿冒網域識別，具備穩健的 Web3 資產防護能力。"
     },
     {
@@ -630,10 +796,10 @@ CERTIFICATES_CATALOG = [
         "en_title": "COMMUNITY ANTI-SCAM VANGUARD CERTIFICATE",
         "cost": 450,
         "tier_tag": "VANGUARD TIER",
-        "accent": (244, 114, 182),
-        "gold": (253, 224, 71),
-        "bg_top": (88, 28, 135),
-        "bg_bot": (15, 23, 42),
+        "accent": (157, 23, 77),
+        "gold": (180, 83, 9),
+        "paper_top": (253, 242, 248),
+        "paper_bot": (252, 231, 243),
         "desc": "表彰學習者具備高強度識詐敏銳度與社群防護意識，能協助身邊親友與同儕避開高風險連結與詐騙陷阱。"
     },
     {
@@ -642,106 +808,107 @@ CERTIFICATES_CATALOG = [
         "en_title": "WEB3 DIGITAL ASSET LITERACY GRANDMASTER",
         "cost": 650,
         "tier_tag": "GRANDMASTER TIER",
-        "accent": (251, 191, 36),
-        "gold": (254, 240, 138),
-        "bg_top": (120, 53, 15),
-        "bg_bot": (17, 24, 39),
+        "accent": (124, 45, 18),
+        "gold": (202, 138, 4),
+        "paper_top": (255, 251, 235),
+        "paper_bot": (253, 230, 138),
         "desc": "全平台最高榮譽成就證書！肯定學習者在數位資產安全、零信任授權與反詐查證上的全方位素養。"
     }
 ]
+
+
+def wrap_text_lines(draw, text: str, font, max_width: int) -> list[str]:
+    lines = []
+    curr = ""
+    for ch in text:
+        test = curr + ch
+        bbox = draw.textbbox((0, 0), test, font=font)
+        if (bbox[2] - bbox[0]) > max_width and curr:
+            lines.append(curr)
+            curr = ch
+        else:
+            curr = test
+    if curr:
+        lines.append(curr)
+    return lines
 
 
 def build_certificate_png(cert: dict, holder_name: str, visitor_id: str, cert_code: str, issued_at: str) -> bytes | None:
     if not HAS_PIL:
         return None
     W, H = 1400, 960
-    img = Image.new("RGB", (W, H), cert["bg_top"])
+    img = Image.new("RGB", (W, H), cert["paper_top"])
     draw = ImageDraw.Draw(img)
 
-    # 背景漸層
-    r1, g1, b1 = cert["bg_top"]
-    r2, g2, b2 = cert["bg_bot"]
+    # 典禮淺色羊皮紙漸層，確保深色字體高對比、每一行都清楚可讀
+    r1, g1, b1 = cert["paper_top"]
+    r2, g2, b2 = cert["paper_bot"]
     for y in range(H):
-        t_ratio = y / max(1, H - 1)
-        rr = int(r1 + (r2 - r1) * t_ratio)
-        gg = int(g1 + (g2 - g1) * t_ratio)
-        bb = int(b1 + (b2 - b1) * t_ratio)
+        ratio = y / max(1, H - 1)
+        rr = int(r1 + (r2 - r1) * ratio)
+        gg = int(g1 + (g2 - g1) * ratio)
+        bb = int(b1 + (b2 - b1) * ratio)
         draw.line([(0, y), (W, y)], fill=(rr, gg, bb))
 
-    # 裝飾幾何光圈
-    ax, ay, az = cert["accent"]
-    draw.ellipse([W - 340, -140, W + 140, 340], outline=(ax, ay, az), width=3)
-    draw.ellipse([-180, H - 320, 260, H + 120], outline=cert["gold"], width=3)
+    # 外框與內框
+    draw.rounded_rectangle([32, 32, W - 32, H - 32], radius=26, outline=cert["accent"], width=7)
+    draw.rounded_rectangle([52, 52, W - 52, H - 52], radius=20, outline=cert["gold"], width=3)
 
-    # 雙層典禮邊框
-    draw.rounded_rectangle([36, 36, W - 36, H - 36], radius=28, outline=cert["gold"], width=5)
-    draw.rounded_rectangle([54, 54, W - 54, H - 54], radius=22, outline=(ax, ay, az), width=2)
-
-    # 四角徽章點綴
-    for cx, cy in [(82, 82), (W - 82, 82), (82, H - 82), (W - 82, H - 82)]:
-        draw.ellipse([cx - 12, cy - 12, cx + 12, cy + 12], fill=cert["gold"])
-
-    f_tag = load_font(22, bold=True)
-    f_en = load_font(20, bold=True)
-    f_main_title = load_font(54, bold=True)
-    f_sub = load_font(26, bold=False)
-    f_holder = load_font(58, bold=True)
-    f_desc = load_font(26, bold=False)
-    f_meta = load_font(21, bold=True)
+    f_top = load_font(22, bold=True)
+    f_sub = load_font(28, bold=True)
+    f_title = load_font(56, bold=True)
+    f_label = load_font(26, bold=True)
+    f_holder = load_font(52, bold=True)
+    f_desc = load_font(28, bold=False)
+    f_meta = load_font(24, bold=True)
     f_seal = load_font(24, bold=True)
 
-    # 頂部機構與階級標籤
-    draw.text((110, 96), "YUANPEI UNIVERSITY · DIGITAL ASSET LITERACY & ANTI-SCAM ECOSYSTEM", font=f_en, fill=(ax, ay, az))
-    draw.rounded_rectangle([W - 360, 88, W - 110, 134], radius=22, fill=(ax, ay, az))
-    draw.text((W - 335, 97), cert["tier_tag"], font=f_tag, fill=(15, 23, 42))
+    # 頂部單位與證照階級
+    draw.text((100, 92), "元培醫事科技大學 資訊管理系 · 數位資產素養與防詐平台", font=f_top, fill=cert["accent"])
+    draw.rounded_rectangle([W - 360, 84, W - 100, 132], radius=20, fill=cert["accent"])
+    draw.text((W - 332, 94), cert["tier_tag"], font=f_top, fill=(255, 255, 255))
 
-    # 證書主標題
-    clean_cert_name = cert["name"].encode("ascii", "ignore").decode()
-    title_display = cert["name"] if any("\u4e00" <= ch <= "\u9fff" for ch in cert["name"]) else clean_cert_name
-    draw.text((110, 175), "成就榮譽證書 · CERTIFICATE OF ACHIEVEMENT", font=f_sub, fill=(226, 232, 240))
-    draw.text((110, 225), title_display, font=f_main_title, fill=cert["gold"])
+    draw.text((100, 152), "CERTIFICATE OF ACHIEVEMENT · 成就榮譽證書", font=f_sub, fill=(71, 85, 105))
 
-    # 分隔金線
-    draw.line([(110, 308), (W - 110, 308)], fill=cert["gold"], width=3)
+    # 證照主標題（自動換行防裁切）
+    title_lines = wrap_text_lines(draw, cert["name"], f_title, W - 220)
+    y_t = 202
+    for tl in title_lines[:2]:
+        draw.text((100, y_t), tl, font=f_title, fill=cert["accent"])
+        y_t += 68
 
-    # 獲證者姓名
-    draw.text((110, 342), "茲證明以下學習者通過平台資安素養與防詐挑戰，特頒此證：", font=f_sub, fill=(203, 213, 225))
-    draw.rounded_rectangle([110, 392, W - 110, 488], radius=18, fill=(255, 255, 255), outline=cert["gold"], width=2)
-    draw.text((140, 408), f"{holder_name}   ({visitor_id})", font=f_holder, fill=(15, 23, 42))
+    draw.line([(100, y_t + 8), (W - 100, y_t + 8)], fill=cert["gold"], width=4)
 
-    # 證書說明文字（自動斷行）
-    desc_txt = cert["desc"]
-    words = list(desc_txt)
-    lines = []
-    curr_line = ""
-    for ch in words:
-        test_line = curr_line + ch
-        bbox = draw.textbbox((0, 0), test_line, font=f_desc)
-        if bbox[2] - bbox[0] > (W - 240):
-            lines.append(curr_line)
-            curr_line = ch
-        else:
-            curr_line = test_line
-    if curr_line:
-        lines.append(curr_line)
+    # 獲證者姓名框
+    y_h_lbl = y_t + 32
+    draw.text((100, y_h_lbl), "茲證明以下學習者通過平台資安素養與防詐挑戰，特頒此證：", font=f_label, fill=(30, 41, 59))
 
-    y_desc = 525
-    for ln in lines[:3]:
-        draw.text((110, y_desc), ln, font=f_desc, fill=(241, 245, 249))
-        y_desc += 42
+    box_y1 = y_h_lbl + 44
+    box_y2 = box_y1 + 96
+    draw.rounded_rectangle([100, box_y1, W - 100, box_y2], radius=16, fill=(255, 255, 255), outline=cert["accent"], width=3)
+    holder_display = f"{holder_name}  ({visitor_id})"
+    holder_lines = wrap_text_lines(draw, holder_display, f_holder, W - 250)
+    draw.text((130, box_y1 + 18), holder_lines[0], font=f_holder, fill=(15, 23, 42))
 
-    # 底部資訊與官方防詐印章
-    draw.line([(110, 715), (W - 110, 715)], fill=(148, 163, 184), width=2)
-    draw.text((110, 745), f"證書編號：{cert_code}", font=f_meta, fill=(226, 232, 240))
-    draw.text((110, 785), f"兌換門檻：{cert['cost']} Coins", font=f_meta, fill=cert["gold"])
-    draw.text((110, 825), f"簽發日期：{issued_at}", font=f_meta, fill=(226, 232, 240))
+    # 證書說明文字（完整換行、不截斷）
+    desc_lines = wrap_text_lines(draw, cert["desc"], f_desc, W - 220)
+    y_d = box_y2 + 30
+    for dl in desc_lines:
+        draw.text((100, y_d), dl, font=f_desc, fill=(30, 41, 59))
+        y_d += 42
 
-    # 右側圓章
-    sx, sy, sr = W - 220, 795, 72
-    draw.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], outline=cert["gold"], width=4, fill=(30, 41, 59))
-    draw.ellipse([sx - sr + 8, sy - sr + 8, sx + sr - 8, sy + sr - 8], outline=(ax, ay, az), width=2)
-    draw.text((sx - 38, sy - 28), "防詐認證", font=f_seal, fill=cert["gold"])
-    draw.text((sx - 44, sy + 4), "VERIFIED", font=f_tag, fill=(255, 255, 255))
+    # 底部證書編號、門檻、日期與防詐印章
+    footer_y = H - 225
+    draw.line([(100, footer_y - 18), (W - 100, footer_y - 18)], fill=(148, 163, 184), width=2)
+    draw.text((100, footer_y), f"證書編號：{cert_code}", font=f_meta, fill=(15, 23, 42))
+    draw.text((100, footer_y + 40), f"兌換門檻：{cert['cost']} Coins", font=f_meta, fill=cert["accent"])
+    draw.text((100, footer_y + 80), f"簽發日期：{issued_at}", font=f_meta, fill=(15, 23, 42))
+
+    # 右側徽章印章
+    sx, sy, sr = W - 210, footer_y + 52, 74
+    draw.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=cert["accent"], outline=cert["gold"], width=5)
+    draw.text((sx - 46, sy - 28), "防詐認證", font=f_seal, fill=(255, 255, 255))
+    draw.text((sx - 46, sy + 6), "VERIFIED", font=f_top, fill=(254, 240, 138))
 
     buf = io.BytesIO()
     img.save(buf, format="PNG")
@@ -1841,7 +2008,7 @@ with st.sidebar.expander(t["vision_expander"]):
 if menu_idx == 0:
     st.header("🏠 新興數位資產素養平台設計與教育核心總覽")
     st.write("""
-    本專題針對大專院校學生與青年世代，打造兼具**「數位資產素養教育」**、**「短影音微學習」**、**「社群同儕防詐互助」**與**「成就證照兌換」**的 Web3 資安教育生態系。
+    本專題針對大專院校學生與青年世代，打造兼具**「數位資產素養教育」**、**「10 關視覺化防詐短片微學習」**、**「社群同儕防詐互助」**與**「成就證照兌換」**的 Web3 資安教育生態系。
     """)
 
     st.markdown("---")
@@ -1866,22 +2033,22 @@ if menu_idx == 0:
     st.subheader("🌟 平台核心互動模組架構")
     col_c1, col_c2 = st.columns(2)
     with col_c1:
-        st.markdown("### 🎬 模組一：10 關視覺化短影音微學習")
-        st.info("每關皆配有簡單易懂的防詐重點視覺短影音（也支援日後放入 `videos/unit_X_custom.mp4` 自製影片），搭配隨堂測驗與防刷分機制。")
+        st.markdown("### 🎬 模組一：10 關視覺化防詐短片微學習")
+        st.info("每一關皆有專屬自動循環播放的防詐重點短片播放器，搭配隨堂測驗與防刷分機制。")
         st.markdown("### 🔍 模組二：社群防詐網址與截圖智慧審核牆")
         st.warning("支援網址與現場截圖雙軌分析！自動辨識網站用途與畫面文字，若截圖線索不足還會主動引導補充資訊。")
     with col_c2:
         st.markdown("### 🥠 模組三：Web3 幸運餅乾盲盒開箱")
         st.info("兩段式全螢幕心跳開獎體驗，每位訪客每日享有 3 次抽獎機會，獲得專屬防禦護身符卡片與積分獎勵。")
         st.markdown("### 🎓 模組四：積分兌換成就證照中心")
-        st.warning("累積的學習積分可兌換 4 款不同階級的防詐成就證書，支援自訂姓名並一鍵下載高質感 PNG 證照圖檔。")
+        st.warning("累積的學習積分可兌換 4 款不同階級的防詐成就證書，支援自訂姓名並一鍵下載高畫質 PNG 證照圖檔。")
 
 # ==========================================
-# 2. 短影音微學習專區（10 關＋每題專屬簡單易懂視覺短影音）
+# 2. 短影音微學習專區（10 關＋每題專屬簡單易懂視覺短片）
 # ==========================================
 elif menu_idx == 1:
     st.header("🎬 短影音微學習與隨堂測驗專區（共 10 關）")
-    st.write("每一關都配有**簡單易懂的防詐重點視覺短影音**與**隨堂測驗**，答對即可領取 **+50 Coins** 並解鎖下一關！（若日後你們自己拍好／剪好影片，放進 `videos/unit_1_custom.mp4` ～ `videos/unit_10_custom.mp4` 就會自動替換播放。）")
+    st.write("每一關都有專屬的**易懂防詐短片**（自動分鏡播放＋進度條＋可點選切換段落／暫停／重播）與**隨堂測驗**，答對即可領取 **+50 Coins** 並解鎖下一關！")
 
     st.markdown("### 🗺️ 10 關闖關地圖（點擊可自由切換關卡）")
     row1_cols = st.columns(5)
@@ -1915,13 +2082,7 @@ elif menu_idx == 1:
         </div>
         """, unsafe_allow_html=True)
 
-        video_path = generate_unit_video(curr_unit)
-        if video_path and os.path.exists(video_path):
-            st.video(video_path)
-        else:
-            st.markdown("#### 🎞️ 本關防詐重點視覺導覽")
-            for idx_step, st_line in enumerate(curr_unit["visual_steps"], 1):
-                st.info(f"**重點 {idx_step}**：{st_line}")
+        render_unit_mini_video_player(curr_unit, curr_idx + 1)
 
         if u_key in st.session_state.completed_units:
             if st.session_state.just_passed_unit == u_key:
@@ -1953,7 +2114,7 @@ elif menu_idx == 1:
                     st.balloons()
                     st.rerun()
                 else:
-                    st.error("❌ **差一點就對了！** 再看一眼上方的核心防詐觀念與影片重點，你一定可以守住防線！")
+                    st.error("❌ **差一點就對了！** 再看一眼上方的防詐短片重點與核心觀念，你一定可以守住防線！")
 
     with col_v2:
         st.markdown("### 📊 10 關闖關進度儀表板")
@@ -1962,9 +2123,9 @@ elif menu_idx == 1:
         st.progress(completed_count / len(UNITS_DATA))
 
         st.info(
-            "🧠 **微學習與自製影片擴充說明**：\n\n"
-            "• **10 關完整題庫**：涵蓋假投資群組、助記詞保護、假空投、Permit2 授權、仿冒網域、假客服、資金盤、假交友、分層錢包與查證通報。\n\n"
-            "• **自製影片無縫替換**：每關皆有自動生成的易懂視覺短影音；若日後你們剪輯好自己的影片，命名為 `unit_1_custom.mp4` ～ `unit_10_custom.mp4` 放入 `videos/` 資料夾即可自動播放。"
+            "🧠 **10 關防詐短片與測驗說明**：\n\n"
+            "• **10 題全覆蓋**：涵蓋假投資群組、助記詞保護、假空投、Permit2 授權、仿冒網域、假客服、資金盤、假交友、分層錢包與查證通報。\n\n"
+            "• **簡單易懂分鏡短片**：每題都用「情境 → 風險 → 做法 → 口訣」4 段自動播放，支援點選進度條跳段、暫停與重播。"
         )
 
 # ==========================================
@@ -2123,7 +2284,7 @@ elif menu_idx == 3:
     col_g1, col_g2 = st.columns([1.3, 0.7])
     with col_g1:
         remaining = 3 - st.session_state.cookie_count
-        st.markdown(t["cookie_台"].format(rem=remaining))
+        st.markdown(t["cookie_station"].format(rem=remaining))
 
         if remaining > 0:
             if st.button(t["cookie_btn"], use_container_width=True):
@@ -2208,7 +2369,7 @@ elif menu_idx == 3:
         st.info(t["cookie_pool_body"])
 
 # ==========================================
-# 5. 積分兌換證照中心（4 款證照＋高質感 PNG 下載）
+# 5. 積分兌換證照中心（4 款證照＋清晰 PNG 下載）
 # ==========================================
 elif menu_idx == 4:
     st.header("🎓 積分兌換成就證照中心")
