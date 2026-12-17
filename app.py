@@ -6,19 +6,26 @@ import os
 import re
 import html
 import io
+import math
 import base64
 import json
+import hashlib
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 from datetime import datetime
 
 try:
-    from PIL import Image, ImageStat
+    from PIL import Image, ImageDraw, ImageFont, ImageStat, ImageFilter
     HAS_PIL = True
 except ImportError:
     HAS_PIL = False
 
-# 頁面配置
+try:
+    import imageio.v2 as imageio
+    HAS_IMAGEIO = True
+except ImportError:
+    HAS_IMAGEIO = False
+
 st.set_page_config(
     page_title="數位資產素養與社群防詐平台",
     page_icon="🛡️",
@@ -27,15 +34,19 @@ st.set_page_config(
 
 DB_PATH = "anti_scam.db"
 UPLOAD_DIR = "uploads"
+VIDEO_DIR = "videos"
+CERT_DIR = "certificates"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
+os.makedirs(VIDEO_DIR, exist_ok=True)
+os.makedirs(CERT_DIR, exist_ok=True)
 
 # ==========================================
-# 🌐 多語系字典（支援 繁體中文 / English / 日本語）
+# 🌐 多語系字典
 # ==========================================
 I18N = {
     "zh-TW": {
         "hero_title": "🛡️ 數位資產素養與社群防詐推廣平台",
-        "hero_sub": "結合短影音微學習、台美股與加密貨幣多維度識詐引擎之新興互動生態系",
+        "hero_sub": "結合原創視覺短影音微學習、多維度識詐引擎與成就證照兌換之新興互動生態系",
         "hero_tag": "🎓 115學年度元培醫事科技大學資管系畢業專題 ｜ 指導老師：杜建志 ｜ 組員：林俊磊、吳品毅、林建愷、楊杰斯",
         "pref_btn": "⚙️ 偏好設定",
         "pref_title": "個人化設定（右上角快速調整）",
@@ -51,9 +62,10 @@ I18N = {
         "menu_label": "請選擇互動專區：",
         "menu_items": [
             "🏠 專題核心與數位資產素養總覽",
-            "🎬 短影音微學習專區",
+            "🎬 短影音微學習專區 (10關)",
             "🔍 防詐網址審核與留言牆",
             "🥠 幸運餅乾盲盒開箱",
+            "🎓 積分兌換證照中心",
             "👥 團隊成員與 WBS 分工"
         ],
         "vision_expander": "⚙️ 進階視覺辨識設定（選填）",
@@ -76,7 +88,7 @@ I18N = {
     },
     "en": {
         "hero_title": "🛡️ Digital Asset Literacy & Anti-Scam Platform",
-        "hero_sub": "Interactive Ecosystem Combining Micro-Learning Videos & Multi-Dimensional Scam Detection",
+        "hero_sub": "Original Micro-Videos, Multi-Dimensional Scam Detection & Redeemable Certificates",
         "hero_tag": "🎓 Yuanpei University Dept. of Information Management Capstone ｜ Advisor: Chien-Chih Tu",
         "pref_btn": "⚙️ Preferences",
         "pref_title": "Personalization Settings",
@@ -92,9 +104,10 @@ I18N = {
         "menu_label": "Select a section:",
         "menu_items": [
             "🏠 Overview & Asset Literacy",
-            "🎬 Micro-Learning Videos",
+            "🎬 Micro-Learning Videos (10)",
             "🔍 URL & Screenshot Scanner",
             "🥠 Lucky Cookie Gacha",
+            "🎓 Redeem Certificates",
             "👥 Team & WBS Roles"
         ],
         "vision_expander": "⚙️ Vision AI Settings (Optional)",
@@ -117,7 +130,7 @@ I18N = {
     },
     "ja": {
         "hero_title": "🛡️ デジタル資産リテラシー＆詐欺対策プラットフォーム",
-        "hero_sub": "ショート動画マイクロ学習×株式・暗号資産マルチ次元詐欺検知エコシステム",
+        "hero_sub": "オリジナル動画マイクロ学習×詐欺検知エンジン×修了証ダウンロード",
         "hero_tag": "🎓 元培医事科技大学 情報管理学科 卒業制作 ｜ 指導教員：杜建志",
         "pref_btn": "⚙️ 個人設定",
         "pref_title": "パーソナライズ設定",
@@ -133,9 +146,10 @@ I18N = {
         "menu_label": "エリアを選択：",
         "menu_items": [
             "🏠 概要と資産リテラシー",
-            "🎬 ショート動画マイクロ学習",
+            "🎬 ショート動画マイクロ学習 (10)",
             "🔍 URL・スクショ詐欺判定",
             "🥠 フォーチュンクッキーガチャ",
+            "🎓 コインで認定証を獲得",
             "👥 チーム構成とWBS分担"
         ],
         "vision_expander": "⚙️ 画像解析AI設定（任意）",
@@ -175,6 +189,7 @@ def init_session_defaults():
         "font_mode": "自動 (Auto)",
         "detected_lang": "zh-TW",
         "detected_font_px": 17.5,
+        "redeemed_certs": {},
     }
     for k, v in defaults.items():
         if k not in st.session_state:
@@ -261,7 +276,480 @@ base_px = resolve_base_font_px()
 t = I18N.get(active_lang, I18N["zh-TW"])
 
 # ==========================================
-# 🎨 全局生動活潑 CSS 視覺設計（動態字級變數 + 圓角漸層 + 懸浮動效）
+# 🔤 字型載入工具（支援中文字型自動搜尋與安全退回）
+# ==========================================
+def load_font(size: int, bold: bool = False):
+    if not HAS_PIL:
+        return None
+    candidates = [
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc" if bold else "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc" if bold else "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "C:/Windows/Fonts/msjhbd.ttc" if bold else "C:/Windows/Fonts/msjh.ttc",
+        "C:/Windows/Fonts/arialbd.ttf" if bold else "C:/Windows/Fonts/arial.ttf",
+        "/System/Library/Fonts/PingFang.ttc",
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            try:
+                return ImageFont.truetype(path, size=size)
+            except Exception:
+                continue
+    return ImageFont.load_default()
+
+
+# ==========================================
+# 🎬 10 關短影音教材定義＋自動生成簡單易懂視覺短影音
+# ==========================================
+UNITS_DATA = [
+    {
+        "key": "unit_1",
+        "short_label": "第1關",
+        "title": "保證獲利、穩賺不賠群組",
+        "badge_icon": "🚨",
+        "theme_color": (225, 29, 72),
+        "concept": "凡是群組或老師喊出「保證獲利、穩賺不賠、內線飆股」，100% 是詐騙話術，先出金小甜頭再誘騙大筆加碼。",
+        "visual_steps": [
+            "1. 陌生群組拉人，喊出「穩賺不賠、每日翻倍」",
+            "2. 前期先給一點小利潤，讓你放下戒心",
+            "3. 投入大筆資金後，客服失聯或要求繳稅解凍",
+            "防詐口訣：穩賺不賠＝直接退出＋封鎖檢舉！"
+        ],
+        "praise": "你對『穩賺不賠、保證獲利』群組零妥協，防詐雷達滿格！",
+        "q_title": "隨堂考：遇到社群群組宣稱「保證獲利、穩賺不賠、帶單操作」，最安全的做法是？",
+        "options": [
+            "先投入小額資金試試水溫",
+            "100% 高度疑似詐騙，立即退出並封鎖檢舉",
+            "把資金轉給老師代操比較省事"
+        ],
+        "correct": "100% 高度疑似詐騙，立即退出並封鎖檢舉"
+    },
+    {
+        "key": "unit_2",
+        "short_label": "第2關",
+        "title": "助記詞絕對不上雲端",
+        "badge_icon": "🔐",
+        "theme_color": (99, 102, 241),
+        "concept": "12 或 24 個英文助記詞就是錢包最高權限。千萬不要拍照存相簿、貼到 LINE 記事本或丟上雲端硬碟。",
+        "visual_steps": [
+            "1. 助記詞＝錢包金庫的唯一萬能鑰匙",
+            "2. 放進雲端相簿、LINE 記事本＝暴露在駭客視線下",
+            "3. 正確做法：手抄在紙上或金屬板，離線妥善保存",
+            "防詐口訣：助記詞不上雲端，誰要都不給！"
+        ],
+        "praise": "助記詞不上雲端是最高鐵律，你的錢包金庫安全穩固！",
+        "q_title": "隨堂考：下列哪一種保存助記詞的方式最危險、最容易被盜走資產？",
+        "options": [
+            "手抄在紙本並放在安全隱密處",
+            "截圖存在手機雲端相簿或 LINE 記事本",
+            "使用離線硬體錢包搭配紙本備份"
+        ],
+        "correct": "截圖存在手機雲端相簿或 LINE 記事本"
+    },
+    {
+        "key": "unit_3",
+        "short_label": "第3關",
+        "title": "Discord / TG 假官方空投",
+        "badge_icon": "🎁",
+        "theme_color": (16, 185, 129),
+        "concept": "突然收到自稱官方人員或管理員私訊「中大獎／免費空投」，點進去連錢包往往就是惡意釣魚網站。",
+        "visual_steps": [
+            "1. 收到私訊：「恭喜獲得免費空投／白名單！」",
+            "2. 附帶看似像官網的連結，催促你趕快連接錢包",
+            "3. 一旦簽署交易，錢包裡的代幣可能瞬間被轉走",
+            "防詐口訣：天上掉下來的免費空投，先懷疑再查證！"
+        ],
+        "praise": "面對假空投誘惑不心動、不盲點，釣魚駭客拿你沒轍！",
+        "q_title": "隨堂考：在 Discord 收到陌生管理員私訊通知領取免費空投並附連結，您應該？",
+        "options": [
+            "立刻點擊連結並連接主力錢包領取",
+            "不要點擊陌生私訊連結，改至官方公告管道查證",
+            "把錢包密碼輸入網頁驗證資格"
+        ],
+        "correct": "不要點擊陌生私訊連結，改至官方公告管道查證"
+    },
+    {
+        "key": "unit_4",
+        "short_label": "第4關",
+        "title": "Permit2 無限授權陷阱",
+        "badge_icon": "✍️",
+        "theme_color": (245, 158, 11),
+        "concept": "簽署授權（Approval / Permit）時若按下「無限額度」，未來即使離開該網站，惡意合約仍可能把代幣搬空。",
+        "visual_steps": [
+            "1. 網頁跳出簽署視窗，要求授權你的代幣額度",
+            "2. 若選「無限授權」，等於開了自動提款權限",
+            "3. 交易完成後，記得定期檢查並撤銷不需要的授權",
+            "防詐口訣：看清額度再簽名，不隨便開無限權限！"
+        ],
+        "praise": "懂得控管授權額度就是資安高手的日常，資產安全再加分！",
+        "q_title": "隨堂考：簽署錢包代幣授權時，遇到「無限授權」請求，較安全的做法是？",
+        "options": [
+            "全部直接按確認，省得每次都要簽名",
+            "確認合約可信度，僅授權所需額度，不用時可撤銷",
+            "把助記詞貼到授權視窗確認"
+        ],
+        "correct": "確認合約可信度，僅授權所需額度，不用時可撤銷"
+    },
+    {
+        "key": "unit_5",
+        "short_label": "第5關",
+        "title": "仿冒網域與相似拼字",
+        "badge_icon": "🕵️",
+        "theme_color": (139, 92, 246),
+        "concept": "釣魚網站常把字母替換成相似字元（例如少一劃、多一槓或 Punycode），外觀超像但網域完全不同。",
+        "visual_steps": [
+            "1. 搜尋引擎廣告或假客服傳來「官方登入頁」",
+            "2. 仔細看網址列：主網域多字、少字或奇怪後綴",
+            "3. 重要資產操作務必用自己平常存好的書籤進入",
+            "防詐口訣：看清楚主網域再登入，別點廣告進錢包！"
+        ],
+        "praise": "火眼金睛識破假網域，釣魚網站根本騙不到你！",
+        "q_title": "隨堂考：準備登入交易所或錢包網頁前，最應該先檢查哪裡？",
+        "options": [
+            "只看網頁背景顏色夠不夠像官方",
+            "仔細核對網址列的「主網域」是否正確無誤",
+            "只要有客服線上聊聊天就代表是真的"
+        ],
+        "correct": "仔細核對網址列的「主網域」是否正確無誤"
+    },
+    {
+        "key": "unit_6",
+        "short_label": "第6關",
+        "title": "假客服與解除分期／凍結",
+        "badge_icon": "📞",
+        "theme_color": (236, 72, 153),
+        "concept": "無論是網購假客服還是假交易所客服，只要說「帳戶異常、需轉帳驗證或繳保證金才能解鎖」，就是詐騙。",
+        "visual_steps": [
+            "1. 突然收到通知：「您的帳戶違規／凍結／需驗證」",
+            "2. 要求你操作 ATM、網銀轉帳或匯入加密貨幣",
+            "3. 掛斷電話或離開對話，改撥官方公開客服查證",
+            "防詐口訣：要求轉帳匯款來「解鎖／驗證」＝詐騙！"
+        ],
+        "praise": "遇到假客服要求轉帳直接識破，守住荷包超冷靜！",
+        "q_title": "隨堂考：有人自稱平台客服，說您的帳戶被凍結，必須先轉帳一筆資金才能解鎖，您應該？",
+        "options": [
+            "趕快轉帳過去以免帳戶真的被鎖",
+            "立即停止匯款，透過官方網站公布的管道獨立查證",
+            "把帳號密碼和驗證碼一起交給對方"
+        ],
+        "correct": "立即停止匯款，透過官方網站公布的管道獨立查證"
+    },
+    {
+        "key": "unit_7",
+        "short_label": "第7關",
+        "title": "高息質押與龐氏騙局話術",
+        "badge_icon": "📉",
+        "theme_color": (20, 184, 166),
+        "concept": "宣稱「躺賺年化超高利息、穩領分紅、拉人頭加碼」的投資方案，往往是用後面人的本金付前面人的利息。",
+        "visual_steps": [
+            "1. 標榜「零風險高息、每天固定領幣」",
+            "2. 鼓勵揪朋友一起加入、拉下線拿額外獎勵",
+            "3. 一旦新資金變少，出金就會卡關或直接跑路",
+            "防詐口訣：高息無風險多半是陷阱，本金安全擺第一！"
+        ],
+        "praise": "看穿超高息與拉人頭話術，不被甜頭沖昏頭！",
+        "q_title": "隨堂考：某平台宣稱「穩領超高利息且推薦朋友加入可拿高獎金」，最需要警覺什麼風險？",
+        "options": [
+            "可能是高風險資金盤／龐氏騙局，隨時可能無法出金",
+            "利息越高代表平台越安全可靠",
+            "只要朋友先試過就一定沒問題"
+        ],
+        "correct": "可能是高風險資金盤／龐氏騙局，隨時可能無法出金"
+    },
+    {
+        "key": "unit_8",
+        "short_label": "第8關",
+        "title": "社交工程與假交友投資",
+        "badge_icon": "💔",
+        "theme_color": (249, 115, 22),
+        "concept": "網路認識不久就熱烈關心、建立信任，隨後帶你操作特定交易平台或投資標的，是常見的養套殺手法。",
+        "visual_steps": [
+            "1. 網友快速建立高度情感信任與日常噓寒問暖",
+            "2. 聊到理財時，引導你去「他熟悉的專屬平台」操作",
+            "3. 帳面看似賺錢，想領出大筆金額卻處處受阻",
+            "防詐口訣：感情升溫卻帶你去陌生平台投資，快踩煞車！"
+        ],
+        "praise": "理智線穩穩在線，交友與投資界線劃分得非常清楚！",
+        "q_title": "隨堂考：剛在網路認識不久的朋友，熱心教您在特定平台做投資並秀出獲利截圖，您應該？",
+        "options": [
+            "聽從對方指示下載指定 App 或連結入金",
+            "保持警覺，切勿輕信網友推薦的陌生交易管道",
+            "把身分證正反面傳給對方幫忙開戶"
+        ],
+        "correct": "保持警覺，切勿輕信網友推薦的陌生交易管道"
+    },
+    {
+        "key": "unit_9",
+        "short_label": "第9關",
+        "title": "錢包分層管理（熱錢包／冷錢包）",
+        "badge_icon": "🧱",
+        "theme_color": (59, 130, 246),
+        "concept": "日常互動、領測試或玩 DApp 用「小額熱錢包」；主力資產放「冷錢包／安全錢包」，把風險隔離開來。",
+        "visual_steps": [
+            "1. 日常互動與新專案測試 → 只放小額資金",
+            "2. 主力數位資產 → 隔離存放，不隨便連接陌生網站",
+            "3. 就算日常錢包遇到風險，主力資產也能受到保護",
+            "防詐口訣：雞蛋不同籃，日常互動與主力資產要分開！"
+        ],
+        "praise": "懂得把資產分層隔離，風險控管意識已經很專業了！",
+        "q_title": "隨堂考：平常想要體驗新網站或互動時，較建議怎麼做來降低風險？",
+        "options": [
+            "直接用存放全部資產的主力錢包到處簽名",
+            "使用僅放小額資金的日常錢包互動，主力資產分層保管",
+            "把所有幣都放在同一個最常登入的帳號"
+        ],
+        "correct": "使用僅放小額資金的日常錢包互動，主力資產分層保管"
+    },
+    {
+        "key": "unit_10",
+        "short_label": "第10關",
+        "title": "遇到可疑連結／截圖怎麼查證？",
+        "badge_icon": "🛡️",
+        "theme_color": (168, 85, 247),
+        "concept": "遇到可疑網址、投資群組或截圖，先停看聽、查證官方來源，並善用防詐查詢工具與 165 反詐騙專線。",
+        "visual_steps": [
+            "1. 停：先暫停轉帳、登入或簽署授權動作",
+            "2. 查：核對官方網域、公司登記或防詐通報資訊",
+            "3. 報：遇疑似詐騙可撥打 165 或向平台通報分享",
+            "防詐口訣：多一秒查證，少一分損失，大家一起防詐！"
+        ],
+        "praise": "恭喜完成全部 10 關！你已經是合格的數位資產防詐小尖兵！",
+        "q_title": "隨堂考：看到可疑的投資連結或詐騙截圖時，下列哪個步驟最完整？",
+        "options": [
+            "先點進去看看能不能領到錢再說",
+            "先暫停操作、核對官方來源，必要時查證或通報",
+            "轉發給身邊所有朋友叫他們快投資"
+        ],
+        "correct": "先暫停操作、核對官方來源，必要時查證或通報"
+    }
+]
+
+
+def generate_unit_video(unit: dict) -> str | None:
+    """為每一關自動生成簡單易懂的視覺化短影音 (.mp4)，若本機有自製影片則優先播放。"""
+    custom_mp4 = os.path.join(VIDEO_DIR, f"{unit['key']}_custom.mp4")
+    if os.path.exists(custom_mp4):
+        return custom_mp4
+
+    auto_mp4 = os.path.join(VIDEO_DIR, f"{unit['key']}_auto.mp4")
+    if os.path.exists(auto_mp4):
+        return auto_mp4
+
+    if not (HAS_PIL and HAS_IMAGEIO):
+        return None
+
+    try:
+        W, H = 960, 540
+        r, g, b = unit["theme_color"]
+        f_badge = load_font(34, bold=True)
+        f_title = load_font(42, bold=True)
+        f_step = load_font(28, bold=True)
+        f_tip = load_font(22, bold=False)
+
+        frames = []
+        steps = unit["visual_steps"]
+        # 每個重點步驟停留 28 幀（約 1.4 秒 @ 20fps），整支約 5.6 秒循環易懂視覺短片
+        for step_idx, step_text in enumerate(steps):
+            for local_f in range(28):
+                img = Image.new("RGB", (W, H), (15, 23, 42))
+                draw = ImageDraw.Draw(img)
+
+                # 頂部漸層色條與關卡徽章
+                draw.rectangle([0, 0, W, 92], fill=(r, g, b))
+                header_txt = f"{unit['badge_icon']}  {unit['short_label']}｜{unit['title']}"
+                draw.text((28, 22), header_txt, font=f_title, fill=(255, 255, 255))
+
+                # 顯示 4 步驟進度卡片，目前進行中的步驟高亮發光
+                y_start = 118
+                for s_i, s_txt in enumerate(steps):
+                    box_y1 = y_start + s_i * 86
+                    box_y2 = box_y1 + 72
+                    is_active = (s_i == step_idx)
+                    is_done = (s_i < step_idx)
+
+                    if is_active:
+                        bg_col = (30, 41, 59)
+                        border_col = (251, 191, 36)
+                        txt_col = (254, 240, 138)
+                        draw.rounded_rectangle([36, box_y1, W - 36, box_y2], radius=16, fill=bg_col, outline=border_col, width=3)
+                    elif is_done:
+                        draw.rounded_rectangle([36, box_y1, W - 36, box_y2], radius=16, fill=(20, 35, 50), outline=(52, 211, 153), width=2)
+                        txt_col = (167, 243, 208)
+                    else:
+                        draw.rounded_rectangle([36, box_y1, W - 36, box_y2], radius=16, fill=(22, 30, 46), outline=(51, 65, 85), width=1)
+                        txt_col = (148, 163, 184)
+
+                    prefix = "▶ " if is_active else ("✓ " if is_done else "  ")
+                    draw.text((56, box_y1 + 18), f"{prefix}{s_txt}", font=f_step, fill=txt_col)
+
+                # 底部進度條
+                prog_ratio = ((step_idx * 28) + local_f + 1) / (len(steps) * 28)
+                draw.rectangle([0, H - 12, W, H], fill=(30, 41, 59))
+                draw.rectangle([0, H - 12, int(W * prog_ratio), H], fill=(251, 191, 36))
+
+                frames.append(img)
+
+        imageio.mimsave(auto_mp4, frames, fps=20, codec="libx264", macro_block_size=1)
+        return auto_mp4
+    except Exception:
+        return None
+
+
+# ==========================================
+# 🎓 積分兌換證照中心：4 款成就證照＋高質感 PNG 證書繪製
+# ==========================================
+CERTIFICATES_CATALOG = [
+    {
+        "id": "cert_basic_150",
+        "name": "🥉 數位防詐基礎認證",
+        "en_title": "DIGITAL ANTI-SCAM FOUNDATION CERTIFICATE",
+        "cost": 150,
+        "tier_tag": "FOUNDATION TIER",
+        "accent": (56, 189, 248),
+        "gold": (250, 204, 21),
+        "bg_top": (15, 23, 42),
+        "bg_bot": (30, 58, 138),
+        "desc": "表彰學習者已完成基礎防詐認知訓練，能辨識常見投資話術與假客服陷阱，建立第一道數位防線。"
+    },
+    {
+        "id": "cert_wallet_300",
+        "name": "🥈 鏈上資安守護者證照",
+        "en_title": "ON-CHAIN SECURITY GUARDIAN CERTIFICATE",
+        "cost": 300,
+        "tier_tag": "GUARDIAN TIER",
+        "accent": (52, 211, 153),
+        "gold": (251, 191, 36),
+        "bg_top": (6, 78, 59),
+        "bg_bot": (15, 23, 42),
+        "desc": "表彰學習者熟悉助記詞離線保存、Permit2 授權控管與仿冒網域識別，具備穩健的 Web3 資產防護能力。"
+    },
+    {
+        "id": "cert_scout_450",
+        "name": "🥇 社群防詐先鋒官證照",
+        "en_title": "COMMUNITY ANTI-SCAM VANGUARD CERTIFICATE",
+        "cost": 450,
+        "tier_tag": "VANGUARD TIER",
+        "accent": (244, 114, 182),
+        "gold": (253, 224, 71),
+        "bg_top": (88, 28, 135),
+        "bg_bot": (15, 23, 42),
+        "desc": "表彰學習者具備高強度識詐敏銳度與社群防護意識，能協助身邊親友與同儕避開高風險連結與詐騙陷阱。"
+    },
+    {
+        "id": "cert_master_650",
+        "name": "🏆 Web3 數位資產素養大師",
+        "en_title": "WEB3 DIGITAL ASSET LITERACY GRANDMASTER",
+        "cost": 650,
+        "tier_tag": "GRANDMASTER TIER",
+        "accent": (251, 191, 36),
+        "gold": (254, 240, 138),
+        "bg_top": (120, 53, 15),
+        "bg_bot": (17, 24, 39),
+        "desc": "全平台最高榮譽成就證書！肯定學習者在數位資產安全、零信任授權與反詐查證上的全方位素養。"
+    }
+]
+
+
+def build_certificate_png(cert: dict, holder_name: str, visitor_id: str, cert_code: str, issued_at: str) -> bytes | None:
+    if not HAS_PIL:
+        return None
+    W, H = 1400, 960
+    img = Image.new("RGB", (W, H), cert["bg_top"])
+    draw = ImageDraw.Draw(img)
+
+    # 背景漸層
+    r1, g1, b1 = cert["bg_top"]
+    r2, g2, b2 = cert["bg_bot"]
+    for y in range(H):
+        t_ratio = y / max(1, H - 1)
+        rr = int(r1 + (r2 - r1) * t_ratio)
+        gg = int(g1 + (g2 - g1) * t_ratio)
+        bb = int(b1 + (b2 - b1) * t_ratio)
+        draw.line([(0, y), (W, y)], fill=(rr, gg, bb))
+
+    # 裝飾幾何光圈
+    ax, ay, az = cert["accent"]
+    draw.ellipse([W - 340, -140, W + 140, 340], outline=(ax, ay, az), width=3)
+    draw.ellipse([-180, H - 320, 260, H + 120], outline=cert["gold"], width=3)
+
+    # 雙層典禮邊框
+    draw.rounded_rectangle([36, 36, W - 36, H - 36], radius=28, outline=cert["gold"], width=5)
+    draw.rounded_rectangle([54, 54, W - 54, H - 54], radius=22, outline=(ax, ay, az), width=2)
+
+    # 四角徽章點綴
+    for cx, cy in [(82, 82), (W - 82, 82), (82, H - 82), (W - 82, H - 82)]:
+        draw.ellipse([cx - 12, cy - 12, cx + 12, cy + 12], fill=cert["gold"])
+
+    f_tag = load_font(22, bold=True)
+    f_en = load_font(20, bold=True)
+    f_main_title = load_font(54, bold=True)
+    f_sub = load_font(26, bold=False)
+    f_holder = load_font(58, bold=True)
+    f_desc = load_font(26, bold=False)
+    f_meta = load_font(21, bold=True)
+    f_seal = load_font(24, bold=True)
+
+    # 頂部機構與階級標籤
+    draw.text((110, 96), "YUANPEI UNIVERSITY · DIGITAL ASSET LITERACY & ANTI-SCAM ECOSYSTEM", font=f_en, fill=(ax, ay, az))
+    draw.rounded_rectangle([W - 360, 88, W - 110, 134], radius=22, fill=(ax, ay, az))
+    draw.text((W - 335, 97), cert["tier_tag"], font=f_tag, fill=(15, 23, 42))
+
+    # 證書主標題
+    clean_cert_name = cert["name"].encode("ascii", "ignore").decode()
+    title_display = cert["name"] if any("\u4e00" <= ch <= "\u9fff" for ch in cert["name"]) else clean_cert_name
+    draw.text((110, 175), "成就榮譽證書 · CERTIFICATE OF ACHIEVEMENT", font=f_sub, fill=(226, 232, 240))
+    draw.text((110, 225), title_display, font=f_main_title, fill=cert["gold"])
+
+    # 分隔金線
+    draw.line([(110, 308), (W - 110, 308)], fill=cert["gold"], width=3)
+
+    # 獲證者姓名
+    draw.text((110, 342), "茲證明以下學習者通過平台資安素養與防詐挑戰，特頒此證：", font=f_sub, fill=(203, 213, 225))
+    draw.rounded_rectangle([110, 392, W - 110, 488], radius=18, fill=(255, 255, 255), outline=cert["gold"], width=2)
+    draw.text((140, 408), f"{holder_name}   ({visitor_id})", font=f_holder, fill=(15, 23, 42))
+
+    # 證書說明文字（自動斷行）
+    desc_txt = cert["desc"]
+    words = list(desc_txt)
+    lines = []
+    curr_line = ""
+    for ch in words:
+        test_line = curr_line + ch
+        bbox = draw.textbbox((0, 0), test_line, font=f_desc)
+        if bbox[2] - bbox[0] > (W - 240):
+            lines.append(curr_line)
+            curr_line = ch
+        else:
+            curr_line = test_line
+    if curr_line:
+        lines.append(curr_line)
+
+    y_desc = 525
+    for ln in lines[:3]:
+        draw.text((110, y_desc), ln, font=f_desc, fill=(241, 245, 249))
+        y_desc += 42
+
+    # 底部資訊與官方防詐印章
+    draw.line([(110, 715), (W - 110, 715)], fill=(148, 163, 184), width=2)
+    draw.text((110, 745), f"證書編號：{cert_code}", font=f_meta, fill=(226, 232, 240))
+    draw.text((110, 785), f"兌換門檻：{cert['cost']} Coins", font=f_meta, fill=cert["gold"])
+    draw.text((110, 825), f"簽發日期：{issued_at}", font=f_meta, fill=(226, 232, 240))
+
+    # 右側圓章
+    sx, sy, sr = W - 220, 795, 72
+    draw.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], outline=cert["gold"], width=4, fill=(30, 41, 59))
+    draw.ellipse([sx - sr + 8, sy - sr + 8, sx + sr - 8, sy + sr - 8], outline=(ax, ay, az), width=2)
+    draw.text((sx - 38, sy - 28), "防詐認證", font=f_seal, fill=cert["gold"])
+    draw.text((sx - 44, sy + 4), "VERIFIED", font=f_tag, fill=(255, 255, 255))
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+# ==========================================
+# 🎨 全域 CSS 視覺設計
 # ==========================================
 st.markdown("""
 <style>
@@ -281,24 +769,14 @@ st.markdown("""
         overflow-wrap: break-word !important;
     }
 
-    h1 {
-        font-size: calc(var(--base-font-size) * 1.35) !important;
-    }
-    h2, .stHeading h2 {
-        font-size: calc(var(--base-font-size) * 1.12) !important;
-    }
-    h3, .stHeading h3 {
-        font-size: calc(var(--base-font-size) * 0.92) !important;
-    }
+    h1 { font-size: calc(var(--base-font-size) * 1.35) !important; }
+    h2, .stHeading h2 { font-size: calc(var(--base-font-size) * 1.12) !important; }
+    h3, .stHeading h3 { font-size: calc(var(--base-font-size) * 0.92) !important; }
 
-    section[data-testid="stSidebar"] * {
-        font-size: calc(var(--base-font-size) * 0.95) !important;
-    }
+    section[data-testid="stSidebar"] * { font-size: calc(var(--base-font-size) * 0.95) !important; }
     section[data-testid="stSidebar"] .stMarkdown h1,
     section[data-testid="stSidebar"] .stMarkdown h2,
-    section[data-testid="stSidebar"] .stMarkdown h3 {
-        font-size: calc(var(--base-font-size) * 0.9) !important;
-    }
+    section[data-testid="stSidebar"] .stMarkdown h3 { font-size: calc(var(--base-font-size) * 0.9) !important; }
 
     input, textarea, div[data-baseweb="select"] > div {
         border-radius: 14px !important;
@@ -317,7 +795,7 @@ st.markdown("""
         box-shadow: 0 12px 28px rgba(99, 102, 241, 0.25) !important;
     }
 
-    .stButton > button, div[data-testid="stFormSubmitButton"] > button {
+    .stButton > button, div[data-testid="stFormSubmitButton"] > button, div[data-testid="stDownloadButton"] > button {
         background: linear-gradient(90deg, #6366f1 0%, #ec4899 100%) !important;
         color: white !important;
         border: none !important;
@@ -329,7 +807,7 @@ st.markdown("""
         box-shadow: 0 6px 20px rgba(236, 72, 153, 0.35) !important;
         transition: all 0.25s ease !important;
     }
-    .stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover {
+    .stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover, div[data-testid="stDownloadButton"] > button:hover {
         transform: scale(1.03) translateY(-2px) !important;
         box-shadow: 0 10px 26px rgba(99, 102, 241, 0.55) !important;
     }
@@ -387,19 +865,9 @@ st.markdown("""
         box-shadow: 0 8px 24px rgba(0,0,0,0.25);
         transition: transform 0.25s ease;
     }
-    .stat-card:hover {
-        transform: translateY(-4px);
-    }
-    .stat-label {
-        font-size: calc(var(--base-font-size) * 0.65);
-        color: #cbd5e1;
-        margin-bottom: 8px;
-    }
-    .stat-value {
-        font-size: calc(var(--base-font-size) * 0.95);
-        font-weight: 800;
-        color: #ffffff;
-    }
+    .stat-card:hover { transform: translateY(-4px); }
+    .stat-label { font-size: calc(var(--base-font-size) * 0.65); color: #cbd5e1; margin-bottom: 8px; }
+    .stat-value { font-size: calc(var(--base-font-size) * 0.95); font-weight: 800; color: #ffffff; }
 
     .stage-header-card {
         background: linear-gradient(135deg, rgba(49, 46, 129, 0.85) 0%, rgba(30, 41, 59, 0.9) 100%);
@@ -420,17 +888,8 @@ st.markdown("""
         font-weight: 700;
         margin-bottom: 8px;
     }
-    .stage-title {
-        font-size: 1.38rem;
-        font-weight: 800;
-        color: #ffffff;
-        margin-bottom: 6px;
-    }
-    .stage-desc {
-        font-size: 1.05rem;
-        color: #cbd5e1;
-        line-height: 1.65;
-    }
+    .stage-title { font-size: 1.38rem; font-weight: 800; color: #ffffff; margin-bottom: 6px; }
+    .stage-desc { font-size: 1.05rem; color: #cbd5e1; line-height: 1.65; }
 </style>
 """.replace("__BASE_PX__", str(base_px)), unsafe_allow_html=True)
 
@@ -455,90 +914,36 @@ def render_quiz_win_effect(stage_num: int, unit_title: str, praise_msg: str):
             80% { transform: scale(0.99) translateY(0px); }
             100% { opacity: 1; transform: scale(1) translateY(0px); }
         }
-
         @keyframes haloExpand {
             0% { transform: scale(0.94); opacity: 0.9; }
             100% { transform: scale(1.22); opacity: 0; }
         }
-
         @keyframes trophyBob {
             0%, 100% { transform: translateY(0px) rotate(-4deg); }
             50% { transform: translateY(-6px) rotate(5deg); }
         }
-
-        .win-wrap {
-            position: relative;
-            animation: winBounce 0.6s cubic-bezier(0.22, 1.3, 0.36, 1) forwards;
-        }
-
+        .win-wrap { position: relative; animation: winBounce 0.6s cubic-bezier(0.22, 1.3, 0.36, 1) forwards; }
         .win-halo {
-            position: absolute;
-            inset: -5px;
-            border-radius: 24px;
+            position: absolute; inset: -5px; border-radius: 24px;
             border: 3px solid rgba(52, 211, 153, 0.85);
-            animation: haloExpand 0.95s ease-out forwards;
-            pointer-events: none;
+            animation: haloExpand 0.95s ease-out forwards; pointer-events: none;
         }
-
         .win-card {
             background: linear-gradient(135deg, #065f46 0%, #059669 55%, #0d9488 100%);
-            border: 2px solid rgba(167, 243, 208, 0.7);
-            border-radius: 22px;
-            padding: 18px 22px;
-            box-shadow: 0 12px 30px rgba(16, 185, 129, 0.38);
+            border: 2px solid rgba(167, 243, 208, 0.7); border-radius: 22px;
+            padding: 18px 22px; box-shadow: 0 12px 30px rgba(16, 185, 129, 0.38);
         }
-
-        .win-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 8px;
-        }
-
-        .win-pill {
-            background: rgba(0, 0, 0, 0.25);
-            padding: 4px 13px;
-            border-radius: 999px;
-            font-size: 14px;
-            font-weight: 700;
-            color: #ecfdf5;
-        }
-
+        .win-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+        .win-pill { background: rgba(0, 0, 0, 0.25); padding: 4px 13px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #ecfdf5; }
         .coin-pill {
-            background: linear-gradient(90deg, #f59e0b, #fbbf24);
-            color: #1e293b;
-            padding: 4px 14px;
-            border-radius: 999px;
-            font-size: 14.5px;
-            font-weight: 800;
+            background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #1e293b;
+            padding: 4px 14px; border-radius: 999px; font-size: 14.5px; font-weight: 800;
             box-shadow: 0 4px 12px rgba(251, 191, 36, 0.45);
         }
-
-        .win-body {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .trophy {
-            font-size: 40px;
-            line-height: 1;
-            animation: trophyBob 1.5s ease-in-out infinite;
-        }
-
-        .win-title {
-            font-size: 20px;
-            font-weight: 800;
-            margin-bottom: 4px;
-        }
-
-        .win-sub {
-            font-size: 15.5px;
-            color: #ecfdf5;
-            line-height: 1.5;
-        }
+        .win-body { display: flex; align-items: center; gap: 14px; }
+        .trophy { font-size: 40px; line-height: 1; animation: trophyBob 1.5s ease-in-out infinite; }
+        .win-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+        .win-sub { font-size: 15.5px; color: #ecfdf5; line-height: 1.5; }
     </style>
     </head>
     <body>
@@ -600,12 +1005,8 @@ def trigger_full_screen_heartbeat_draw(draw_seq: int, card: dict):
                 style.id = styleId;
                 style.textContent = `
                     @keyframes hbPulse {
-                        0%, 100% {
-                            box-shadow: inset 0 0 85px rgba(244, 63, 94, 0.35), inset 0 0 160px rgba(245, 158, 11, 0.18);
-                        }
-                        50% {
-                            box-shadow: inset 0 0 135px rgba(244, 63, 94, 0.72), inset 0 0 240px rgba(251, 191, 36, 0.34);
-                        }
+                        0%, 100% { box-shadow: inset 0 0 85px rgba(244, 63, 94, 0.35), inset 0 0 160px rgba(245, 158, 11, 0.18); }
+                        50% { box-shadow: inset 0 0 135px rgba(244, 63, 94, 0.72), inset 0 0 240px rgba(251, 191, 36, 0.34); }
                     }
                     @keyframes hbShake {
                         0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }
@@ -636,158 +1037,76 @@ def trigger_full_screen_heartbeat_draw(draw_seq: int, card: dict):
                         50% { transform: translateY(-8px) scale(1.08); }
                     }
                     #__OVERLAY_ID__ {
-                        position: fixed;
-                        inset: 0;
-                        z-index: 999999;
+                        position: fixed; inset: 0; z-index: 999999;
                         background: radial-gradient(circle at center, rgba(30, 27, 75, 0.90) 0%, rgba(9, 13, 28, 0.97) 100%);
                         backdrop-filter: blur(8px);
-                        display: flex;
-                        flex-direction: column;
-                        align-items: center;
-                        justify-content: center;
-                        padding: 24px;
-                        animation: hbPulse 0.48s ease-in-out 4;
+                        display: flex; flex-direction: column; align-items: center; justify-content: center;
+                        padding: 24px; animation: hbPulse 0.48s ease-in-out 4;
                         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
                     }
                     #__OVERLAY_ID__ .phase-wait {
-                        display: flex;
-                        flex-direction: column;
-                        align-items: center;
-                        justify-content: center;
-                        gap: 18px;
-                        position: relative;
+                        display: flex; flex-direction: column; align-items: center; justify-content: center;
+                        gap: 18px; position: relative;
                     }
                     #__OVERLAY_ID__ .hb-ring {
-                        position: absolute;
-                        width: 160px;
-                        height: 160px;
-                        border-radius: 50%;
-                        border: 3px solid rgba(251, 191, 36, 0.75);
-                        animation: hbPing 0.65s ease-out infinite;
+                        position: absolute; width: 160px; height: 160px; border-radius: 50%;
+                        border: 3px solid rgba(251, 191, 36, 0.75); animation: hbPing 0.65s ease-out infinite;
                     }
                     #__OVERLAY_ID__ .hb-cookie {
-                        position: relative;
-                        font-size: 108px;
+                        position: relative; font-size: 108px;
                         filter: drop-shadow(0 0 28px rgba(244, 63, 94, 0.75)) drop-shadow(0 0 42px rgba(251, 191, 36, 0.6));
-                        animation: hbShake 0.24s ease-in-out infinite;
-                        z-index: 2;
+                        animation: hbShake 0.24s ease-in-out infinite; z-index: 2;
                     }
                     #__OVERLAY_ID__ .hb-label {
-                        position: relative;
-                        z-index: 2;
-                        font-size: 26px;
-                        font-weight: 900;
-                        color: #fef08a;
-                        letter-spacing: 2px;
-                        text-shadow: 0 0 18px rgba(244, 63, 94, 0.9);
-                        animation: hbTextBlink 0.36s ease-in-out infinite;
-                        text-align: center;
+                        position: relative; z-index: 2; font-size: 26px; font-weight: 900; color: #fef08a;
+                        letter-spacing: 2px; text-shadow: 0 0 18px rgba(244, 63, 94, 0.9);
+                        animation: hbTextBlink 0.36s ease-in-out infinite; text-align: center;
                     }
                     #__OVERLAY_ID__ .hb-sub {
-                        position: relative;
-                        z-index: 2;
-                        font-size: 17px;
-                        font-weight: 700;
-                        color: #fda4af;
-                        letter-spacing: 1px;
+                        position: relative; z-index: 2; font-size: 17px; font-weight: 700; color: #fda4af; letter-spacing: 1px;
                     }
                     #__OVERLAY_ID__ .phase-result {
-                        display: none;
-                        width: min(680px, 94vw);
-                        position: relative;
-                        overflow: hidden;
-                        background: __GRAD__;
-                        border-radius: 28px;
-                        padding: 32px 34px;
+                        display: none; width: min(680px, 94vw); position: relative; overflow: hidden;
+                        background: __GRAD__; border-radius: 28px; padding: 32px 34px;
                         border: 3px solid rgba(255, 255, 255, 0.65);
                         box-shadow: 0 20px 60px __GLOW__, 0 0 80px rgba(255, 255, 255, 0.2);
-                        color: #ffffff;
-                        animation: revealPop 0.55s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+                        color: #ffffff; animation: revealPop 0.55s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
                     }
                     #__OVERLAY_ID__ .shine-full {
-                        position: absolute;
-                        top: 0;
-                        left: -120%;
-                        width: 55%;
-                        height: 100%;
+                        position: absolute; top: 0; left: -120%; width: 55%; height: 100%;
                         background: linear-gradient(90deg, transparent, rgba(255,255,255,0.42), transparent);
-                        transform: skewX(-22deg);
-                        animation: shineSweepFull 2.2s ease-in-out infinite;
-                        pointer-events: none;
+                        transform: skewX(-22deg); animation: shineSweepFull 2.2s ease-in-out infinite; pointer-events: none;
                     }
                     #__OVERLAY_ID__ .res-top {
-                        display: flex;
-                        align-items: center;
-                        justify-content: space-between;
-                        flex-wrap: wrap;
-                        gap: 10px;
-                        margin-bottom: 18px;
+                        display: flex; align-items: center; justify-content: space-between;
+                        flex-wrap: wrap; gap: 10px; margin-bottom: 18px;
                     }
-                    #__OVERLAY_ID__ .res-tier {
-                        background: rgba(0, 0, 0, 0.34);
-                        padding: 6px 16px;
-                        border-radius: 999px;
-                        font-size: 15.5px;
-                        font-weight: 800;
-                    }
-                    #__OVERLAY_ID__ .res-seq {
-                        background: rgba(255, 255, 255, 0.26);
-                        padding: 6px 16px;
-                        border-radius: 999px;
-                        font-size: 15px;
-                        font-weight: 800;
-                    }
+                    #__OVERLAY_ID__ .res-tier { background: rgba(0, 0, 0, 0.34); padding: 6px 16px; border-radius: 999px; font-size: 15.5px; font-weight: 800; }
+                    #__OVERLAY_ID__ .res-seq { background: rgba(255, 255, 255, 0.26); padding: 6px 16px; border-radius: 999px; font-size: 15px; font-weight: 800; }
                     #__OVERLAY_ID__ .res-center {
-                        display: flex;
-                        flex-direction: column;
-                        align-items: center;
-                        text-align: center;
-                        gap: 12px;
-                        margin: 12px 0 20px 0;
+                        display: flex; flex-direction: column; align-items: center; text-align: center;
+                        gap: 12px; margin: 12px 0 20px 0;
                     }
                     #__OVERLAY_ID__ .res-icon {
-                        font-size: 76px;
-                        line-height: 1;
-                        filter: drop-shadow(0 6px 18px rgba(0,0,0,0.35));
-                        animation: floatIconBig 1.8s ease-in-out infinite;
+                        font-size: 76px; line-height: 1;
+                        filter: drop-shadow(0 6px 18px rgba(0,0,0,0.35)); animation: floatIconBig 1.8s ease-in-out infinite;
                     }
-                    #__OVERLAY_ID__ .res-title {
-                        font-size: 28px;
-                        font-weight: 900;
-                        text-shadow: 0 3px 12px rgba(0,0,0,0.3);
-                    }
+                    #__OVERLAY_ID__ .res-title { font-size: 28px; font-weight: 900; text-shadow: 0 3px 12px rgba(0,0,0,0.3); }
                     #__OVERLAY_ID__ .res-buff {
-                        font-size: 16.5px;
-                        font-weight: 700;
-                        background: rgba(0, 0, 0, 0.22);
-                        padding: 5px 16px;
-                        border-radius: 999px;
+                        font-size: 16.5px; font-weight: 700; background: rgba(0, 0, 0, 0.22);
+                        padding: 5px 16px; border-radius: 999px;
                     }
                     #__OVERLAY_ID__ .res-desc {
-                        background: rgba(255, 255, 255, 0.18);
-                        padding: 16px 20px;
-                        border-radius: 16px;
-                        font-size: 17px;
-                        line-height: 1.65;
-                        margin-bottom: 22px;
+                        background: rgba(255, 255, 255, 0.18); padding: 16px 20px; border-radius: 16px;
+                        font-size: 17px; line-height: 1.65; margin-bottom: 22px;
                     }
                     #__OVERLAY_ID__ .res-close-btn {
-                        display: block;
-                        width: 100%;
-                        padding: 14px 20px;
-                        border-radius: 999px;
-                        border: 2px solid rgba(255,255,255,0.75);
-                        background: rgba(15, 23, 42, 0.85);
-                        color: #ffffff;
-                        font-size: 18px;
-                        font-weight: 800;
-                        cursor: pointer;
+                        display: block; width: 100%; padding: 14px 20px; border-radius: 999px;
+                        border: 2px solid rgba(255,255,255,0.75); background: rgba(15, 23, 42, 0.85);
+                        color: #ffffff; font-size: 18px; font-weight: 800; cursor: pointer;
                         transition: transform 0.2s ease, background 0.2s ease;
                     }
-                    #__OVERLAY_ID__ .res-close-btn:hover {
-                        transform: scale(1.02);
-                        background: rgba(15, 23, 42, 1);
-                    }
+                    #__OVERLAY_ID__ .res-close-btn:hover { transform: scale(1.02); background: rgba(15, 23, 42, 1); }
                 `;
                 doc.head.appendChild(style);
 
@@ -865,87 +1184,27 @@ def render_cookie_result_card(card: dict, draw_seq: int, label_prefix: str = "�
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { margin: 0; padding: 6px 4px; background: transparent; color: #fff; overflow: hidden; }
 
-        @keyframes settleIn {
-            0% { opacity: 0; transform: translateY(22px) scale(0.96); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        @keyframes shineSweep {
-            0% { left: -120%; }
-            55%, 100% { left: 165%; }
-        }
-
-        @keyframes floatIcon {
-            0%, 100% { transform: translateY(0px) scale(1); }
-            50% { transform: translateY(-5px) scale(1.08); }
-        }
+        @keyframes settleIn { 0% { opacity: 0; transform: translateY(22px) scale(0.96); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes shineSweep { 0% { left: -120%; } 55%, 100% { left: 165%; } }
+        @keyframes floatIcon { 0%, 100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-5px) scale(1.08); } }
 
         .card {
-            position: relative;
-            overflow: hidden;
-            background: __GRAD__;
-            border-radius: 22px;
-            padding: 20px 24px;
-            border: 2px solid rgba(255,255,255,0.45);
-            box-shadow: 0 12px 30px __GLOW__;
-            animation: settleIn 0.45s ease-out forwards;
+            position: relative; overflow: hidden; background: __GRAD__; border-radius: 22px;
+            padding: 20px 24px; border: 2px solid rgba(255,255,255,0.45);
+            box-shadow: 0 12px 30px __GLOW__; animation: settleIn 0.45s ease-out forwards;
         }
         .shine {
-            position: absolute;
-            top: 0;
-            left: -120%;
-            width: 55%;
-            height: 100%;
+            position: absolute; top: 0; left: -120%; width: 55%; height: 100%;
             background: linear-gradient(90deg, transparent, rgba(255,255,255,0.38), transparent);
-            transform: skewX(-22deg);
-            animation: shineSweep 2.5s ease-in-out infinite;
-            pointer-events: none;
+            transform: skewX(-22deg); animation: shineSweep 2.5s ease-in-out infinite; pointer-events: none;
         }
-        .top-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
-        }
-        .badge {
-            background: rgba(0, 0, 0, 0.32);
-            padding: 5px 14px;
-            border-radius: 999px;
-            font-size: 14.5px;
-            font-weight: 700;
-        }
-        .crack-tag {
-            background: rgba(255, 255, 255, 0.24);
-            padding: 4px 13px;
-            border-radius: 999px;
-            font-size: 13.5px;
-            font-weight: 700;
-        }
-        .main-line {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin: 8px 0 12px 0;
-        }
-        .big-icon {
-            font-size: 44px;
-            line-height: 1;
-            animation: floatIcon 1.8s ease-in-out infinite;
-        }
-        .title {
-            font-size: 21px;
-            font-weight: 800;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.25);
-        }
-        .desc {
-            background: rgba(255, 255, 255, 0.16);
-            padding: 12px 16px;
-            border-radius: 14px;
-            font-size: 15.5px;
-            line-height: 1.6;
-        }
+        .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .badge { background: rgba(0, 0, 0, 0.32); padding: 5px 14px; border-radius: 999px; font-size: 14.5px; font-weight: 700; }
+        .crack-tag { background: rgba(255, 255, 255, 0.24); padding: 4px 13px; border-radius: 999px; font-size: 13.5px; font-weight: 700; }
+        .main-line { display: flex; align-items: center; gap: 14px; margin: 8px 0 12px 0; }
+        .big-icon { font-size: 44px; line-height: 1; animation: floatIcon 1.8s ease-in-out infinite; }
+        .title { font-size: 21px; font-weight: 800; text-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+        .desc { background: rgba(255, 255, 255, 0.16); padding: 12px 16px; border-radius: 14px; font-size: 15.5px; line-height: 1.6; }
     </style>
     </head>
     <body>
@@ -967,6 +1226,9 @@ def render_cookie_result_card(card: dict, draw_seq: int, label_prefix: str = "�
     components.html(html_code, height=225)
 
 
+# ==========================================
+# 🗄️ 資料庫與網址／截圖審核引擎
+# ==========================================
 def init_db():
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
@@ -1481,7 +1743,7 @@ def analyze_url_comprehensive(raw_url: str, comment: str = "", image_info: dict 
 init_db()
 
 # ==========================================
-# ⚙️ 右上角個人化設定列（語言＋字體大小，支援自動偵測與手動切換）
+# ⚙️ 右上角個人化設定列
 # ==========================================
 _, col_top_right = st.columns([8.2, 1.8])
 with col_top_right:
@@ -1499,7 +1761,6 @@ with col_top_right:
         )
         st.caption(t["auto_env_tip"])
 
-# 頂部 Hero 漸層主視覺橫幅
 st.markdown(f"""
 <div class="hero-banner">
     <div class="hero-title">{t['hero_title']}</div>
@@ -1509,7 +1770,10 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 pts = st.session_state.user_points
-if pts >= 400:
+if pts >= 650:
+    level_str = "👑 數位資產素養大師 (Lv.5)"
+    rank_str = "全國排名 Top 1% (校內榮譽殿堂)"
+elif pts >= 450:
     level_str = "🏆 資安防禦專家 (Lv.4)"
     rank_str = "全國排名 Top 5% (校內排名前 3名)"
 elif pts >= 250:
@@ -1552,7 +1816,7 @@ with st.expander(t["expander_rank"]):
     * **累積學習積分**：`{st.session_state.user_points} 點 Coins`
     * **當前資安素養階級**：`{level_str}`
     * **即時同儕防禦排名**：`{rank_str}`
-    * **積分獲取攻略**：完成短影音隨堂測驗（`+50 點`/單元）、提交防詐網址／截圖審核通報（`+100 點`/次）、開啟幸運餅乾盲盒（`+30 點`/次）
+    * **積分獲取攻略**：完成 10 關短影音隨堂測驗（`+50 點`/關，共 500 點）、提交防詐網址／截圖審核通報（`+100 點`/次）、開啟幸運餅乾盲盒（`+30 點`/次，每日 3 次）
     """)
 
 st.markdown("---")
@@ -1571,11 +1835,13 @@ with st.sidebar.expander(t["vision_expander"]):
         placeholder=t["vision_key_ph"]
     )
 
+# ==========================================
 # 1. 核心總覽
+# ==========================================
 if menu_idx == 0:
     st.header("🏠 新興數位資產素養平台設計與教育核心總覽")
     st.write("""
-    本專題針對大專院校學生與青年世代，打造兼具**「數位資產素養教育」**、**「短影音微學習」**與**「社群同儕防詐互助」**的 Web3 資安教育生態系。
+    本專題針對大專院校學生與青年世代，打造兼具**「數位資產素養教育」**、**「短影音微學習」**、**「社群同儕防詐互助」**與**「成就證照兌換」**的 Web3 資安教育生態系。
     """)
 
     st.markdown("---")
@@ -1597,110 +1863,37 @@ if menu_idx == 0:
         st.success("🤝 **3. 資訊審核構面 (Verification)**\n\n* **核心內涵**：運用群眾智慧與同儕審查（Peer Verification）。\n* **防禦重點**：透過白名單與鏈上數據交叉核查，聯手建構去中心化防詐警報網。")
 
     st.markdown("---")
-    st.subheader("🌟 平台四大核心互動模組架構")
+    st.subheader("🌟 平台核心互動模組架構")
     col_c1, col_c2 = st.columns(2)
     with col_c1:
-        st.markdown("### 🎬 模組一：直立式短影音微學習")
-        st.info("參考刑事警察局與網紅合製之《30秒虛擬貨幣詐騙out！》概念，將複雜區塊鏈資安拆解為短影音，搭配闖關式隨堂測驗與防刷分機制。")
+        st.markdown("### 🎬 模組一：10 關視覺化短影音微學習")
+        st.info("每關皆配有簡單易懂的防詐重點視覺短影音（也支援日後放入 `videos/unit_X_custom.mp4` 自製影片），搭配隨堂測驗與防刷分機制。")
         st.markdown("### 🔍 模組二：社群防詐網址與截圖智慧審核牆")
         st.warning("支援網址與現場截圖雙軌分析！自動辨識網站用途與畫面文字，若截圖線索不足還會主動引導補充資訊。")
     with col_c2:
         st.markdown("### 🥠 模組三：Web3 幸運餅乾盲盒開箱")
-        st.info("結合抽卡開箱動效與盲盒機制，每位訪客每日享有 3 次抽獎機會，獲得專屬防禦護身符卡片與積分獎勵。")
-        st.markdown("### 👥 模組四：動態訪客身分與積分排位")
-        st.warning("系統自動隨機生成專屬訪客代號，並根據累積積分動態計算資安防禦素養等級與同儕排位。")
+        st.info("兩段式全螢幕心跳開獎體驗，每位訪客每日享有 3 次抽獎機會，獲得專屬防禦護身符卡片與積分獎勵。")
+        st.markdown("### 🎓 模組四：積分兌換成就證照中心")
+        st.warning("累積的學習積分可兌換 4 款不同階級的防詐成就證書，支援自訂姓名並一鍵下載高質感 PNG 證照圖檔。")
 
-# 2. 短影音學習
+# ==========================================
+# 2. 短影音微學習專區（10 關＋每題專屬簡單易懂視覺短影音）
+# ==========================================
 elif menu_idx == 1:
-    st.header("🎬 直立式短影音微學習與隨堂測驗專區")
-    st.write("參考國家打詐政策與刑事局《30秒虛擬貨幣詐騙out！》宣導精神，完成每關短影音學習與隨堂測驗即可領取 **+50 Coins** 並解鎖下一關！")
+    st.header("🎬 短影音微學習與隨堂測驗專區（共 10 關）")
+    st.write("每一關都配有**簡單易懂的防詐重點視覺短影音**與**隨堂測驗**，答對即可領取 **+50 Coins** 並解鎖下一關！（若日後你們自己拍好／剪好影片，放進 `videos/unit_1_custom.mp4` ～ `videos/unit_10_custom.mp4` 就會自動替換播放。）")
 
-    units_data = [
-        {
-            "key": "unit_1",
-            "short_label": "單元 1",
-            "title": "30秒虛擬貨幣詐騙out！(刑事局聯名宣導)",
-            "concept": "內政部警政署刑事警察局與專業自媒體合作之 30 秒快節奏識詐短片，教您一眼識破虛擬貨幣假投資陷阱。",
-            "praise": "你對『穩賺不賠、保證獲利』群組零妥協，防詐雷達滿格！",
-            "video": "https://www.youtube.com/watch?v=kl5fjC2mrPE",
-            "q_title": "隨堂考：根據 30 秒防詐短片與宣導，遇到宣稱『保證獲利、穩賺不賠』的虛擬貨幣投資群組，您應該？",
-            "options": [
-                "立刻投入小額資金試試看",
-                "100% 是詐騙，應立即退出並封鎖檢舉",
-                "把錢轉給群組管理員幫操作"
-            ],
-            "correct": "100% 是詐騙，應立即退出並封鎖檢舉"
-        },
-        {
-            "key": "unit_2",
-            "short_label": "單元 2",
-            "title": "助記詞絕對不上雲端！",
-            "concept": "私鑰與助記詞代表資產的完全控制權，絕對不可截圖存於手機相簿、LINE 記事本或任何雲端硬碟！",
-            "praise": "助記詞不上雲端是最高鐵律，你的錢包金庫安全穩固！",
-            "video": None,
-            "q_title": "隨堂考：如果朋友私訊跟你要助記詞幫忙解鎖錢包，你應該怎麼做？",
-            "options": [
-                "直接把助記詞截圖傳給他",
-                "絕對不交出，助記詞等於資產所有權",
-                "先轉 0.1 ETH 給他驗證"
-            ],
-            "correct": "絕對不交出，助記詞等於資產所有權"
-        },
-        {
-            "key": "unit_3",
-            "short_label": "單元 3",
-            "title": "識別 Discord 假官方空投",
-            "concept": "陌生管理員私訊通知中獎或免費空投，99% 都是誘騙連接錢包並簽署惡意釣魚合約的陷阱！",
-            "praise": "面對假空投誘惑不心動、不盲點，釣魚駭客拿你沒轍！",
-            "video": None,
-            "q_title": "隨堂考：在 Discord 收到陌生管理員私訊說你中了免費 NFT 空投，點擊連結即可領取，你應該？",
-            "options": [
-                "立刻點擊連結登入錢包領取",
-                "不理會並檢舉，因為極高機率是釣魚合約",
-                "把自己的 Discord 密碼告訴他"
-            ],
-            "correct": "不理會並檢舉，因為極高機率是釣魚合約"
-        },
-        {
-            "key": "unit_4",
-            "short_label": "單元 4",
-            "title": "小心 Permit2 無限授權合約",
-            "concept": "簽署鏈上授權前務必看清授權額度與對象，避免一鍵「無限授權（Unlimited Approval）」讓駭客轉走全部代幣。",
-            "praise": "懂得控管授權額度就是資安高手的日常，資產安全再加分！",
-            "video": None,
-            "q_title": "隨堂考：與不知名去中心化合約互動時，彈出無限授權請求，正確做法是？",
-            "options": [
-                "直接盲簽確認",
-                "使用工具自訂修改為剛好需要的授權額度或拒絕",
-                "把電腦重開機"
-            ],
-            "correct": "使用工具自訂修改為剛好需要的授權額度或拒絕"
-        },
-        {
-            "key": "unit_5",
-            "short_label": "單元 5",
-            "title": "私鑰保管與硬體錢包安全",
-            "concept": "大額數位資產建議搭配離線硬體冷錢包管理，助記詞應以實體紙本或金屬板抄寫並妥善保存。",
-            "praise": "實體離線保存觀念滿分，你已經具備進階數位資產防禦力！",
-            "video": None,
-            "q_title": "隨堂考：以下哪種方式存放私鑰或助記詞最安全？",
-            "options": [
-                "用筆抄在實體紙張上並妥善鎖在保險箱",
-                "用手機拍照存在雲端相簿",
-                "發到自己的 LINE 記事本"
-            ],
-            "correct": "用筆抄在實體紙張上並妥善鎖在保險箱"
-        }
-    ]
+    st.markdown("### 🗺️ 10 關闖關地圖（點擊可自由切換關卡）")
+    row1_cols = st.columns(5)
+    row2_cols = st.columns(5)
+    all_nav_cols = row1_cols + row2_cols
 
-    st.markdown("### 🗺️ 闖關單元地圖（點擊可自由切換關卡）")
-    nav_cols = st.columns(len(units_data))
-    for i, u in enumerate(units_data):
+    for i, u in enumerate(UNITS_DATA):
         is_done = u["key"] in st.session_state.completed_units
         is_curr = (i == st.session_state.current_unit_idx)
         prefix = "✅" if is_done else ("▶" if is_curr else "🎯")
         btn_label = f"{prefix} {u['short_label']}"
-        with nav_cols[i]:
+        with all_nav_cols[i]:
             if st.button(btn_label, key=f"nav_unit_{i}", use_container_width=True):
                 st.session_state.current_unit_idx = i
                 st.session_state.just_passed_unit = None
@@ -1711,19 +1904,24 @@ elif menu_idx == 1:
     col_v1, col_v2 = st.columns([1.3, 0.7])
     with col_v1:
         curr_idx = st.session_state.current_unit_idx
-        curr_unit = units_data[curr_idx]
+        curr_unit = UNITS_DATA[curr_idx]
         u_key = curr_unit["key"]
 
         st.markdown(f"""
         <div class="stage-header-card">
-            <div class="stage-badge">📌 第 {curr_idx + 1} 關 / 共 {len(units_data)} 關</div>
-            <div class="stage-title">{curr_unit['title']}</div>
-            <div class="stage-desc">💡 <b>核心資安觀念：</b>{curr_unit['concept']}</div>
+            <div class="stage-badge">📌 第 {curr_idx + 1} 關 / 共 {len(UNITS_DATA)} 關</div>
+            <div class="stage-title">{curr_unit['badge_icon']} {curr_unit['title']}</div>
+            <div class="stage-desc">💡 <b>核心防詐觀念：</b>{curr_unit['concept']}</div>
         </div>
         """, unsafe_allow_html=True)
 
-        if curr_unit["video"]:
-            st.video(curr_unit["video"])
+        video_path = generate_unit_video(curr_unit)
+        if video_path and os.path.exists(video_path):
+            st.video(video_path)
+        else:
+            st.markdown("#### 🎞️ 本關防詐重點視覺導覽")
+            for idx_step, st_line in enumerate(curr_unit["visual_steps"], 1):
+                st.info(f"**重點 {idx_step}**：{st_line}")
 
         if u_key in st.session_state.completed_units:
             if st.session_state.just_passed_unit == u_key:
@@ -1731,8 +1929,8 @@ elif menu_idx == 1:
             else:
                 st.success(f"✅ **【本關測驗已通關】** {curr_unit['praise']}")
 
-            if curr_idx < len(units_data) - 1:
-                next_unit = units_data[curr_idx + 1]
+            if curr_idx < len(UNITS_DATA) - 1:
+                next_unit = UNITS_DATA[curr_idx + 1]
                 if st.button(
                     f"➡️ 前往下一題（第 {curr_idx + 2} 關：{next_unit['title']}）",
                     key=f"next_btn_{u_key}",
@@ -1742,7 +1940,7 @@ elif menu_idx == 1:
                     st.session_state.just_passed_unit = None
                     st.rerun()
             else:
-                st.info("🏆 **太棒了！您已經完成全部 5 個單元的微學習闖關！** 可以前往「防詐網址審核與留言牆」或「幸運餅乾盲盒開箱」繼續體驗。")
+                st.info("🏆 **太棒了！您已經完成全部 10 關短影音微學習闖關（共 500 Coins）！** 快去「積分兌換證照中心」領取專屬證照吧！")
         else:
             st.markdown(f"#### 📝 {curr_unit['q_title']}")
             user_choice = st.radio("請選擇您的答案：", curr_unit["options"], key=f"radio_{u_key}")
@@ -1755,21 +1953,23 @@ elif menu_idx == 1:
                     st.balloons()
                     st.rerun()
                 else:
-                    st.error("❌ **差一點就對了！** 再看一眼上方的核心資安觀念，你一定可以守住防線！")
+                    st.error("❌ **差一點就對了！** 再看一眼上方的核心防詐觀念與影片重點，你一定可以守住防線！")
 
     with col_v2:
-        st.markdown("### 📊 闖關進度儀表板")
+        st.markdown("### 📊 10 關闖關進度儀表板")
         completed_count = len(st.session_state.completed_units)
-        st.metric(label="🏆 已解鎖通關單元數", value=f"{completed_count} / {len(units_data)} 單元")
-        st.progress(completed_count / len(units_data))
+        st.metric(label="🏆 已解鎖通關單元數", value=f"{completed_count} / {len(UNITS_DATA)} 關")
+        st.progress(completed_count / len(UNITS_DATA))
 
         st.info(
-            "🧠 **微學習與防刷分機制**：\n\n"
-            "• **循序漸進闖關**：每關答對後會跳出通關榮耀動畫與「前往下一題」按鈕，帶您一關接一關破關。\n\n"
-            "• **防刷分保護**：已通關單元會自動鎖定積分發放，不可重複刷分，確保學習紀錄真實有效。"
+            "🧠 **微學習與自製影片擴充說明**：\n\n"
+            "• **10 關完整題庫**：涵蓋假投資群組、助記詞保護、假空投、Permit2 授權、仿冒網域、假客服、資金盤、假交友、分層錢包與查證通報。\n\n"
+            "• **自製影片無縫替換**：每關皆有自動生成的易懂視覺短影音；若日後你們剪輯好自己的影片，命名為 `unit_1_custom.mp4` ～ `unit_10_custom.mp4` 放入 `videos/` 資料夾即可自動播放。"
         )
 
+# ==========================================
 # 3. 防詐動態牆
+# ==========================================
 elif menu_idx == 2:
     st.header("🔍 社群防詐網址審核與實況截圖留言牆")
     st.write("支援**網址審核**與**截圖直接上傳分析**！就算手邊沒有完整網址，也能直接上傳截圖讓系統解析；若截圖過於模糊或線索不足，系統會主動提示您需要補充哪些資訊。")
@@ -1906,7 +2106,9 @@ elif menu_idx == 2:
             st.image(img_path, caption=f"通報人 {reporter_id} 上傳的現場截圖佐證", use_container_width=True)
         st.markdown("---")
 
+# ==========================================
 # 4. 幸運餅乾
+# ==========================================
 elif menu_idx == 3:
     st.header(t["cookie_header"])
     st.write(t["cookie_desc"])
@@ -2005,8 +2207,76 @@ elif menu_idx == 3:
         st.markdown(t["cookie_pool_header"])
         st.info(t["cookie_pool_body"])
 
-# 5. 團隊分工
+# ==========================================
+# 5. 積分兌換證照中心（4 款證照＋高質感 PNG 下載）
+# ==========================================
 elif menu_idx == 4:
+    st.header("🎓 積分兌換成就證照中心")
+    st.write(f"您目前擁有 **{st.session_state.user_points} Coins**！可輸入想印在證照上的姓名或暱稱，兌換不同階級的防詐成就證書，並直接下載高畫質 PNG 證照圖檔保存。")
+
+    holder_input = st.text_input(
+        "✍️ 證照顯示姓名／暱稱（可自由輸入，例如評審或你的名字）：",
+        value=st.session_state.user_id,
+        max_chars=24
+    ).strip() or st.session_state.user_id
+
+    st.markdown("---")
+
+    for cert in CERTIFICATES_CATALOG:
+        c_id = cert["id"]
+        already_redeemed = c_id in st.session_state.redeemed_certs
+        can_afford = st.session_state.user_points >= cert["cost"]
+
+        with st.container():
+            col_c_info, col_c_act = st.columns([1.45, 0.55])
+            with col_c_info:
+                st.markdown(f"### {cert['name']} — 需 `{cert['cost']} Coins`")
+                st.write(cert["desc"])
+            with col_c_act:
+                if already_redeemed:
+                    st.success("✅ 已兌換解鎖")
+                elif can_afford:
+                    if st.button(f"🏅 兌換證照 (-{cert['cost']} Coins)", key=f"redeem_{c_id}", use_container_width=True):
+                        st.session_state.user_points -= cert["cost"]
+                        short_hash = hashlib.sha1(f"{c_id}-{st.session_state.user_id}-{datetime.now().isoformat()}".encode()).hexdigest()[:8].upper()
+                        st.session_state.redeemed_certs[c_id] = {
+                            "code": f"YPU-SCAM-{short_hash}",
+                            "issued_at": datetime.now().strftime("%Y-%m-%d %H:%M")
+                        }
+                        st.balloons()
+                        st.rerun()
+                else:
+                    diff = cert["cost"] - st.session_state.user_points
+                    st.warning(f"還差 {diff} Coins")
+
+            if already_redeemed:
+                rec = st.session_state.redeemed_certs[c_id]
+                png_bytes = build_certificate_png(
+                    cert=cert,
+                    holder_name=holder_input,
+                    visitor_id=st.session_state.user_id,
+                    cert_code=rec["code"],
+                    issued_at=rec["issued_at"]
+                )
+                if png_bytes:
+                    st.image(png_bytes, caption=f"{cert['name']}（編號：{rec['code']}）", use_container_width=True)
+                    st.download_button(
+                        label=f"⬇️ 下載 {cert['name']} 高畫質 PNG 證照",
+                        data=png_bytes,
+                        file_name=f"{c_id}_{rec['code']}.png",
+                        mime="image/png",
+                        key=f"dl_{c_id}_{holder_input}",
+                        use_container_width=True
+                    )
+                else:
+                    st.info(f"🏅 證照已兌換！編號：`{rec['code']}`，簽發時間：`{rec['issued_at']}`（安裝 `pillow` 後可產生 PNG 圖檔下載）。")
+
+            st.markdown("---")
+
+# ==========================================
+# 6. 團隊分工
+# ==========================================
+elif menu_idx == 5:
     st.header("👥 專題團隊成員與 WBS 工作分配")
     st.markdown("""
     * **指導老師**：杜建志 老師
