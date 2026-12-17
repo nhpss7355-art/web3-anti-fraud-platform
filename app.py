@@ -28,16 +28,18 @@ st.set_page_config(
 DB_PATH = "anti_scam.db"
 UPLOAD_DIR = "uploads"
 CERT_DIR = "certificates"
+ASSET_DIR = "assets"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 os.makedirs(CERT_DIR, exist_ok=True)
+os.makedirs(ASSET_DIR, exist_ok=True)
 
 # ==========================================
-# 🌐 多語系字典
+# 🌐 完整多語系字典（涵蓋標題、總覽、10關短影音、測驗、證照中心、團隊分工）
 # ==========================================
 I18N = {
     "zh-TW": {
         "hero_title": "🛡️ 數位資產素養與社群防詐推廣平台",
-        "hero_sub": "結合 10 關視覺化防詐短片微學習、多維度識詐引擎與成就證照兌換之新興互動生態系",
+        "hero_sub": "結合 10 關視覺化防詐短片微學習、多維度識詐引擎與階級成就證照兌換之新興互動生態系",
         "hero_tag": "🎓 115學年度元培醫事科技大學資管系畢業專題 ｜ 指導老師：杜建志 ｜ 組員：林俊磊、吳品毅、林建愷、楊杰斯",
         "pref_btn": "⚙️ 偏好設定",
         "pref_title": "個人化設定（右上角快速調整）",
@@ -62,6 +64,39 @@ I18N = {
         "vision_expander": "⚙️ 進階視覺辨識設定（選填）",
         "vision_key_label": "Gemini API Key（啟用 AI 看圖識詐）：",
         "vision_key_ph": "選填，未填仍可使用本機 OCR 與關鍵字分析",
+        "overview_header": "🏠 新興數位資產素養平台設計與教育核心總覽",
+        "overview_intro": "本專題針對大專院校學生與青年世代，打造兼具**「數位資產素養教育」**、**「10 關視覺化防詐短片微學習」**、**「社群同儕防詐互助」**與**「階級成就證照兌換」**的 Web3 資安教育生態系。",
+        "overview_essay_title": "📖 深度專論：現代青年如何使用新興數位資產與建立素養？",
+        "overview_essay_body": (
+            "在 Web3、區塊鏈與去中心化金融（DeFi）迅速發展的時代，現代青年世代參與和使用新興數位資產的模式已高度多樣化：\n"
+            "* **多元應用參與**：青年族群普遍透過加密貨幣與穩定幣（如 USDT）進行跨境理財、參與 NFT 數位收藏品鑄造、體驗去中心化金融（DeFi）質押挖礦，或透過 Discord / Telegram 參與各類社群空投（Airdrop）活動。\n"
+            "* **資安自主與風險**：個人享有完全自主管理資產的權利（Self-Sovereignty），但這也伴隨著絕對的個人資安責任。在傳統集中式金融（CeFi）中，如銀行帳戶遭盜領可透過客服凍結；但在區塊鏈上，交易一旦透過私鑰簽章送出即**絕對不可逆（Irreversibility）**。\n\n"
+            "因此，本專題將「數位資產素養」深化拆解為以下三大核心防禦構面："
+        ),
+        "p1_title": "🧠 **1. 技術認知構面 (Technical)**",
+        "p1_body": "\n\n* **核心內涵**：理解區塊鏈底層心智模型、公私鑰加密原理。\n* **防禦重點**：明確區分冷熱錢包管理差異，牢記「助記詞/私鑰絕對不上雲端」之鐵律。",
+        "p2_title": "🛡️ **2. 風險防護構面 (Protection)**",
+        "p2_body": "\n\n* **核心內涵**：落實零信任（Zero Trust）原則。\n* **防禦重點**：識別釣魚網站（Punycode 網域偽造）、假空投誘餌與 Permit2 無限授權合約陷阱。",
+        "p3_title": "🤝 **3. 資訊審核構面 (Verification)**",
+        "p3_body": "\n\n* **核心內涵**：運用群眾智慧與同儕審查（Peer Verification）。\n* **防禦重點**：透過白名單與鏈上數據交叉核查，聯手建構去中心化防詐警報網。",
+        "video_header": "🎬 短影音微學習與隨堂測驗專區（共 10 關）",
+        "video_desc": "每一關都有專屬的**易懂防詐短片**（自動分鏡播放＋進度條＋可點選切換段落／暫停／重播）與**隨堂測驗**，答對即可領取 **+50 Coins** 並解鎖下一關！",
+        "video_map_title": "🗺️ 10 關闖關地圖（點擊可自由切換關卡）",
+        "video_concept_prefix": "💡 <b>核心防詐觀念：</b>",
+        "video_player_tag": "易懂防詐短片",
+        "video_pause": "⏸ 暫停",
+        "video_resume": "▶ 繼續",
+        "video_replay": "🔁 重播",
+        "video_passed_msg": "✅ **【本關測驗已通關】** ",
+        "video_next_prefix": "➡️ 前往下一題（第 ",
+        "video_all_done": "🏆 **太棒了！您已經完成全部 10 關短影音微學習闖關（共 500 Coins）！** 快去「積分兌換證照中心」領取專屬證照吧！",
+        "video_choose_label": "請選擇您的答案：",
+        "video_submit_btn": "🚀 提交答案（答對賺取 +50 Coins）",
+        "video_wrong_msg": "❌ **差一點就對了！** 再看一眼上方的防詐短片重點與核心觀念，你一定可以守住防線！",
+        "video_dash_title": "### 📊 10 關闖關進度儀表板",
+        "video_dash_metric": "🏆 已解鎖通關單元數",
+        "video_dash_unit": " 關",
+        "video_dash_info": "🧠 **10 關防詐短片與測驗說明**：\n\n• **10 題全覆蓋**：涵蓋假投資群組、助記詞保護、假空投、Permit2 授權、仿冒網域、假客服、資金盤、假交友、分層錢包與查證通報。\n\n• **簡單易懂分鏡短片**：每題都用「情境 → 風險 → 做法 → 口訣」4 段自動播放，支援點選進度條跳段、暫停與重播。",
         "cookie_header": "🥠 Lucky Cookie - 資安幸運餅乾盲盒開箱",
         "cookie_desc": "按下抽獎後全螢幕會進入心跳脈動等待氛圍，隨後在同一個全螢幕視窗直接滿版彈出抽中卡片；收下卡片後下方也會保留紀錄，可隨時再抽下一發！每位訪客每日享有 **3 次** 機會，每次可得 **+30 Coins**。",
         "cookie_station": "🎁 盲盒抽卡台（今日剩餘開箱次數：`{rem} / 3` 次）",
@@ -76,11 +111,29 @@ I18N = {
             "* **兩段式全螢幕開獎**：先全螢幕心跳脈動震動，接著在同一個全螢幕直接滿版彈出抽中卡片，點「收下卡片」回到頁面並保留下方紀錄。\n"
             "* **卡片陣容**：涵蓋 SSR 金卡、SR 翡翠卡、R 星耀卡與防詐特別警戒卡。"
         ),
+        "cert_header": "🎓 積分兌換階級成就證照中心",
+        "cert_desc_top": "您目前擁有 **{pts} Coins**！可輸入想印在證照上的姓名或暱稱，兌換四個不同階級的防詐成就證書，並直接下載高畫質 PNG 證照圖檔保存。",
+        "cert_name_label": "✍️ 證照顯示姓名／暱稱（可自由輸入，例如評審或你的名字）：",
+        "cert_cost_label": "需",
+        "cert_redeemed_badge": "✅ 已兌換解鎖",
+        "cert_redeem_btn": "🏅 兌換證照 (-{cost} Coins)",
+        "cert_need_more": "還差 {diff} Coins",
+        "cert_dl_btn": "⬇️ 下載 {name} 高畫質 PNG 證照",
+        "team_header": "👥 專題團隊成員與 WBS 工作分配",
+        "team_body": (
+            "* **指導老師**：杜建志 老師\n"
+            "* **執行單位**：元培醫事科技大學 資訊管理系 (115學年度)\n"
+            "* **團隊成員與職責分工**：\n"
+            "  1. **林俊磊** (學號：1121408006，電話：0908586559) — 專題總籌、需求分析與防詐指標設定\n"
+            "  2. **吳品毅** (學號：1121408004，電話：0905486080) — 系統介面與影音企劃\n"
+            "  3. **林建愷** (學號：1121408005，電話：0976230162) — 社群防詐動態牆與同儕驗證機制設計\n"
+            "  4. **楊杰斯** (學號：1121408026，電話：0975399476) — 官網與互動模擬系統實作"
+        ),
     },
     "en": {
         "hero_title": "🛡️ Digital Asset Literacy & Anti-Scam Platform",
-        "hero_sub": "10-Stage Visual Anti-Scam Micro-Videos, Scam Scanner & Downloadable Certificates",
-        "hero_tag": "🎓 Yuanpei University Dept. of Information Management Capstone ｜ Advisor: Chien-Chih Tu",
+        "hero_sub": "10-Stage Visual Anti-Scam Micro-Videos, Scam Detection Engine & Tiered Certificates",
+        "hero_tag": "🎓 Yuanpei University Dept. of Information Management Capstone ｜ Advisor: Chien-Chih Tu ｜ Team: Chun-Lei Lin, Pin-Yi Wu, Chien-Kai Lin, Chieh-Szu Yang",
         "pref_btn": "⚙️ Preferences",
         "pref_title": "Personalization Settings",
         "lang_label": "🌐 Language (Auto / Manual)",
@@ -104,6 +157,39 @@ I18N = {
         "vision_expander": "⚙️ Vision AI Settings (Optional)",
         "vision_key_label": "Gemini API Key (Image Scam Analysis):",
         "vision_key_ph": "Optional; falls back to local OCR & rules",
+        "overview_header": "🏠 Digital Asset Literacy & Anti-Scam Ecosystem Overview",
+        "overview_intro": "Designed for university students and young adults, this platform combines **Digital Asset Literacy**, **10-Stage Visual Anti-Scam Micro-Videos**, **Community Scam Verification**, and **Tiered Achievement Certificates**.",
+        "overview_essay_title": "📖 Deep Dive: How Youth Engage with Digital Assets & Build Security Literacy",
+        "overview_essay_body": (
+            "As Web3, blockchains, and decentralized finance (DeFi) evolve, young users participate in digital assets in diverse ways:\n"
+            "* **Diverse Participation**: Students and young adults use cryptocurrencies and stablecoins (such as USDT) for cross-border transfers, mint NFTs, explore DeFi yield farming, or join Discord and Telegram airdrop campaigns.\n"
+            "* **Self-Custody vs. Irreversibility**: Self-sovereignty grants full control over assets, but also full security responsibility. Unlike centralized banks where fraudulent transfers may be frozen, signed blockchain transactions are **irreversible**.\n\n"
+            "This platform structures digital asset literacy into three core defense pillars:"
+        ),
+        "p1_title": "🧠 **1. Technical Literacy (Technical)**",
+        "p1_body": "\n\n* **Core Concept**: Understand blockchain mental models and public/private key cryptography.\n* **Key Defense**: Separate hot and cold wallets, and never upload seed phrases or private keys to cloud storage.",
+        "p2_title": "🛡️ **2. Risk Protection (Protection)**",
+        "p2_body": "\n\n* **Core Concept**: Practice Zero Trust security habits.\n* **Key Defense**: Spot phishing domains (Punycode lookalikes), fake airdrop lures, and unlimited Permit2 token approvals.",
+        "p3_title": "🤝 **3. Information Verification (Verification)**",
+        "p3_body": "\n\n* **Core Concept**: Combine collective intelligence with peer review.\n* **Key Defense**: Cross-check official domains and community reports to build a shared anti-scam alert wall.",
+        "video_header": "🎬 Micro-Learning Videos & Quizzes (10 Stages)",
+        "video_desc": "Each stage features an **easy-to-follow visual anti-scam clip** (auto-playing scenes, progress bar, step jump, pause & replay) plus a **quiz** worth **+50 Coins**!",
+        "video_map_title": "🗺️ 10-Stage Map (Click any stage to switch)",
+        "video_concept_prefix": "💡 <b>Key Anti-Scam Concept:</b>",
+        "video_player_tag": "Anti-Scam Clip",
+        "video_pause": "⏸ Pause",
+        "video_resume": "▶ Resume",
+        "video_replay": "🔁 Replay",
+        "video_passed_msg": "✅ **【Stage Cleared】** ",
+        "video_next_prefix": "➡️ Next Stage (Stage ",
+        "video_all_done": "🏆 **Awesome! You have cleared all 10 stages (up to 500 Coins)!** Visit 'Redeem Certificates' to claim your badge.",
+        "video_choose_label": "Choose your answer:",
+        "video_submit_btn": "🚀 Submit Answer (+50 Coins)",
+        "video_wrong_msg": "❌ **Not quite!** Review the clip steps and key concept above and try again.",
+        "video_dash_title": "### 📊 10-Stage Progress Dashboard",
+        "video_dash_metric": "🏆 Stages Cleared",
+        "video_dash_unit": " / 10",
+        "video_dash_info": "🧠 **10-Stage Video & Quiz Guide**:\n\n• **10 Topics Covered**: Fake investment groups, seed phrase cloud risks, fake airdrops, Permit2 approvals, lookalike domains, fake support, Ponzi schemes, romance-investment scams, wallet tiering, and verification.\n\n• **4-Scene Visual Clips**: Each clip walks through Scenario → Risk → Action → Rule of Thumb automatically.",
         "cookie_header": "🥠 Lucky Cookie - Cyber Defense Gacha",
         "cookie_desc": "Starts with a full-screen heartbeat anticipation phase, then reveals your drawn card full-screen in the same overlay before settling into history below! Up to **3 draws/day**, **+30 Coins** each.",
         "cookie_station": "🎁 Gacha Machine (Draws left today: `{rem} / 3`)",
@@ -118,11 +204,29 @@ I18N = {
             "* **Two-Stage Full-Screen Reveal**: Heartbeat wait first, then full-screen card pop-up in the same overlay.\n"
             "* **Card Tiers**: SSR Gold, SR Emerald, R Starlight & Scam Alert cards."
         ),
+        "cert_header": "🎓 Tiered Anti-Scam Certificate Center",
+        "cert_desc_top": "You currently have **{pts} Coins**! Enter the name to print on your certificate, redeem any of the 4 tiers, and download a high-resolution PNG certificate.",
+        "cert_name_label": "✍️ Name / Nickname on Certificate:",
+        "cert_cost_label": "Cost",
+        "cert_redeemed_badge": "✅ Unlocked",
+        "cert_redeem_btn": "🏅 Redeem (-{cost} Coins)",
+        "cert_need_more": "Need {diff} more Coins",
+        "cert_dl_btn": "⬇️ Download {name} (PNG)",
+        "team_header": "👥 Capstone Team & WBS Roles",
+        "team_body": (
+            "* **Advisor**: Prof. Chien-Chih Tu\n"
+            "* **Affiliation**: Dept. of Information Management, Yuanpei University of Medical Technology (AY 115)\n"
+            "* **Team Members & Roles**:\n"
+            "  1. **Chun-Lei Lin** (ID: 1121408006) — Project Lead, Requirements & Anti-Scam Metrics\n"
+            "  2. **Pin-Yi Wu** (ID: 1121408004) — UI Design & Video Storyboarding\n"
+            "  3. **Chien-Kai Lin** (ID: 1121408005) — Anti-Scam Wall & Peer Verification Design\n"
+            "  4. **Chieh-Szu Yang** (ID: 1121408026) — Web Portal & Interactive Simulation Implementation"
+        ),
     },
     "ja": {
         "hero_title": "🛡️ デジタル資産リテラシー＆詐欺対策プラットフォーム",
-        "hero_sub": "全10問ビジュアル動画マイクロ学習×詐欺検知×認定証ダウンロード",
-        "hero_tag": "🎓 元培医事科技大学 情報管理学科 卒業制作 ｜ 指導教員：杜建志",
+        "hero_sub": "全10問ビジュアル動画マイクロ学習×詐欺検知×段階別認定証ダウンロード",
+        "hero_tag": "🎓 元培医事科技大学 情報管理学科 卒業制作 ｜ 指導教員：杜建志 ｜ メンバー：林俊磊、呉品毅、林建愷、楊杰斯",
         "pref_btn": "⚙️ 個人設定",
         "pref_title": "パーソナライズ設定",
         "lang_label": "🌐 言語（自動検出 / 手動切替）",
@@ -146,6 +250,39 @@ I18N = {
         "vision_expander": "⚙️ 画像解析AI設定（任意）",
         "vision_key_label": "Gemini API Key（画像から詐欺判定）：",
         "vision_key_ph": "任意（未入力でもローカル解析が動作）",
+        "overview_header": "🏠 デジタル資産リテラシー＆詐欺対策エコシステム概要",
+        "overview_intro": "大学生や若年層向けに、**デジタル資産リテラシー教育**、**全10問ビジュアル動画マイクロ学習**、**コミュニティ詐欺検証**、**段階別認定証**を統合したプラットフォームです。",
+        "overview_essay_title": "📖 解説：若年層はどのようにデジタル資産を使い、リテラシーを高めるべきか？",
+        "overview_essay_body": (
+            "Web3 やブロックチェーン、DeFi の広がりとともに、若年層のデジタル資産活用も多様化しています：\n"
+            "* **多様な参加形態**：暗号資産やステーブルコイン（USDT など）の送金・運用、NFT 発行、DeFi 参加、Discord／Telegram のエアドロップ企画など。\n"
+            "* **自己管理と不可逆性**：自己管理（Self-Sovereignty）は自由度が高い一方、秘密鍵や署名の責任も自身にあります。銀行と異なり、ブロックチェーン上の署名は**取り消せない（不可逆）**性質を持ちます。\n\n"
+            "本システムではリテラシーを 3 つの柱で整理しています："
+        ),
+        "p1_title": "🧠 **1. 技術リテラシー (Technical)**",
+        "p1_body": "\n\n* **要点**：ブロックチェーンの基本モデルと公開鍵・秘密鍵暗号を理解する。\n* **対策**：ホット／コールドウォレットを区別し、シードフレーズをクラウドに保存しない。",
+        "p2_title": "🛡️ **2. リスク防衛 (Protection)**",
+        "p2_body": "\n\n* **要点**：ゼロトラスト（Zero Trust）の姿勢を持つ。\n* **対策**：偽ドメイン（Punycode 類似文字）、偽エアドロップ、無制限 Permit2 承認を見抜く。",
+        "p3_title": "🤝 **3. 情報検証 (Verification)**",
+        "p3_body": "\n\n* **要点**：集合知と相互確認（Peer Verification）を活用する。\n* **対策**：公式ドメインや通報事例を照合し、被害を未然に防ぐ。",
+        "video_header": "🎬 ショート動画マイクロ学習＆クイズ（全10問）",
+        "video_desc": "各ステージに**わかりやすい詐欺対策アニメクリップ**（自動再生・進捗バー・一時停止・リプレイ）と**クイズ**を用意。正解で **+50 Coins** 獲得！",
+        "video_map_title": "🗺️ 全10ステージマップ（クリックで切替）",
+        "video_concept_prefix": "💡 <b>重要ポイント：</b>",
+        "video_player_tag": "対策クリップ",
+        "video_pause": "⏸ 一時停止",
+        "video_resume": "▶ 再開",
+        "video_replay": "🔁 リプレイ",
+        "video_passed_msg": "✅ **【クリア済み】** ",
+        "video_next_prefix": "➡️ 次の問題（第 ",
+        "video_all_done": "🏆 **全10ステージクリアおめでとうございます（最大500 Coins）！** 認定証センターから認定証をダウンロードしましょう。",
+        "video_choose_label": "回答を選択してください：",
+        "video_submit_btn": "🚀 回答を送信（+50 Coins）",
+        "video_wrong_msg": "❌ **おしい！** 上のクリップと重要ポイントをもう一度確認して再挑戦しましょう。",
+        "video_dash_title": "### 📊 進捗ダッシュボード",
+        "video_dash_metric": "🏆 クリア済みステージ",
+        "video_dash_unit": " / 10",
+        "video_dash_info": "🧠 **全10問クリップ＆クイズ案内**：\n\n• **10テーマ網羅**：偽投資グループ、シードフレーズのクラウド危険性、偽エアドロップ、Permit2 承認、類似ドメイン、偽サポート、ポンジスキーム、ロマンス投資詐欺、ウォレット階層管理、通報確認。\n\n• **4ステップ構成**：状況 → リスク → 行動 → 合言葉の順で自動再生します。",
         "cookie_header": "🥠 Lucky Cookie - セキュリティ開運ガチャ",
         "cookie_desc": "全画面の鼓動演出のあと、同じ全画面オーバーレイのまま当選カードがポップアップ表示され、閉じると下部の履歴にも残ります（1日 **3回** まで、毎回 **+30 Coins**）。",
         "cookie_station": "🎁 ガチャ台（本日の残り回数：`{rem} / 3` 回）",
@@ -160,385 +297,618 @@ I18N = {
             "* **2段階フルスクリーン演出**：鼓動待機から同じ全画面のまま当選カードへ切替。\n"
             "* **カード種類**：SSRゴールド、SRエメラルド、Rスターライト、警戒カード。"
         ),
+        "cert_header": "🎓 コイン交換・段階別認定証センター",
+        "cert_desc_top": "現在の所持コイン：**{pts} Coins**！認定証に表示する名前を入力し、4段階の認定証から選んで高画質 PNG をダウンロードできます。",
+        "cert_name_label": "✍️ 認定証に表示する氏名・ニックネーム：",
+        "cert_cost_label": "必要コイン",
+        "cert_redeemed_badge": "✅ 獲得済み",
+        "cert_redeem_btn": "🏅 交換する (-{cost} Coins)",
+        "cert_need_more": "あと {diff} Coins 必要",
+        "cert_dl_btn": "⬇️ {name} を PNG ダウンロード",
+        "team_header": "👥 チームメンバーとWBS分担",
+        "team_body": (
+            "* **指導教員**：杜建志 先生\n"
+            "* **所属**：元培医事科技大学 情報管理学科 (115学年度)\n"
+            "* **メンバーと担当**：\n"
+            "  1. **林俊磊** (学籍番号：1121408006) — 全体統括・要件定義・詐欺指標設計\n"
+            "  2. **呉品毅** (学籍番号：1121408004) — UIデザイン・動画企画\n"
+            "  3. **林建愷** (学籍番号：1121408005) — 詐欺対策ウォール・相互検証設計\n"
+            "  4. **楊杰斯** (学籍番号：1121408026) — Webサイト・インタラクティブ実装"
+        ),
     }
 }
 
-
-def init_session_defaults():
-    defaults = {
-        "user_id": f"Student-{random.randint(10000, 99999)}",
-        "user_points": 0,
-        "cookie_count": 0,
-        "cookie_history": [],
-        "latest_cookie": None,
-        "play_draw_anim": False,
-        "completed_units": [],
-        "current_unit_idx": 0,
-        "just_passed_unit": None,
-        "last_url_analysis": None,
-        "lang_mode": "自動 (Auto)",
-        "font_mode": "自動 (Auto)",
-        "detected_lang": "zh-TW",
-        "detected_font_px": 17.5,
-        "redeemed_certs": {},
-    }
-    for k, v in defaults.items():
-        if k not in st.session_state:
-            st.session_state[k] = v
-
-
-init_session_defaults()
-
-
-def sync_browser_environment():
-    qp = st.query_params
-    if "auto_lang" in qp:
-        raw_lang = str(qp["auto_lang"]).lower()
-        if raw_lang.startswith("en"):
-            st.session_state.detected_lang = "en"
-        elif raw_lang.startswith("ja"):
-            st.session_state.detected_lang = "ja"
-        else:
-            st.session_state.detected_lang = "zh-TW"
-
-    if "auto_w" in qp:
-        try:
-            w = int(qp["auto_w"])
-            if w <= 640:
-                st.session_state.detected_font_px = 16.0
-            elif w >= 1600:
-                st.session_state.detected_font_px = 19.0
-            else:
-                st.session_state.detected_font_px = 17.5
-        except ValueError:
-            pass
-
-    probe_html = """
-    <script>
-        (function() {
-            const url = new URL(window.parent.location.href);
-            const navLang = (navigator.language || "zh-TW").slice(0, 5);
-            const winW = String(window.parent.innerWidth || window.innerWidth || 1280);
-            let changed = false;
-            if (url.searchParams.get("auto_lang") !== navLang) {
-                url.searchParams.set("auto_lang", navLang);
-                changed = true;
-            }
-            if (url.searchParams.get("auto_w") !== winW) {
-                url.searchParams.set("auto_w", winW);
-                changed = true;
-            }
-            if (changed) {
-                window.history.replaceState({}, "", url.toString());
-            }
-        })();
-    </script>
-    """
-    components.html(probe_html, height=0, width=0)
-
-
-sync_browser_environment()
-
-
-def resolve_active_lang() -> str:
-    mode = st.session_state.lang_mode
-    if mode == "繁體中文":
-        return "zh-TW"
-    if mode == "English":
-        return "en"
-    if mode == "日本語":
-        return "ja"
-    return st.session_state.detected_lang
-
-
-def resolve_base_font_px() -> float:
-    mode = st.session_state.font_mode
-    if mode == "標準 (17px)":
-        return 17.0
-    if mode == "大字 (20px)":
-        return 20.0
-    if mode == "特大字 (23px)":
-        return 23.0
-    return float(st.session_state.detected_font_px)
-
-
-active_lang = resolve_active_lang()
-base_px = resolve_base_font_px()
-t = I18N.get(active_lang, I18N["zh-TW"])
-
 # ==========================================
-# 🔤 字型載入工具
-# ==========================================
-def load_font(size: int, bold: bool = False):
-    if not HAS_PIL:
-        return None
-    candidates = [
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc" if bold else "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-        "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc" if bold else "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
-        "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "C:/Windows/Fonts/msjhbd.ttc" if bold else "C:/Windows/Fonts/msjh.ttc",
-        "C:/Windows/Fonts/arialbd.ttf" if bold else "C:/Windows/Fonts/arial.ttf",
-        "/System/Library/Fonts/PingFang.ttc",
-    ]
-    for path in candidates:
-        if os.path.exists(path):
-            try:
-                return ImageFont.truetype(path, size=size)
-            except Exception:
-                continue
-    try:
-        return ImageFont.load_default(size=size)
-    except TypeError:
-        return ImageFont.load_default()
-
-
-# ==========================================
-# 🎬 10 關短影音教材＋每題專屬簡單易懂視覺短片播放器
+# 🎬 10 關多語系短影音教材＋隨堂測驗題庫
 # ==========================================
 UNITS_DATA = [
     {
         "key": "unit_1",
-        "short_label": "第1關",
-        "title": "保證獲利、穩賺不賠群組",
+        "short_label": {"zh-TW": "第1關", "en": "Stg 1", "ja": "第1問"},
         "badge_icon": "🚨",
         "accent_hex": "#f43f5e",
         "grad_css": "linear-gradient(135deg, #1e1b4b 0%, #881337 100%)",
-        "concept": "凡是群組或老師喊出「保證獲利、穩賺不賠、內線飆股」，100% 是詐騙話術，先出金小甜頭再誘騙大筆加碼。",
-        "story_frames": [
-            ("STEP 1・進群話術", "群組或老師狂喊「保證獲利、穩賺不賠、內線帶單」", "📈 甜言蜜語吸睛"),
-            ("STEP 2・先給小甜頭", "前期先讓你領到一點小錢，讓你誤以為真的能穩賺", "🍬 降低你的戒心"),
-            ("STEP 3・加碼被卡關", "投入大筆資金想出金時，卻出現各種理由卡住或失聯", "🔒 本金拿不回來"),
-            ("防詐口訣", "穩賺不賠＝100% 詐騙！直接退出＋封鎖＋165 查證", "🛡️ 守住辛苦錢")
-        ],
-        "praise": "你對『穩賺不賠、保證獲利』群組零妥協，防詐雷達滿格！",
-        "q_title": "隨堂考：遇到社群群組宣稱「保證獲利、穩賺不賠、帶單操作」，最安全的做法是？",
-        "options": [
-            "先投入小額資金試試水溫",
-            "100% 高度疑似詐騙，立即退出並封鎖檢舉",
-            "把資金轉給老師代操比較省事"
-        ],
-        "correct": "100% 高度疑似詐騙，立即退出並封鎖檢舉"
+        "title": {
+            "zh-TW": "保證獲利、穩賺不賠群組",
+            "en": "Guaranteed Profit & Sure-Win Groups",
+            "ja": "「絶対儲かる・元本保証」投資グループ"
+        },
+        "concept": {
+            "zh-TW": "凡是群組或老師喊出「保證獲利、穩賺不賠、內線飆股」，100% 是詐騙話術，先出金小甜頭再誘騙大筆加碼。",
+            "en": "Any group or 'mentor' promising guaranteed profits, zero risk, or insider tips is a red flag—often giving small early payouts before luring bigger deposits.",
+            "ja": "「必ず儲かる」「リスクなし」「インサイダー情報」をうたうグループや講師は危険です。最初は少額を出金させて信用させ、大金を入金させる手口に注意しましょう。"
+        },
+        "story_frames": {
+            "zh-TW": [
+                ("STEP 1・進群話術", "群組或老師狂喊「保證獲利、穩賺不賠、內線帶單」", "📈 甜言蜜語吸睛"),
+                ("STEP 2・先給小甜頭", "前期先讓你領到一點小錢，讓你誤以為真的能穩賺", "🍬 降低你的戒心"),
+                ("STEP 3・加碼被卡關", "投入大筆資金想出金時，卻出現各種理由卡住或失聯", "🔒 本金拿不回來"),
+                ("防詐口訣", "穩賺不賠＝100% 詐騙！直接退出＋封鎖＋165 查證", "🛡️ 守住辛苦錢")
+            ],
+            "en": [
+                ("STEP 1 · Lure", "Chat groups hype 'guaranteed returns' and 'VIP signals'", "📈 Too good to be true"),
+                ("STEP 2 · Small Bait", "Early small withdrawals make the platform look legitimate", "🍬 Lowers your guard"),
+                ("STEP 3 · Withdrawal Block", "Big deposits get stuck behind 'taxes' or 'fees'—or chat vanishes", "🔒 Funds locked"),
+                ("Golden Rule", "Guaranteed profit = High scam risk. Exit, block & verify!", "🛡️ Protect your funds")
+            ],
+            "ja": [
+                ("STEP 1・勧誘", "グループや講師が「確実に儲かる」「特別情報」と煽る", "📈 うますぎる話に注意"),
+                ("STEP 2・少額出金", "最初は少額が出金でき、本物だと信じ込ませる", "🍬 警戒心を解く"),
+                ("STEP 3・出金停止", "大きな資金を入れると手数料や審査を理由に出金できなくなる", "🔒 資金が戻らない"),
+                ("合言葉", "「絶対儲かる」は危険信号！すぐ退出・ブロック・相談", "🛡️ 資産を守る")
+            ]
+        },
+        "praise": {
+            "zh-TW": "你對『穩賺不賠、保證獲利』群組零妥協，防詐雷達滿格！",
+            "en": "Zero tolerance for 'guaranteed profit' hype—your scam radar is locked in!",
+            "ja": "「絶対儲かる」の誘いに乗らない判断力、さすがです！"
+        },
+        "q_title": {
+            "zh-TW": "隨堂考：遇到社群群組宣稱「保證獲利、穩賺不賠、帶單操作」，最安全的做法是？",
+            "en": "Quiz: When a chat group promises 'guaranteed profits, zero risk, and signal trading', what is safest?",
+            "ja": "クイズ：SNSグループで「絶対儲かる・元本保証・指示通り取引」と言われたらどうするのが安全？"
+        },
+        "options": {
+            "zh-TW": ["先投入小額資金試試水溫", "100% 高度疑似詐騙，立即退出並封鎖檢舉", "把資金轉給老師代操比較省事"],
+            "en": ["Deposit a small amount first to test it", "Treat as high-risk scam—leave, block & report immediately", "Transfer funds to the 'mentor' to manage for you"],
+            "ja": ["まずは少額だけ入金して試す", "詐欺の疑いが非常に高いため、すぐ退出してブロック・通報する", "面倒なので講師に資金運用を任せる"]
+        },
+        "correct": {
+            "zh-TW": "100% 高度疑似詐騙，立即退出並封鎖檢舉",
+            "en": "Treat as high-risk scam—leave, block & report immediately",
+            "ja": "詐欺の疑いが非常に高いため、すぐ退出してブロック・通報する"
+        }
     },
     {
         "key": "unit_2",
-        "short_label": "第2關",
-        "title": "助記詞絕對不上雲端",
+        "short_label": {"zh-TW": "第2關", "en": "Stg 2", "ja": "第2問"},
         "badge_icon": "🔐",
         "accent_hex": "#6366f1",
         "grad_css": "linear-gradient(135deg, #0f172a 0%, #3730a3 100%)",
-        "concept": "12 或 24 個英文助記詞就是錢包最高權限。千萬不要拍照存相簿、貼到 LINE 記事本或丟上雲端硬碟。",
-        "story_frames": [
-            ("STEP 1・什麼是助記詞", "12 或 24 個單字＝錢包金庫的唯一萬能鑰匙", "🔑 誰拿到就能轉走資產"),
-            ("STEP 2・雲端風險", "拍照存相簿、放 LINE 記事本或雲端硬碟，一旦帳號外洩就完蛋", "☁️ 雲端不是保險箱"),
-            ("STEP 3・正確保存", "用筆抄寫在紙本或金屬板上，放在安全隱密處", "📝 離線保存最安心"),
-            ("防詐口訣", "助記詞不上雲端，任何自稱客服或朋友要都不給！", "🛡️ 金庫不外流")
-        ],
-        "praise": "助記詞不上雲端是最高鐵律，你的錢包金庫安全穩固！",
-        "q_title": "隨堂考：下列哪一種保存助記詞的方式最危險、最容易被盜走資產？",
-        "options": [
-            "手抄在紙本並放在安全隱密處",
-            "截圖存在手機雲端相簿或 LINE 記事本",
-            "使用離線硬體錢包搭配紙本備份"
-        ],
-        "correct": "截圖存在手機雲端相簿或 LINE 記事本"
+        "title": {
+            "zh-TW": "助記詞絕對不上雲端",
+            "en": "Never Store Seed Phrases in the Cloud",
+            "ja": "シードフレーズはクラウドに保存しない"
+        },
+        "concept": {
+            "zh-TW": "12 或 24 個英文助記詞就是錢包最高權限。千萬不要拍照存相簿、貼到 LINE 記事本或丟上雲端硬碟。",
+            "en": "Your 12- or 24-word seed phrase equals full wallet control. Never save photos in cloud albums, chat notes, or cloud drives.",
+            "ja": "12語や24語のシードフレーズはウォレットの鍵そのもの。写真やメモアプリ、クラウドストレージに保存しないでください。"
+        },
+        "story_frames": {
+            "zh-TW": [
+                ("STEP 1・什麼是助記詞", "12 或 24 個單字＝錢包金庫的唯一萬能鑰匙", "🔑 誰拿到就能轉走資產"),
+                ("STEP 2・雲端風險", "拍照存相簿、放 LINE 記事本或雲端硬碟，一旦帳號外洩就完蛋", "☁️ 雲端不是保險箱"),
+                ("STEP 3・正確保存", "用筆抄寫在紙本或金屬板上，放在安全隱密處", "📝 離線保存最安心"),
+                ("防詐口訣", "助記詞不上雲端，任何自稱客服或朋友要都不給！", "🛡️ 金庫不外流")
+            ],
+            "en": [
+                ("STEP 1 · Master Key", "12 or 24 words = full access to every fund in the wallet", "🔑 Anyone with them can drain it"),
+                ("STEP 2 · Cloud Leak Risk", "Screenshots in cloud photo roll or chat notes can be exposed", "☁️ Cloud is not cold storage"),
+                ("STEP 3 · Offline Backup", "Write them down on paper or metal backup kept offline & safe", "📝 Physical & private"),
+                ("Golden Rule", "Never put seed phrases in the cloud or share with anyone!", "🛡️ Vault stays safe")
+            ],
+            "ja": [
+                ("STEP 1・重要度", "12語・24語のフレーズ＝資産を動かせるマスターキー", "🔑 知られると資産を失う"),
+                ("STEP 2・クラウドの危険", "スクショやチャットメモ、クラウド保存は漏洩リスクがある", "☁️ クラウドは万能ではない"),
+                ("STEP 3・オフライン保管", "紙や金属プレートなどに手書きし、安全な場所で保管する", "📝 オフライン管理が基本"),
+                ("合言葉", "クラウド保存NG！サポートや知人にも絶対に教えない", "🛡️ 鍵を徹底ガード")
+            ]
+        },
+        "praise": {
+            "zh-TW": "助記詞不上雲端是最高鐵律，你的錢包金庫安全穩固！",
+            "en": "Keeping seed phrases off the cloud is top-tier wallet discipline!",
+            "ja": "シードフレーズをクラウドに置かない鉄則、しっかり守れています！"
+        },
+        "q_title": {
+            "zh-TW": "隨堂考：下列哪一種保存助記詞的方式最危險、最容易被盜走資產？",
+            "en": "Quiz: Which way of storing a seed phrase is the riskiest?",
+            "ja": "クイズ：シードフレーズの保管方法として最も危険なのはどれ？"
+        },
+        "options": {
+            "zh-TW": ["手抄在紙本並放在安全隱密處", "截圖存在手機雲端相簿或 LINE 記事本", "使用離線硬體錢包搭配紙本備份"],
+            "en": ["Handwrite on paper and store in a secure private place", "Save a screenshot in a synced cloud photo album or chat note", "Use a hardware wallet with an offline physical backup"],
+            "ja": ["紙に手書きして安全な場所に保管する", "スクショをクラウド写真やチャットメモに保存する", "ハードウェアウォレットとオフライン控えを併用する"]
+        },
+        "correct": {
+            "zh-TW": "截圖存在手機雲端相簿或 LINE 記事本",
+            "en": "Save a screenshot in a synced cloud photo album or chat note",
+            "ja": "スクショをクラウド写真やチャットメモに保存する"
+        }
     },
     {
         "key": "unit_3",
-        "short_label": "第3關",
-        "title": "Discord / TG 假官方空投",
+        "short_label": {"zh-TW": "第3關", "en": "Stg 3", "ja": "第3問"},
         "badge_icon": "🎁",
         "accent_hex": "#10b981",
         "grad_css": "linear-gradient(135deg, #0f172a 0%, #065f46 100%)",
-        "concept": "突然收到自稱官方人員或管理員私訊「中大獎／免費空投」，點進去連錢包往往就是惡意釣魚網站。",
-        "story_frames": [
-            ("STEP 1・突發好康私訊", "陌生管理員私訊：「恭喜你抽中免費空投／白名單！」", "🎁 天上掉下來的禮物"),
-            ("STEP 2・假官網連結", "附帶看似像官方的網址，催促你趕快連接錢包領取", "🎣 釣魚網站等上鉤"),
-            ("STEP 3・資產被清空", "一按下連接或簽名，錢包裡的代幣可能立刻被轉走", "💸 領空投變丟代幣"),
-            ("防詐口訣", "陌生私訊送空投先懷疑，回官方公告查證再說！", "🛡️ 不盲點不明連結")
-        ],
-        "praise": "面對假空投誘惑不心動、不盲點，釣魚駭客拿你沒轍！",
-        "q_title": "隨堂考：在 Discord 收到陌生管理員私訊通知領取免費空投並附連結，您應該？",
-        "options": [
-            "立刻點擊連結並連接主力錢包領取",
-            "不要點擊陌生私訊連結，改至官方公告管道查證",
-            "把錢包密碼輸入網頁驗證資格"
-        ],
-        "correct": "不要點擊陌生私訊連結，改至官方公告管道查證"
+        "title": {
+            "zh-TW": "Discord / TG 假官方空投",
+            "en": "Fake Official Airdrops on Discord & Telegram",
+            "ja": "Discord・Telegram の偽公式エアドロップ"
+        },
+        "concept": {
+            "zh-TW": "突然收到自稱官方人員或管理員私訊「中大獎／免費空投」，點進去連錢包往往就是惡意釣魚網站。",
+            "en": "Unsolicited DMs claiming 'free airdrop' or 'whitelist win' often lead to drainer sites that steal tokens upon signing.",
+            "ja": "「無料エアドロップ当選」などの突然のDMは、接続や署名で資産を奪うフィッシングサイトへ誘導することがあります。"
+        },
+        "story_frames": {
+            "zh-TW": [
+                ("STEP 1・突發好康私訊", "陌生管理員私訊：「恭喜你抽中免費空投／白名單！」", "🎁 天上掉下來的禮物"),
+                ("STEP 2・假官網連結", "附帶看似像官方的網址，催促你趕快連接錢包領取", "🎣 釣魚網站等上鉤"),
+                ("STEP 3・資產被清空", "一按下連接或簽名，錢包裡的代幣可能立刻被轉走", "💸 領空投變丟代幣"),
+                ("防詐口訣", "陌生私訊送空投先懷疑，回官方公告查證再說！", "🛡️ 不盲點不明連結")
+            ],
+            "en": [
+                ("STEP 1 · Surprise DM", "A 'mod' DMs you: 'Congrats! Claim your free airdrop now!'", "🎁 Unsolicited reward"),
+                ("STEP 2 · Phishing Link", "Points to a lookalike page urging fast wallet connection", "🎣 Drainer trap"),
+                ("STEP 3 · Wallet Drained", "Signing a malicious prompt can transfer assets out fast", "💸 Airdrop turns into loss"),
+                ("Golden Rule", "Verify via official announcements—never trust random DMs!", "🛡️ Stay skeptical")
+            ],
+            "ja": [
+                ("STEP 1・突然のDM", "運営を名乗るDMで「エアドロップ当選！今すぐ受取」と届く", "🎁 うまい話に注意"),
+                ("STEP 2・偽サイト誘導", "公式サイト風のURLからウォレット接続を急かす", "🎣 フィッシングの罠"),
+                ("STEP 3・資産流出", "署名や承認を行うとトークンが抜き取られる恐れがある", "💸 受け取るつもりが被害に"),
+                ("合言葉", "DMのURLはすぐ開かず、公式発表で事実確認しよう", "🛡️ 冷静に確認")
+            ]
+        },
+        "praise": {
+            "zh-TW": "面對假空投誘惑不心動、不盲點，釣魚駭客拿你沒轍！",
+            "en": "Calm and skeptical against fake airdrop DMs—drainers won't catch you!",
+            "ja": "偽エアドロップのDMに惑わされない冷静さ、素晴らしいです！"
+        },
+        "q_title": {
+            "zh-TW": "隨堂考：在 Discord 收到陌生管理員私訊通知領取免費空投並附連結，您應該？",
+            "en": "Quiz: You get a DM on Discord from a 'mod' with a link to claim a free airdrop. What should you do?",
+            "ja": "クイズ：Discord で運営を名乗る人から無料エアドロップのURL付きDMが来たらどうする？"
+        },
+        "options": {
+            "zh-TW": ["立刻點擊連結並連接主力錢包領取", "不要點擊陌生私訊連結，改至官方公告管道查證", "把錢包密碼輸入網頁驗證資格"],
+            "en": ["Click immediately and connect your main wallet", "Ignore the DM link and verify through official channels first", "Enter your wallet password on the page to verify"],
+            "ja": ["すぐURLを開いてメインウォレットを接続する", "DMのURLは開かず、公式告知チャンネルで確認する", "資格確認のためページにパスワードを入力する"]
+        },
+        "correct": {
+            "zh-TW": "不要點擊陌生私訊連結，改至官方公告管道查證",
+            "en": "Ignore the DM link and verify through official channels first",
+            "ja": "DMのURLは開かず、公式告知チャンネルで確認する"
+        }
     },
     {
         "key": "unit_4",
-        "short_label": "第4關",
-        "title": "Permit2 無限授權陷阱",
+        "short_label": {"zh-TW": "第4關", "en": "Stg 4", "ja": "第4問"},
         "badge_icon": "✍️",
         "accent_hex": "#f59e0b",
         "grad_css": "linear-gradient(135deg, #1e1b4b 0%, #92400e 100%)",
-        "concept": "簽署授權（Approval / Permit）時若按下「無限額度」，未來即使離開該網站，惡意合約仍可能把代幣搬空。",
-        "story_frames": [
-            ("STEP 1・跳出授權視窗", "網頁要求你簽署代幣授權額度，預設常跳出大額或無限", "📄 看清楚再按確認"),
-            ("STEP 2・無限授權風險", "選「無限授權」就像把提款卡交給對方且不設上限", "⚠️ 潛在風險高"),
-            ("STEP 3・控管與撤銷", "只授權剛好需要的額度，不用的授權記得定期撤銷", "🧹 定期清理權限"),
-            ("防詐口訣", "簽名之前看額度，不隨便開無限授權！", "🛡️ 權限精準控管")
-        ],
-        "praise": "懂得控管授權額度就是資安高手的日常，資產安全再加分！",
-        "q_title": "隨堂考：簽署錢包代幣授權時，遇到「無限授權」請求，較安全的做法是？",
-        "options": [
-            "全部直接按確認，省得每次都要簽名",
-            "確認合約可信度，僅授權所需額度，不用時可撤銷",
-            "把助記詞貼到授權視窗確認"
-        ],
-        "correct": "確認合約可信度，僅授權所需額度，不用時可撤銷"
+        "title": {
+            "zh-TW": "Permit2 無限授權陷阱",
+            "en": "Unlimited Approval & Permit2 Traps",
+            "ja": "無制限の承認・Permit2 の落とし穴"
+        },
+        "concept": {
+            "zh-TW": "簽署授權（Approval / Permit）時若按下「無限額度」，未來即使離開該網站，惡意合約仍可能把代幣搬空。",
+            "en": "Granting unlimited token approval lets a malicious or compromised contract spend tokens later even after you leave the site.",
+            "ja": "トークン承認（Approval/Permit）で「無制限」を許可すると、サイトを離れた後でも悪意あるコントラクトに動かされるリスクがあります。"
+        },
+        "story_frames": {
+            "zh-TW": [
+                ("STEP 1・跳出授權視窗", "網頁要求你簽署代幣授權額度，預設常跳出大額或無限", "📄 看清楚再按確認"),
+                ("STEP 2・無限授權風險", "選「無限授權」就像把提款卡交給對方且不設上限", "⚠️ 潛在風險高"),
+                ("STEP 3・控管與撤銷", "只授權剛好需要的額度，不用的授權記得定期撤銷", "🧹 定期清理權限"),
+                ("防詐口訣", "簽名之前看額度，不隨便開無限授權！", "🛡️ 權限精準控管")
+            ],
+            "en": [
+                ("STEP 1 · Approval Prompt", "A dApp asks you to approve token spending limits", "📄 Read before signing"),
+                ("STEP 2 · Unlimited Risk", "Unlimited approval leaves a wide spending allowance open", "⚠️ Higher exposure"),
+                ("STEP 3 · Cap & Revoke", "Approve only what you need and revoke unused allowances", "🧹 Audit permissions"),
+                ("Golden Rule", "Check allowance amounts and avoid casual unlimited approvals!", "🛡️ Least privilege")
+            ],
+            "ja": [
+                ("STEP 1・承認画面", "トークンの利用上限（Allowance）の署名画面が表示される", "📄 内容をよく確認"),
+                ("STEP 2・無制限のリスク", "無制限のまま承認すると、上限なしで引き出せる状態になり得る", "⚠️ リスクが高い"),
+                ("STEP 3・制限と解除", "必要な分だけ承認し、不要な権限は定期的に解除する", "🧹 権限を見直す"),
+                ("合言葉", "署名前に上限チェック！安易な無制限承認は避けよう", "🛡️ 最小権限の原則")
+            ]
+        },
+        "praise": {
+            "zh-TW": "懂得控管授權額度就是資安高手的日常，資產安全再加分！",
+            "en": "Managing approval allowances is a hallmark of smart Web3 security!",
+            "ja": "承認額を意識して管理できるのは高いセキュリティ意識の証拠です！"
+        },
+        "q_title": {
+            "zh-TW": "隨堂考：簽署錢包代幣授權時，遇到「無限授權」請求，較安全的做法是？",
+            "en": "Quiz: When prompted for 'unlimited' token approval in a wallet, what is safer?",
+            "ja": "クイズ：ウォレットで「無制限の承認」を求められたとき、より安全な対応は？"
+        },
+        "options": {
+            "zh-TW": ["全部直接按確認，省得每次都要簽名", "確認合約可信度，僅授權所需額度，不用時可撤銷", "把助記詞貼到授權視窗確認"],
+            "en": ["Click confirm on everything to avoid signing again", "Verify contract trust, approve only needed amounts & revoke when unused", "Paste your seed phrase into the prompt to verify"],
+            "ja": ["手間を省くためすべて無条件で承認する", "信頼性を確認し、必要な分だけ承認して不要になったら解除する", "確認のためにシードフレーズを入力する"]
+        },
+        "correct": {
+            "zh-TW": "確認合約可信度，僅授權所需額度，不用時可撤銷",
+            "en": "Verify contract trust, approve only needed amounts & revoke when unused",
+            "ja": "信頼性を確認し、必要な分だけ承認して不要になったら解除する"
+        }
     },
     {
         "key": "unit_5",
-        "short_label": "第5關",
-        "title": "仿冒網域與相似拼字",
+        "short_label": {"zh-TW": "第5關", "en": "Stg 5", "ja": "第5問"},
         "badge_icon": "🕵️",
         "accent_hex": "#8b5cf6",
         "grad_css": "linear-gradient(135deg, #0f172a 0%, #5b21b6 100%)",
-        "concept": "釣魚網站常把字母替換成相似字元（例如少一劃、多一槓或 Punycode），外觀超像但網域完全不同。",
-        "story_frames": [
-            ("STEP 1・長得超像的網址", "搜尋廣告或假客服丟來連結，乍看跟官網幾乎一模一樣", "👀 拼字只差一點點"),
-            ("STEP 2・檢查主網域", "仔細看網址列主網域：多字、少字或奇怪的網域後綴", "🔍 對照官方正確網址"),
-            ("STEP 3・書籤最安全", "要登入或操作資產時，用自己平常存好的書籤進入", "⭐ 不點來路不明廣告"),
-            ("防詐口訣", "看準主網域再登入，相似拼字多一分警覺！", "🛡️ 識破假官網")
-        ],
-        "praise": "火眼金睛識破假網域，釣魚網站根本騙不到你！",
-        "q_title": "隨堂考：準備登入交易所或錢包網頁前，最應該先檢查哪裡？",
-        "options": [
-            "只看網頁背景顏色夠不夠像官方",
-            "仔細核對網址列的「主網域」是否正確無誤",
-            "只要有客服線上聊聊天就代表是真的"
-        ],
-        "correct": "仔細核對網址列的「主網域」是否正確無誤"
+        "title": {
+            "zh-TW": "仿冒網域與相似拼字",
+            "en": "Lookalike Domains & Typosquatting",
+            "ja": "なりすましドメインと類似スペル"
+        },
+        "concept": {
+            "zh-TW": "釣魚網站常把字母替換成相似字元（例如少一劃、多一槓或 Punycode），外觀超像但網域完全不同。",
+            "en": "Phishing sites often tweak letters, add hyphens, or use lookalike characters/Punycode to imitate trusted brands.",
+            "ja": "フィッシングサイトはスペルのわずかな違いや類似文字・Punycode を使い、本物そっくりに見せかけます。"
+        },
+        "story_frames": {
+            "zh-TW": [
+                ("STEP 1・長得超像的網址", "搜尋廣告或假客服丟來連結，乍看跟官網幾乎一模一樣", "👀 拼字只差一點點"),
+                ("STEP 2・檢查主網域", "仔細看網址列主網域：多字、少字或奇怪的網域後綴", "🔍 對照官方正確網址"),
+                ("STEP 3・書籤最安全", "要登入或操作資產時，用自己平常存好的書籤進入", "⭐ 不點來路不明廣告"),
+                ("防詐口訣", "看準主網域再登入，相似拼字多一分警覺！", "🛡️ 識破假官網")
+            ],
+            "en": [
+                ("STEP 1 · Lookalike URL", "An ad or link looks almost identical to the official site", "👀 Subtle spelling trick"),
+                ("STEP 2 · Check Root Domain", "Inspect extra words, missing letters, or unusual TLDs", "🔍 Compare with real URL"),
+                ("STEP 3 · Use Bookmarks", "Open sensitive sites from trusted bookmarks, not ads", "⭐ Safer habit"),
+                ("Golden Rule", "Verify the exact domain before logging in or signing!", "🛡️ Spot spoofing")
+            ],
+            "ja": [
+                ("STEP 1・そっくりなURL", "広告やリンクが公式サイトとよく似た見た目をしている", "👀 1文字違いなどの罠"),
+                ("STEP 2・ドメイン確認", "余分な単語や綴りの違い、不自然なTLDを確認する", "🔍 正規URLと照合"),
+                ("STEP 3・ブックマーク活用", "重要なサイトは検索広告ではなくブックマークから開く", "⭐ 安全な習慣"),
+                ("合言葉", "ログインや操作の前にドメインを必ず確認しよう", "🛡️ 偽サイトを見抜く")
+            ]
+        },
+        "praise": {
+            "zh-TW": "火眼金睛識破假網域，釣魚網站根本騙不到你！",
+            "en": "Sharp domain inspection keeps lookalike phishing traps away!",
+            "ja": "URLやドメインをしっかり見る習慣、とても頼もしいです！"
+        },
+        "q_title": {
+            "zh-TW": "隨堂考：準備登入交易所或錢包網頁前，最應該先檢查哪裡？",
+            "en": "Quiz: Before logging into an exchange or wallet site, what should you check first?",
+            "ja": "クイズ：取引所やウォレットのページにログインする前、最初に確認すべき点は？"
+        },
+        "options": {
+            "zh-TW": ["只看網頁背景顏色夠不夠像官方", "仔細核對網址列的「主網域」是否正確無誤", "只要有客服線上聊聊天就代表是真的"],
+            "en": ["Only check if the colors look like the brand", "Carefully verify the root domain in the address bar", "Assume a chat widget means the site is genuine"],
+            "ja": ["色合いが公式っぽいかだけで判断する", "アドレスバーのドメインが正規のものか正確に確認する", "チャット窓口があるだけで本物だと判断する"]
+        },
+        "correct": {
+            "zh-TW": "仔細核對網址列的「主網域」是否正確無誤",
+            "en": "Carefully verify the root domain in the address bar",
+            "ja": "アドレスバーのドメインが正規のものか正確に確認する"
+        }
     },
     {
         "key": "unit_6",
-        "short_label": "第6關",
-        "title": "假客服與解除分期／凍結",
+        "short_label": {"zh-TW": "第6關", "en": "Stg 6", "ja": "第6問"},
         "badge_icon": "📞",
         "accent_hex": "#ec4899",
         "grad_css": "linear-gradient(135deg, #1e1b4b 0%, #9d174d 100%)",
-        "concept": "無論是網購假客服還是假交易所客服，只要說「帳戶異常、需轉帳驗證或繳保證金才能解鎖」，就是詐騙。",
-        "story_frames": [
-            ("STEP 1・製造緊張氣氛", "自稱客服通知：「帳戶異常、違規凍結或誤設分期！」", "⏰ 催你趕快處理"),
-            ("STEP 2・要求轉帳驗證", "指示你去 ATM、網銀轉帳或匯款才能解除限制", "🚫 合法平台不會要你轉錢解鎖"),
-            ("STEP 3・獨立查證", "掛斷或離開該對話，自己找官方網站公布的客服查證", "📞 走官方管道確認"),
-            ("防詐口訣", "只要叫你轉帳匯款來「解鎖／驗證」，就是詐騙！", "🛡️ 遇轉帳先喊停")
-        ],
-        "praise": "遇到假客服要求轉帳直接識破，守住荷包超冷靜！",
-        "q_title": "隨堂考：有人自稱平台客服，說您的帳戶被凍結，必須先轉帳一筆資金才能解鎖，您應該？",
-        "options": [
-            "趕快轉帳過去以免帳戶真的被鎖",
-            "立即停止匯款，透過官方網站公布的管道獨立查證",
-            "把帳號密碼和驗證碼一起交給對方"
-        ],
-        "correct": "立即停止匯款，透過官方網站公布的管道獨立查證"
+        "title": {
+            "zh-TW": "假客服與解除分期／凍結",
+            "en": "Fake Support & 'Account Freeze' Transfer Scams",
+            "ja": "偽サポートと「口座凍結・解除送金」詐欺"
+        },
+        "concept": {
+            "zh-TW": "無論是網購假客服還是假交易所客服，只要說「帳戶異常、需轉帳驗證或繳保證金才能解鎖」，就是詐騙。",
+            "en": "Claims of 'account freeze' or 'verification deposit' demanding transfers or codes are classic social engineering scams.",
+            "ja": "「口座が凍結された」「解除のために送金や認証コードが必要」と迫る連絡は詐欺の典型パターンです。"
+        },
+        "story_frames": {
+            "zh-TW": [
+                ("STEP 1・製造緊張氣氛", "自稱客服通知：「帳戶異常、違規凍結或誤設分期！」", "⏰ 催你趕快處理"),
+                ("STEP 2・要求轉帳驗證", "指示你去 ATM、網銀轉帳或匯款才能解除限制", "🚫 合法平台不會要你轉錢解鎖"),
+                ("STEP 3・獨立查證", "掛斷或離開該對話，自己找官方網站公布的客服查證", "📞 走官方管道確認"),
+                ("防詐口訣", "只要叫你轉帳匯款來「解鎖／驗證」，就是詐騙！", "🛡️ 遇轉帳先喊停")
+            ],
+            "en": [
+                ("STEP 1 · Fake Urgency", "'Support' warns your account is frozen or flagged", "⏰ Rushing you to act"),
+                ("STEP 2 · Transfer Demand", "Asks you to send funds or 'verification fees' to unlock", "🚫 Red flag request"),
+                ("STEP 3 · Independent Check", "Disconnect and look up official support channels yourself", "📞 Verify independently"),
+                ("Golden Rule", "Demanding transfers to 'unlock' an account = scam warning!", "🛡️ Pause before paying")
+            ],
+            "ja": [
+                ("STEP 1・焦らせる手口", "「アカウントが凍結・制限された」と急がせる", "⏰ 冷静さを奪う"),
+                ("STEP 2・送金やコード要求", "解除のためとして送金や認証情報の入力を求める", "🚫 危険な要求"),
+                ("STEP 3・公式窓口で確認", "一度やり取りを切り、公式サイトの案内から確認する", "📞 自分で確認する"),
+                ("合言葉", "「解除のために送金」はまず疑おう！", "🛡️ 落ち着いて確認")
+            ]
+        },
+        "praise": {
+            "zh-TW": "遇到假客服要求轉帳直接識破，守住荷包超冷靜！",
+            "en": "Spotting urgency-driven transfer demands keeps your wallet safe!",
+            "ja": "焦らせる連絡にも落ち着いて対応できるのは大きな強みです！"
+        },
+        "q_title": {
+            "zh-TW": "隨堂考：有人自稱平台客服，說您的帳戶被凍結，必須先轉帳一筆資金才能解鎖，您應該？",
+            "en": "Quiz: Someone claiming to be support says your account is frozen and requires a transfer to unlock. You should:",
+            "ja": "クイズ：サポートを名乗る相手から「凍結解除のため送金が必要」と言われたらどうする？"
+        },
+        "options": {
+            "zh-TW": ["趕快轉帳過去以免帳戶真的被鎖", "立即停止匯款，透過官方網站公布的管道獨立查證", "把帳號密碼和驗證碼一起交給對方"],
+            "en": ["Transfer right away out of panic", "Stop any transfer and verify via official channels independently", "Share passwords and one-time codes with them"],
+            "ja": ["焦ってすぐ送金する", "送金を止め、公式サイトの案内から独自に確認する", "パスワードや認証コードを伝える"]
+        },
+        "correct": {
+            "zh-TW": "立即停止匯款，透過官方網站公布的管道獨立查證",
+            "en": "Stop any transfer and verify via official channels independently",
+            "ja": "送金を止め、公式サイトの案内から独自に確認する"
+        }
     },
     {
         "key": "unit_7",
-        "short_label": "第7關",
-        "title": "高息質押與龐氏騙局話術",
+        "short_label": {"zh-TW": "第7關", "en": "Stg 7", "ja": "第7問"},
         "badge_icon": "📉",
         "accent_hex": "#14b8a6",
         "grad_css": "linear-gradient(135deg, #0f172a 0%, #115e59 100%)",
-        "concept": "宣稱「躺賺年化超高利息、穩領分紅、拉人頭加碼」的投資方案，往往是用後面人的本金付前面人的利息。",
-        "story_frames": [
-            ("STEP 1・超高報酬誘惑", "宣稱「零風險躺賺超高利息、每天穩領分紅」", "💰 報酬高得不合常理"),
-            ("STEP 2・鼓勵拉人頭", "主打推薦朋友加入、拉下線就能拿額外獎金", "👥 靠新資金撐場面"),
-            ("STEP 3・資金斷鏈風險", "一旦沒有新資金進來，出金就會延遲甚至停止", "📉 隨時可能無法出金"),
-            ("防詐口訣", "超高息又拉人頭要小心，本金安全永遠第一！", "🛡️ 不貪不盲跟")
-        ],
-        "praise": "看穿超高息與拉人頭話術，不被甜頭沖昏頭！",
-        "q_title": "隨堂考：某平台宣稱「穩領超高利息且推薦朋友加入可拿高獎金」，最需要警覺什麼風險？",
-        "options": [
-            "可能是高風險資金盤／龐氏騙局，隨時可能無法出金",
-            "利息越高代表平台越安全可靠",
-            "只要朋友先試過就一定沒問題"
-        ],
-        "correct": "可能是高風險資金盤／龐氏騙局，隨時可能無法出金"
+        "title": {
+            "zh-TW": "高息質押與龐氏騙局話術",
+            "en": "Unsustainable High Yields & Ponzi Patterns",
+            "ja": "異常な高利回り・ポンジスキームの手口"
+        },
+        "concept": {
+            "zh-TW": "宣稱「躺賺年化超高利息、穩領分紅、拉人頭加碼」的投資方案，往往是用後面人的本金付前面人的利息。",
+            "en": "Schemes promising risk-free sky-high yields or referral bonuses often rely on new deposits to pay earlier ones.",
+            "ja": "「ノーリスクで超高利回り」「紹介ボーナスで稼げる」といった話は、新規資金の自転車操業になっている恐れがあります。"
+        },
+        "story_frames": {
+            "zh-TW": [
+                ("STEP 1・超高報酬誘惑", "宣稱「零風險躺賺超高利息、每天穩領分紅」", "💰 報酬高得不合常理"),
+                ("STEP 2・鼓勵拉人頭", "主打推薦朋友加入、拉下線就能拿額外獎金", "👥 靠新資金撐場面"),
+                ("STEP 3・資金斷鏈風險", "一旦沒有新資金進來，出金就會延遲甚至停止", "📉 隨時可能無法出金"),
+                ("防詐口訣", "超高息又拉人頭要小心，本金安全永遠第一！", "🛡️ 不貪不盲跟")
+            ],
+            "en": [
+                ("STEP 1 · Extreme Yield Pitch", "Advertises effortless, risk-free super-high daily or annual returns", "💰 Unrealistic promise"),
+                ("STEP 2 · Referral Push", "Heavily rewards recruiting friends into the program", "👥 Relies on new inflows"),
+                ("STEP 3 · Liquidity Crunch", "Withdrawals stall or halt when new inflows slow down", "📉 High loss risk"),
+                ("Golden Rule", "Question extreme yields & referral loops—protect principal first!", "🛡️ Stay grounded")
+            ],
+            "ja": [
+                ("STEP 1・異常な高利回り", "「リスクなしで毎日高配当」など非現実的な利回りを強調", "💰 仕組みをよく確認"),
+                ("STEP 2・紹介報酬の強調", "友人紹介や新規参加の勧誘で報酬が増える仕組み", "👥 新規資金依存に注意"),
+                ("STEP 3・出金トラブル", "資金流入が止まると出金遅延や停止が起きやすい", "📉 資産リスクが高い"),
+                ("合言葉", "うますぎる利回りと勧誘スキームには慎重になろう", "🛡️ 元本防衛を優先")
+            ]
+        },
+        "praise": {
+            "zh-TW": "看穿超高息與拉人頭話術，不被甜頭沖昏頭！",
+            "en": "Seeing through unrealistic yield pitches keeps your principal protected!",
+            "ja": "非現実的な利回りの話に惑わされない視点、とても大切です！"
+        },
+        "q_title": {
+            "zh-TW": "隨堂考：某平台宣稱「穩領超高利息且推薦朋友加入可拿高獎金」，最需要警覺什麼風險？",
+            "en": "Quiz: A platform promises 'steady super-high yields plus big referral rewards'. What is the key risk?",
+            "ja": "クイズ：「安定した超高利回り＋紹介報酬」をうたうサービスで最も警戒すべきリスクは？"
+        },
+        "options": {
+            "zh-TW": ["可能是高風險資金盤／龐氏騙局，隨時可能無法出金", "利息越高代表平台越安全可靠", "只要朋友先試過就一定沒問題"],
+            "en": ["High-risk Ponzi-like structure with potential withdrawal freezes", "Higher yield always means higher safety", "Safe just because a friend tried it first"],
+            "ja": ["ポンジスキーム的な仕組みで突然出金できなくなるリスクがある", "利回りが高いほど安全性が高い", "知人が先に試していれば必ず安全"]
+        },
+        "correct": {
+            "zh-TW": "可能是高風險資金盤／龐氏騙局，隨時可能無法出金",
+            "en": "High-risk Ponzi-like structure with potential withdrawal freezes",
+            "ja": "ポンジスキーム的な仕組みで突然出金できなくなるリスクがある"
+        }
     },
     {
         "key": "unit_8",
-        "short_label": "第8關",
-        "title": "社交工程與假交友投資",
+        "short_label": {"zh-TW": "第8關", "en": "Stg 8", "ja": "第8問"},
         "badge_icon": "💔",
         "accent_hex": "#f97316",
         "grad_css": "linear-gradient(135deg, #1e1b4b 0%, #9a3412 100%)",
-        "concept": "網路認識不久就熱烈關心、建立信任，隨後帶你操作特定交易平台或投資標的，是常見的養套殺手法。",
-        "story_frames": [
-            ("STEP 1・快速建立感情", "剛認識不久就天天噓寒問暖、建立高度信任感", "💬 讓你卸下防備心"),
-            ("STEP 2・引導特定平台", "聊到理財時，帶你到「他熟悉的專屬平台」操作", "📊 帳面數字看似很甜"),
-            ("STEP 3・出金處處受阻", "想把獲利或本金領出來時，卻被要求繳費或卡住", "💔 感情與資金雙失"),
-            ("防詐口訣", "網聊升溫卻帶你去陌生平台投資，立刻踩煞車！", "🛡️ 交友不碰陌生投資")
-        ],
-        "praise": "理智線穩穩在線，交友與投資界線劃分得非常清楚！",
-        "q_title": "隨堂考：剛在網路認識不久的朋友，熱心教您在特定平台做投資並秀出獲利截圖，您應該？",
-        "options": [
-            "聽從對方指示下載指定 App 或連結入金",
-            "保持警覺，切勿輕信網友推薦的陌生交易管道",
-            "把身分證正反面傳給對方幫忙開戶"
-        ],
-        "correct": "保持警覺，切勿輕信網友推薦的陌生交易管道"
+        "title": {
+            "zh-TW": "社交工程與假交友投資",
+            "en": "Social Engineering & Romance-Investment Scams",
+            "ja": "SNS・マッチングアプリからの投資誘導"
+        },
+        "concept": {
+            "zh-TW": "網路認識不久就熱烈關心、建立信任，隨後帶你操作特定交易平台或投資標的，是常見的養套殺手法。",
+            "en": "Building quick emotional trust online before steering you to an unfamiliar trading platform is a common scam pattern.",
+            "ja": "SNSやアプリで急接近して信頼を得た後、見慣れない取引サイトや投資へ誘導する手口に注意が必要です。"
+        },
+        "story_frames": {
+            "zh-TW": [
+                ("STEP 1・快速建立感情", "剛認識不久就天天噓寒問暖、建立高度信任感", "💬 讓你卸下防備心"),
+                ("STEP 2・引導特定平台", "聊到理財時，帶你到「他熟悉的專屬平台」操作", "📊 帳面數字看似很甜"),
+                ("STEP 3・出金處處受阻", "想把獲利或本金領出來時，卻被要求繳費或卡住", "💔 感情與資金雙失"),
+                ("防詐口訣", "網聊升溫卻帶你去陌生平台投資，立刻踩煞車！", "🛡️ 交友不碰陌生投資")
+            ],
+            "en": [
+                ("STEP 1 · Fast Bond", "An online match builds rapid trust and daily attention", "💬 Lowers defenses"),
+                ("STEP 2 · Platform Push", "Suggests investing on a 'private platform' they know", "📊 Fake gains shown"),
+                ("STEP 3 · Withdrawal Hurdles", "Cashing out hits blocks, extra fees, or ghosting", "💔 Emotional & financial loss"),
+                ("Golden Rule", "Brake hard when online chats pivot to unfamiliar trading apps!", "🛡️ Keep boundaries")
+            ],
+            "ja": [
+                ("STEP 1・急接近と信頼構築", "やり取りを始めてすぐ親密になり、安心させる", "💬 警戒心を解く"),
+                ("STEP 2・独自プラットフォーム誘導", "投資の話題になり、特定の取引サイトやアプリを勧める", "📊 画面上の利益を見せる"),
+                ("STEP 3・出金できない", "出金しようとすると手数料を請求されたり連絡が取れなくなったりする", "💔 大きな被害につながる"),
+                ("合言葉", "親しくなった相手からの見慣れない投資誘導は要注意！", "🛡️ 冷静に線引きする")
+            ]
+        },
+        "praise": {
+            "zh-TW": "理智線穩穩在線，交友與投資界線劃分得非常清楚！",
+            "en": "Clear boundaries between online socializing and investing keep you safe!",
+            "ja": "やり取りの親しさと投資の安全性を分けて考えられるのは立派です！"
+        },
+        "q_title": {
+            "zh-TW": "隨堂考：剛在網路認識不久的朋友，熱心教您在特定平台做投資並秀出獲利截圖，您應該？",
+            "en": "Quiz: Someone you recently met online eagerly guides you to invest on a specific platform with profit screenshots. You should:",
+            "ja": "クイズ：知り合ったばかりの相手から、利益スクショ付きで特定の投資サイトを勧められたらどうする？"
+        },
+        "options": {
+            "zh-TW": ["聽從對方指示下載指定 App 或連結入金", "保持警覺，切勿輕信網友推薦的陌生交易管道", "把身分證正反面傳給對方幫忙開戶"],
+            "en": ["Follow their link/app and deposit funds", "Stay cautious and avoid unfamiliar trading channels pushed online", "Send ID photos so they can open an account for you"],
+            "ja": ["言われた通りにアプリやURLから入金する", "警戒心を持ち、見慣れない取引先への入金は控える", "口座開設のために本人確認書類を送る"]
+        },
+        "correct": {
+            "zh-TW": "保持警覺，切勿輕信網友推薦的陌生交易管道",
+            "en": "Stay cautious and avoid unfamiliar trading channels pushed online",
+            "ja": "警戒心を持ち、見慣れない取引先への入金は控える"
+        }
     },
     {
         "key": "unit_9",
-        "short_label": "第9關",
-        "title": "錢包分層管理（熱錢包／冷錢包）",
+        "short_label": {"zh-TW": "第9關", "en": "Stg 9", "ja": "第9問"},
         "badge_icon": "🧱",
         "accent_hex": "#3b82f6",
         "grad_css": "linear-gradient(135deg, #0f172a 0%, #1e40af 100%)",
-        "concept": "日常互動、領測試或玩 DApp 用「小額熱錢包」；主力資產放「冷錢包／安全錢包」，把風險隔離開來。",
-        "story_frames": [
-            ("STEP 1・日常互動錢包", "平常逛網站、測試互動只放「小額資金」", "⚡ 方便但風險隔離"),
-            ("STEP 2・主力安全錢包", "主要資產分開存放，不隨便連接陌生網頁簽名", "🧊 降低單點全軍覆沒風險"),
-            ("STEP 3・風險最小化", "就算日常錢包遇到狀況，主力資產也能受到保護", "🧱 分層防護更穩健"),
-            ("防詐口訣", "雞蛋不放同一個籃子，日常互動與主力資產要分開！", "🛡️ 分層管理最穩")
-        ],
-        "praise": "懂得把資產分層隔離，風險控管意識已經很專業了！",
-        "q_title": "隨堂考：平常想要體驗新網站或互動時，較建議怎麼做來降低風險？",
-        "options": [
-            "直接用存放全部資產的主力錢包到處簽名",
-            "使用僅放小額資金的日常錢包互動，主力資產分層保管",
-            "把所有幣都放在同一個最常登入的帳號"
-        ],
-        "correct": "使用僅放小額資金的日常錢包互動，主力資產分層保管"
+        "title": {
+            "zh-TW": "錢包分層管理（熱錢包／冷錢包）",
+            "en": "Wallet Tiering: Daily Hot vs. Vault Storage",
+            "ja": "ウォレットの階層管理（日常用と保管用）"
+        },
+        "concept": {
+            "zh-TW": "日常互動、領測試或玩 DApp 用「小額熱錢包」；主力資產放「冷錢包／安全錢包」，把風險隔離開來。",
+            "en": "Use a small-balance wallet for daily dApp experiments and keep core holdings isolated in cold or vault storage.",
+            "ja": "日々の操作やテストには少額用ウォレットを使い、主力資産は別の安全な保管用ウォレットに分けるのが効果的です。"
+        },
+        "story_frames": {
+            "zh-TW": [
+                ("STEP 1・日常互動錢包", "平常逛網站、測試互動只放「小額資金」", "⚡ 方便但風險隔離"),
+                ("STEP 2・主力安全錢包", "主要資產分開存放，不隨便連接陌生網頁簽名", "🧊 降低單點全軍覆沒風險"),
+                ("STEP 3・風險最小化", "就算日常錢包遇到狀況，主力資產也能受到保護", "🧱 分層防護更穩健"),
+                ("防詐口訣", "雞蛋不放同一個籃子，日常互動與主力資產要分開！", "🛡️ 分層管理最穩")
+            ],
+            "en": [
+                ("STEP 1 · Daily Hot Wallet", "Hold only small amounts for dApps and new interactions", "⚡ Convenient & isolated"),
+                ("STEP 2 · Core Vault Wallet", "Keep main savings separate and off random site prompts", "🧊 Limits blast radius"),
+                ("STEP 3 · Layered Defense", "Core assets stay safer even if a daily wallet faces trouble", "🧱 Strong compartmentalization"),
+                ("Golden Rule", "Don't put all eggs in one basket—separate daily & core funds!", "🛡️ Smart isolation")
+            ],
+            "ja": [
+                ("STEP 1・日常操作用ウォレット", "新しいサイトやテストには少額だけ入れて使う", "⚡ 利便性と分離の両立"),
+                ("STEP 2・主力保管用ウォレット", "主要資産は分けて保管し、安易な外部接続をしない", "🧊 被害範囲を抑える"),
+                ("STEP 3・多層防御", "日常用でトラブルが起きても主力資産を守りやすい", "🧱 リスク分散"),
+                ("合言葉", "卵は一つのカゴに盛らない！日常用と保管用を分けよう", "🛡️ 階層管理で安心")
+            ]
+        },
+        "praise": {
+            "zh-TW": "懂得把資產分層隔離，風險控管意識已經很專業了！",
+            "en": "Compartmentalizing wallets is a practical, pro-level defense habit!",
+            "ja": "資産を分けて管理するリスク分散の考え方、とても実践的です！"
+        },
+        "q_title": {
+            "zh-TW": "隨堂考：平常想要體驗新網站或互動時，較建議怎麼做來降低風險？",
+            "en": "Quiz: When exploring new sites or dApps, what helps reduce risk?",
+            "ja": "クイズ：新しいサイトやサービスを試すとき、リスクを下げる工夫として適切なのは？"
+        },
+        "options": {
+            "zh-TW": ["直接用存放全部資產的主力錢包到處簽名", "使用僅放小額資金的日常錢包互動，主力資產分層保管", "把所有幣都放在同一個最常登入的帳號"],
+            "en": ["Sign everywhere with your main wallet holding all funds", "Use a small-balance daily wallet and keep core assets separated", "Keep all funds in one single account"],
+            "ja": ["全資産が入ったメインウォレットであちこち署名する", "少額用の日常ウォレットで試し、主力資産は分けて保管する", "すべての資産を1つのアカウントにまとめる"]
+        },
+        "correct": {
+            "zh-TW": "使用僅放小額資金的日常錢包互動，主力資產分層保管",
+            "en": "Use a small-balance daily wallet and keep core assets separated",
+            "ja": "少額用の日常ウォレットで試し、主力資産は分けて保管する"
+        }
     },
     {
         "key": "unit_10",
-        "short_label": "第10關",
-        "title": "遇到可疑連結／截圖怎麼查證？",
+        "short_label": {"zh-TW": "第10關", "en": "Stg 10", "ja": "第10問"},
         "badge_icon": "🛡️",
         "accent_hex": "#a855f7",
         "grad_css": "linear-gradient(135deg, #0f172a 0%, #6b21a8 100%)",
-        "concept": "遇到可疑網址、投資群組或截圖，先停看聽、查證官方來源，並善用防詐查詢工具與 165 反詐騙專線。",
-        "story_frames": [
-            ("STEP 1・先停下來", "遇到可疑連結或催促操作，先暫停轉帳與簽名", "⏸️ 給自己冷靜幾秒"),
-            ("STEP 2・核對與查證", "檢查網域、官方公告或丟進防詐審核牆交叉比對", "🔎 查證來源真偽"),
-            ("STEP 3・通報與分享", "發現可疑詐騙趕快通報並提醒身邊的人", "📢 165 與同儕一起防詐"),
-            ("防詐口訣", "多一秒查證，少一分損失，大家一起守住防線！", "🏆 恭喜完成 10 關")
-        ],
-        "praise": "恭喜完成全部 10 關！你已經是合格的數位資產防詐小尖兵！",
-        "q_title": "隨堂考：看到可疑的投資連結或詐騙截圖時，下列哪個步驟最完整？",
-        "options": [
-            "先點進去看看能不能領到錢再說",
-            "先暫停操作、核對官方來源，必要時查證或通報",
-            "轉發給身邊所有朋友叫他們快投資"
-        ],
-        "correct": "先暫停操作、核對官方來源，必要時查證或通報"
+        "title": {
+            "zh-TW": "遇到可疑連結／截圖怎麼查證？",
+            "en": "How to Verify Suspicious Links & Screenshots",
+            "ja": "不審なURLやスクショを見つけたときの確認手順"
+        },
+        "concept": {
+            "zh-TW": "遇到可疑網址、投資群組或截圖，先停看聽、查證官方來源，並善用防詐查詢工具與 165 反詐騙專線。",
+            "en": "When facing a suspicious link or screenshot, pause first, check official sources, use scam checkers, and report if needed.",
+            "ja": "不審なURLや画面を見たら、まず立ち止まって公式情報を確認し、チェック機能や相談窓口を活用しましょう。"
+        },
+        "story_frames": {
+            "zh-TW": [
+                ("STEP 1・先停下來", "遇到可疑連結或催促操作，先暫停轉帳與簽名", "⏸️ 給自己冷靜幾秒"),
+                ("STEP 2・核對與查證", "檢查網域、官方公告或丟進防詐審核牆交叉比對", "🔎 查證來源真偽"),
+                ("STEP 3・通報與分享", "發現可疑詐騙趕快通報並提醒身邊的人", "📢 165 與同儕一起防詐"),
+                ("防詐口訣", "多一秒查證，少一分損失，大家一起守住防線！", "🏆 恭喜完成 10 關")
+            ],
+            "en": [
+                ("STEP 1 · Pause First", "Stop transfers or signatures when pressured or unsure", "⏸️ Take a breath"),
+                ("STEP 2 · Cross-Check", "Inspect domains, official notices & run scam checks", "🔎 Verify source"),
+                ("STEP 3 · Report & Share", "Flag suspicious cases and warn peers early", "📢 Collective defense"),
+                ("Golden Rule", "A quick check can prevent big losses—stay vigilant!", "🏆 Stage 10 complete")
+            ],
+            "ja": [
+                ("STEP 1・まず立ち止まる", "急かされたり迷ったりしたら、送金や署名を一旦止める", "⏸ 落ち着く時間を作る"),
+                ("STEP 2・公式情報と照合", "ドメインや公式案内、チェックツールで確認する", "🔎 送信元を確かめる"),
+                ("STEP 3・共有と相談", "怪しい事例は共有し、必要に応じて相談窓口へ連絡する", "📢 みんなで対策"),
+                ("合言葉", "確認の一手間で被害を防ごう！全10問クリア", "🏆 第10問達成")
+            ]
+        },
+        "praise": {
+            "zh-TW": "恭喜完成全部 10 關！你已經是合格的數位資產防詐小尖兵！",
+            "en": "Congratulations on completing all 10 stages—you're ready to spot scams!",
+            "ja": "全10問クリアおめでとうございます！実践的な対策力が身につきました！"
+        },
+        "q_title": {
+            "zh-TW": "隨堂考：看到可疑的投資連結或詐騙截圖時，下列哪個步驟最完整？",
+            "en": "Quiz: When you spot a suspicious investment link or scam screenshot, which step is most complete?",
+            "ja": "クイズ：怪しい投資URLや詐欺の疑いがある画面を見つけたとき、最も適切な手順は？"
+        },
+        "options": {
+            "zh-TW": ["先點進去看看能不能領到錢再說", "先暫停操作、核對官方來源，必要時查證或通報", "轉發給身邊所有朋友叫他們快投資"],
+            "en": ["Click through first to see if rewards are real", "Pause action, verify official sources, and check or report", "Forward to friends telling them to jump in"],
+            "ja": ["まずはクリックして中身を確認する", "操作を止め、公式情報を確認したうえで必要に応じて照合・相談する", "周囲にすぐ転送して参加を勧める"]
+        },
+        "correct": {
+            "zh-TW": "先暫停操作、核對官方來源，必要時查證或通報",
+            "en": "Pause action, verify official sources, and check or report",
+            "ja": "操作を止め、公式情報を確認したうえで必要に応じて照合・相談する"
+        }
     }
 ]
 
 
-def render_unit_mini_video_player(unit: dict, stage_num: int):
-    """每題專屬、零外部套件依賴、自動循環播放的簡單易懂防詐短片播放器。"""
+def render_unit_mini_video_player(unit: dict, stage_num: int, lang: str):
+    """每題專屬、零外部套件依賴、自動循環播放的簡單易懂防詐短片播放器（支援多語系）。"""
     player_id = f"mini-video-{unit['key']}"
     badge_icon = html.escape(unit["badge_icon"])
-    short_lbl = html.escape(unit["short_label"])
-    title_txt = html.escape(unit["title"])
+    short_lbl = html.escape(unit["short_label"].get(lang, unit["short_label"]["zh-TW"]))
+    title_txt = html.escape(unit["title"].get(lang, unit["title"]["zh-TW"]))
+    tag_prefix = html.escape(I18N[lang]["video_player_tag"])
+    pause_lbl = html.escape(I18N[lang]["video_pause"])
+    resume_lbl = html.escape(I18N[lang]["video_resume"])
+    replay_lbl = html.escape(I18N[lang]["video_replay"])
     accent_hex = unit["accent_hex"]
     grad_css = unit["grad_css"]
-    frames_json = json.dumps(unit["story_frames"], ensure_ascii=False)
+    frames_list = unit["story_frames"].get(lang, unit["story_frames"]["zh-TW"])
+    frames_json = json.dumps(frames_list, ensure_ascii=False)
 
     html_code = """
     <!DOCTYPE html>
@@ -572,10 +942,7 @@ def render_unit_mini_video_player(unit: dict, stage_num: int):
             font-weight: 800;
             letter-spacing: 0.5px;
         }
-        .vp-controls {
-            display: flex;
-            gap: 8px;
-        }
+        .vp-controls { display: flex; gap: 8px; }
         .vp-btn {
             background: rgba(15, 23, 42, 0.72);
             color: #fff;
@@ -631,11 +998,7 @@ def render_unit_mini_video_player(unit: dict, stage_num: int):
             font-size: 14.5px;
             font-weight: 700;
         }
-        .vp-dots {
-            display: flex;
-            gap: 8px;
-            margin-top: 14px;
-        }
+        .vp-dots { display: flex; gap: 8px; margin-top: 14px; }
         .vp-dot {
             flex: 1;
             height: 7px;
@@ -644,21 +1007,16 @@ def render_unit_mini_video_player(unit: dict, stage_num: int):
             overflow: hidden;
             cursor: pointer;
         }
-        .vp-dot-fill {
-            height: 100%;
-            width: 0%;
-            background: #fbbf24;
-            transition: width 0.12s linear;
-        }
+        .vp-dot-fill { height: 100%; width: 0%; background: #fbbf24; transition: width 0.12s linear; }
     </style>
     </head>
     <body>
         <div class="vp-box" id="__PLAYER_ID__">
             <div class="vp-top">
-                <span class="vp-tag">🎬 易懂防詐短片・__SHORT_LBL__：__BADGE_ICON__ __TITLE_TXT__</span>
+                <span class="vp-tag">🎬 __TAG_PREFIX__・__SHORT_LBL__：__BADGE_ICON__ __TITLE_TXT__</span>
                 <div class="vp-controls">
-                    <button class="vp-btn" id="toggle-__PLAYER_ID__">⏸ 暫停</button>
-                    <button class="vp-btn" id="replay-__PLAYER_ID__">🔁 重播</button>
+                    <button class="vp-btn" id="toggle-__PLAYER_ID__">__PAUSE_LBL__</button>
+                    <button class="vp-btn" id="replay-__PLAYER_ID__">__REPLAY_LBL__</button>
                 </div>
             </div>
             <div class="vp-stage" id="stage-__PLAYER_ID__">
@@ -672,6 +1030,8 @@ def render_unit_mini_video_player(unit: dict, stage_num: int):
         <script>
             (function() {
                 const frames = __FRAMES_JSON__;
+                const pauseTxt = "__PAUSE_LBL__";
+                const resumeTxt = "__RESUME_LBL__";
                 const stepDuration = 2200;
                 let idx = 0;
                 let elapsed = 0;
@@ -690,7 +1050,6 @@ def render_unit_mini_video_player(unit: dict, stage_num: int):
                 frames.forEach((_, i) => {
                     const dot = document.createElement("div");
                     dot.className = "vp-dot";
-                    dot.title = "切換到第 " + (i + 1) + " 段";
                     const fill = document.createElement("div");
                     fill.className = "vp-dot-fill";
                     dot.appendChild(fill);
@@ -721,7 +1080,7 @@ def render_unit_mini_video_player(unit: dict, stage_num: int):
 
                 toggleBtn.addEventListener("click", () => {
                     playing = !playing;
-                    toggleBtn.textContent = playing ? "⏸ 暫停" : "▶ 繼續";
+                    toggleBtn.textContent = playing ? pauseTxt : resumeTxt;
                     lastTs = performance.now();
                 });
 
@@ -729,7 +1088,7 @@ def render_unit_mini_video_player(unit: dict, stage_num: int):
                     idx = 0;
                     elapsed = 0;
                     playing = true;
-                    toggleBtn.textContent = "⏸ 暫停";
+                    toggleBtn.textContent = pauseTxt;
                     lastTs = performance.now();
                     renderFrame(true);
                 });
@@ -757,64 +1116,120 @@ def render_unit_mini_video_player(unit: dict, stage_num: int):
         </script>
     </body>
     </html>
-    """.replace("__PLAYER_ID__", player_id).replace("__SHORT_LBL__", short_lbl).replace("__BADGE_ICON__", badge_icon).replace("__TITLE_TXT__", title_txt).replace("__ACCENT_HEX__", accent_hex).replace("__GRAD_CSS__", grad_css).replace("__FRAMES_JSON__", frames_json)
+    """.replace("__PLAYER_ID__", player_id).replace("__TAG_PREFIX__", tag_prefix).replace("__SHORT_LBL__", short_lbl).replace("__BADGE_ICON__", badge_icon).replace("__TITLE_TXT__", title_txt).replace("__PAUSE_LBL__", pause_lbl).replace("__RESUME_LBL__", resume_lbl).replace("__REPLAY_LBL__", replay_lbl).replace("__ACCENT_HEX__", accent_hex).replace("__GRAD_CSS__", grad_css).replace("__FRAMES_JSON__", frames_json)
 
     components.html(html_code, height=285)
 
 
 # ==========================================
-# 🎓 積分兌換證照中心：高對比典禮證書 PNG 繪製
+# 🎓 4 階成就證照中心（整合階級底圖＋動態疊印姓名／編號／日期）
 # ==========================================
 CERTIFICATES_CATALOG = [
     {
         "id": "cert_basic_150",
-        "name": "🥉 數位防詐基礎認證",
-        "en_title": "DIGITAL ANTI-SCAM FOUNDATION CERTIFICATE",
+        "asset_file": "cert_tier1.png",
         "cost": 150,
-        "tier_tag": "FOUNDATION TIER",
+        "tier_label": "第一階 基礎級",
+        "name": {
+            "zh-TW": "🥉 數位防詐基礎認證",
+            "en": "🥉 Digital Anti-Scam Foundation Certificate",
+            "ja": "🥉 デジタル詐欺対策 基礎級認定証"
+        },
+        "desc": {
+            "zh-TW": "表彰學習者完成第一階段數位防詐基礎認知與短影音微學習測驗，具備基礎日常識詐辨識能力。",
+            "en": "Awarded for completing Stage 1 anti-scam fundamentals and micro-learning quizzes with foundational awareness.",
+            "ja": "第一段階の基礎知識とマイクロ学習クイズを修了し、日常的な詐欺対策の基礎力を身につけたことを証します。"
+        },
         "accent": (29, 78, 216),
         "gold": (180, 83, 9),
         "paper_top": (255, 251, 235),
         "paper_bot": (254, 243, 199),
-        "desc": "表彰學習者已完成基礎防詐認知訓練，能辨識常見投資話術與假客服陷阱，建立第一道數位防線。"
     },
     {
         "id": "cert_wallet_300",
-        "name": "🥈 鏈上資安守護者證照",
-        "en_title": "ON-CHAIN SECURITY GUARDIAN CERTIFICATE",
+        "asset_file": "cert_tier2.png",
         "cost": 300,
-        "tier_tag": "GUARDIAN TIER",
+        "tier_label": "第二階 進階級",
+        "name": {
+            "zh-TW": "🥈 鏈上資安守護者證照",
+            "en": "🥈 On-Chain Security Guardian Certificate",
+            "ja": "🥈 オンチェーンセキュリティ 進階級認定証"
+        },
+        "desc": {
+            "zh-TW": "表彰學習者完成第二階段鏈上資安防護、助記詞離線保存與授權控管測驗，具備穩健的鏈上防護能力。",
+            "en": "Awarded for mastering seed phrase isolation, approval controls, and lookalike domain checks in Stage 2.",
+            "ja": "第二段階のシードフレーズ保護、承認管理、類似ドメイン対策を修了し、実践的な防御力を示したことを証します。"
+        },
         "accent": (4, 120, 87),
         "gold": (180, 83, 9),
         "paper_top": (240, 253, 250),
         "paper_bot": (209, 250, 229),
-        "desc": "表彰學習者熟悉助記詞離線保存、Permit2 授權控管與仿冒網域識別，具備穩健的 Web3 資產防護能力。"
     },
     {
         "id": "cert_scout_450",
-        "name": "🥇 社群防詐先鋒官證照",
-        "en_title": "COMMUNITY ANTI-SCAM VANGUARD CERTIFICATE",
+        "asset_file": "cert_tier3.png",
         "cost": 450,
-        "tier_tag": "VANGUARD TIER",
+        "tier_label": "第三階 專家級",
+        "name": {
+            "zh-TW": "🥇 社群防詐先鋒官證照",
+            "en": "🥇 Community Anti-Scam Vanguard Certificate",
+            "ja": "🥇 コミュニティ詐欺対策 専門家級認定証"
+        },
+        "desc": {
+            "zh-TW": "表彰學習者完成第三階段社群防詐、同儕查證與高難度情境測驗，具備高度社群防護與宣導能力。",
+            "en": "Awarded for high-level scam detection, peer verification, and community protection awareness in Stage 3.",
+            "ja": "第三段階の相互検証や高難度ケースへの対応力を修得し、コミュニティの安全に貢献したことを証します。"
+        },
         "accent": (157, 23, 77),
         "gold": (180, 83, 9),
         "paper_top": (253, 242, 248),
         "paper_bot": (252, 231, 243),
-        "desc": "表彰學習者具備高強度識詐敏銳度與社群防護意識，能協助身邊親友與同儕避開高風險連結與詐騙陷阱。"
     },
     {
         "id": "cert_master_650",
-        "name": "🏆 Web3 數位資產素養大師",
-        "en_title": "WEB3 DIGITAL ASSET LITERACY GRANDMASTER",
+        "asset_file": "cert_tier4.png",
         "cost": 650,
-        "tier_tag": "GRANDMASTER TIER",
+        "tier_label": "第四階 最高榮譽大師級",
+        "name": {
+            "zh-TW": "🏆 Web3 數位資產素養大師",
+            "en": "🏆 Web3 Digital Asset Literacy Grandmaster",
+            "ja": "🏆 Web3 デジタル資産リテラシー 大師級認定証"
+        },
+        "desc": {
+            "zh-TW": "全平台最高榮譽成就證書！肯定學習者在數位資產安全、零信任授權與反詐查證上的全方位素養。",
+            "en": "Highest platform honor recognizing comprehensive mastery across wallet security, zero-trust approvals, and scam verification.",
+            "ja": "全ステージを通じた総合的なデジタル資産リテラシーと高い防衛力を称える最高位認定証です。"
+        },
         "accent": (124, 45, 18),
         "gold": (202, 138, 4),
         "paper_top": (255, 251, 235),
         "paper_bot": (253, 230, 138),
-        "desc": "全平台最高榮譽成就證書！肯定學習者在數位資產安全、零信任授權與反詐查證上的全方位素養。"
     }
 ]
+
+
+def load_font(size: int, bold: bool = False):
+    if not HAS_PIL:
+        return None
+    candidates = [
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc" if bold else "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc" if bold else "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "C:/Windows/Fonts/msjhbd.ttc" if bold else "C:/Windows/Fonts/msjh.ttc",
+        "C:/Windows/Fonts/arialbd.ttf" if bold else "C:/Windows/Fonts/arial.ttf",
+        "/System/Library/Fonts/PingFang.ttc",
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            try:
+                return ImageFont.truetype(path, size=size)
+            except Exception:
+                continue
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
 
 
 def wrap_text_lines(draw, text: str, font, max_width: int) -> list[str]:
@@ -836,11 +1251,58 @@ def wrap_text_lines(draw, text: str, font, max_width: int) -> list[str]:
 def build_certificate_png(cert: dict, holder_name: str, visitor_id: str, cert_code: str, issued_at: str) -> bytes | None:
     if not HAS_PIL:
         return None
+
+    asset_path = os.path.join(ASSET_DIR, cert.get("asset_file", ""))
+    if os.path.exists(asset_path):
+        try:
+            base_img = Image.open(asset_path).convert("RGB")
+            W, H = base_img.size
+            draw = ImageDraw.Draw(base_img)
+
+            f_holder = load_font(max(32, int(H * 0.044)), bold=True)
+            f_meta = load_font(max(20, int(H * 0.025)), bold=True)
+
+            # 在證書中下留白區加上清晰獲證者條與編號/日期資訊
+            banner_y1 = int(H * 0.62)
+            banner_y2 = int(H * 0.72)
+            draw.rounded_rectangle(
+                [int(W * 0.16), banner_y1, int(W * 0.84), banner_y2],
+                radius=16,
+                fill=(255, 255, 255),
+                outline=cert["gold"],
+                width=3
+            )
+            holder_txt = f"{holder_name} ({visitor_id})"
+            h_lines = wrap_text_lines(draw, holder_txt, f_holder, int(W * 0.62))
+            draw.text((int(W * 0.19), banner_y1 + int((banner_y2 - banner_y1) * 0.22)), h_lines[0], font=f_holder, fill=(15, 23, 42))
+
+            # 覆蓋更新底部編號與簽發日期
+            foot_y1 = int(H * 0.84)
+            foot_y2 = int(H * 0.90)
+            draw.rounded_rectangle(
+                [int(W * 0.24), foot_y1, int(W * 0.76), foot_y2],
+                radius=12,
+                fill=(255, 251, 235),
+                outline=cert["gold"],
+                width=2
+            )
+            draw.text(
+                (int(W * 0.26), foot_y1 + 10),
+                f"證書編號：{cert_code}   |   簽發日期：{issued_at}",
+                font=f_meta,
+                fill=(15, 23, 42)
+            )
+
+            buf = io.BytesIO()
+            base_img.save(buf, format="PNG")
+            return buf.getvalue()
+        except Exception:
+            pass
+
+    # Fallback 繪製 4 階典禮證書
     W, H = 1400, 960
     img = Image.new("RGB", (W, H), cert["paper_top"])
     draw = ImageDraw.Draw(img)
-
-    # 典禮淺色羊皮紙漸層，確保深色字體高對比、每一行都清楚可讀
     r1, g1, b1 = cert["paper_top"]
     r2, g2, b2 = cert["paper_bot"]
     for y in range(H):
@@ -850,65 +1312,28 @@ def build_certificate_png(cert: dict, holder_name: str, visitor_id: str, cert_co
         bb = int(b1 + (b2 - b1) * ratio)
         draw.line([(0, y), (W, y)], fill=(rr, gg, bb))
 
-    # 外框與內框
     draw.rounded_rectangle([32, 32, W - 32, H - 32], radius=26, outline=cert["accent"], width=7)
     draw.rounded_rectangle([52, 52, W - 52, H - 52], radius=20, outline=cert["gold"], width=3)
 
     f_top = load_font(22, bold=True)
-    f_sub = load_font(28, bold=True)
-    f_title = load_font(56, bold=True)
-    f_label = load_font(26, bold=True)
-    f_holder = load_font(52, bold=True)
-    f_desc = load_font(28, bold=False)
+    f_title = load_font(54, bold=True)
+    f_holder = load_font(48, bold=True)
+    f_desc = load_font(27, bold=False)
     f_meta = load_font(24, bold=True)
-    f_seal = load_font(24, bold=True)
 
-    # 頂部單位與證照階級
-    draw.text((100, 92), "元培醫事科技大學 資訊管理系 · 數位資產素養與防詐平台", font=f_top, fill=cert["accent"])
-    draw.rounded_rectangle([W - 360, 84, W - 100, 132], radius=20, fill=cert["accent"])
-    draw.text((W - 332, 94), cert["tier_tag"], font=f_top, fill=(255, 255, 255))
+    draw.text((100, 88), f"元培醫事科技大學 資訊管理系 · {cert['tier_label']}", font=f_top, fill=cert["accent"])
+    draw.text((100, 150), cert["name"]["zh-TW"], font=f_title, fill=cert["accent"])
+    draw.line([(100, 235), (W - 100, 235)], fill=cert["gold"], width=4)
 
-    draw.text((100, 152), "CERTIFICATE OF ACHIEVEMENT · 成就榮譽證書", font=f_sub, fill=(71, 85, 105))
+    draw.rounded_rectangle([100, 275, W - 100, 375], radius=16, fill=(255, 255, 255), outline=cert["accent"], width=3)
+    draw.text((130, 298), f"獲證者：{holder_name} ({visitor_id})", font=f_holder, fill=(15, 23, 42))
 
-    # 證照主標題（自動換行防裁切）
-    title_lines = wrap_text_lines(draw, cert["name"], f_title, W - 220)
-    y_t = 202
-    for tl in title_lines[:2]:
-        draw.text((100, y_t), tl, font=f_title, fill=cert["accent"])
-        y_t += 68
-
-    draw.line([(100, y_t + 8), (W - 100, y_t + 8)], fill=cert["gold"], width=4)
-
-    # 獲證者姓名框
-    y_h_lbl = y_t + 32
-    draw.text((100, y_h_lbl), "茲證明以下學習者通過平台資安素養與防詐挑戰，特頒此證：", font=f_label, fill=(30, 41, 59))
-
-    box_y1 = y_h_lbl + 44
-    box_y2 = box_y1 + 96
-    draw.rounded_rectangle([100, box_y1, W - 100, box_y2], radius=16, fill=(255, 255, 255), outline=cert["accent"], width=3)
-    holder_display = f"{holder_name}  ({visitor_id})"
-    holder_lines = wrap_text_lines(draw, holder_display, f_holder, W - 250)
-    draw.text((130, box_y1 + 18), holder_lines[0], font=f_holder, fill=(15, 23, 42))
-
-    # 證書說明文字（完整換行、不截斷）
-    desc_lines = wrap_text_lines(draw, cert["desc"], f_desc, W - 220)
-    y_d = box_y2 + 30
-    for dl in desc_lines:
+    y_d = 415
+    for dl in wrap_text_lines(draw, cert["desc"]["zh-TW"], f_desc, W - 220):
         draw.text((100, y_d), dl, font=f_desc, fill=(30, 41, 59))
         y_d += 42
 
-    # 底部證書編號、門檻、日期與防詐印章
-    footer_y = H - 225
-    draw.line([(100, footer_y - 18), (W - 100, footer_y - 18)], fill=(148, 163, 184), width=2)
-    draw.text((100, footer_y), f"證書編號：{cert_code}", font=f_meta, fill=(15, 23, 42))
-    draw.text((100, footer_y + 40), f"兌換門檻：{cert['cost']} Coins", font=f_meta, fill=cert["accent"])
-    draw.text((100, footer_y + 80), f"簽發日期：{issued_at}", font=f_meta, fill=(15, 23, 42))
-
-    # 右側徽章印章
-    sx, sy, sr = W - 210, footer_y + 52, 74
-    draw.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=cert["accent"], outline=cert["gold"], width=5)
-    draw.text((sx - 46, sy - 28), "防詐認證", font=f_seal, fill=(255, 255, 255))
-    draw.text((sx - 46, sy + 6), "VERIFIED", font=f_top, fill=(254, 240, 138))
+    draw.text((100, H - 180), f"證書編號：{cert_code}   |   兌換門檻：{cert['cost']} Coins   |   簽發日期：{issued_at}", font=f_meta, fill=(15, 23, 42))
 
     buf = io.BytesIO()
     img.save(buf, format="PNG")
@@ -1118,13 +1543,13 @@ def render_quiz_win_effect(stage_num: int, unit_title: str, praise_msg: str):
             <div class="win-halo"></div>
             <div class="win-card">
                 <div class="win-top">
-                    <span class="win-pill">🛡️ 第 __S_NUM__ 關防禦達成・__U_TITLE__</span>
-                    <span class="coin-pill">⭐ 榮譽入帳 +50 Coins</span>
+                    <span class="win-pill">🛡️ #__S_NUM__ · __U_TITLE__</span>
+                    <span class="coin-pill">⭐ +50 Coins</span>
                 </div>
                 <div class="win-body">
                     <div class="trophy">🏆</div>
                     <div>
-                        <div class="win-title">太帥了！你成功守住數位資產防線！</div>
+                        <div class="win-title">STAGE CLEARED!</div>
                         <div class="win-sub">__PRAISE__</div>
                     </div>
                 </div>
@@ -1283,22 +1708,22 @@ def trigger_full_screen_heartbeat_draw(draw_seq: int, card: dict):
                     <div class="phase-wait" id="wait-__OVERLAY_ID__">
                         <div class="hb-ring"></div>
                         <div class="hb-cookie">🥠</div>
-                        <div class="hb-label">⚡ 幸運餅乾抽獎進行中...</div>
-                        <div class="hb-sub">心跳加速！好運即將揭曉</div>
+                        <div class="hb-label">⚡ LUCKY COOKIE DRAW...</div>
+                        <div class="hb-sub">+30 Coins</div>
                     </div>
                     <div class="phase-result" id="res-__OVERLAY_ID__">
                         <div class="shine-full"></div>
                         <div class="res-top">
                             <span class="res-tier">__TIER__</span>
-                            <span class="res-seq">🎉 第 __DRAW_SEQ__ 抽 ｜ +30 Coins</span>
+                            <span class="res-seq">#__DRAW_SEQ__ ｜ +30 Coins</span>
                         </div>
                         <div class="res-center">
                             <div class="res-icon">__ICON__</div>
                             <div class="res-title">__TITLE__</div>
                             <div class="res-buff">__BUFF__</div>
                         </div>
-                        <div class="res-desc">📜 <b>防詐錦囊：</b>__DESC__</div>
-                        <button class="res-close-btn" id="close-__OVERLAY_ID__">✨ 收下卡片，回到頁面</button>
+                        <div class="res-desc">__DESC__</div>
+                        <button class="res-close-btn" id="close-__OVERLAY_ID__">✨ OK</button>
                     </div>
                 `;
                 doc.body.appendChild(overlay);
@@ -1332,7 +1757,7 @@ def trigger_full_screen_heartbeat_draw(draw_seq: int, card: dict):
     components.html(html_code, height=0, width=0)
 
 
-def render_cookie_result_card(card: dict, draw_seq: int, label_prefix: str = "🎉 最新抽中結果"):
+def render_cookie_result_card(card: dict, draw_seq: int, label_prefix: str = "🎉"):
     tier = html.escape(card["tier"])
     buff = html.escape(card["buff"])
     title = html.escape(card["title"])
@@ -1385,7 +1810,7 @@ def render_cookie_result_card(card: dict, draw_seq: int, label_prefix: str = "�
                 <div class="big-icon">__ICON__</div>
                 <div class="title">__TITLE__</div>
             </div>
-            <div class="desc">📜 <b>防詐錦囊：</b>__DESC__</div>
+            <div class="desc">__DESC__</div>
         </div>
     </body>
     </html>
@@ -1939,19 +2364,19 @@ st.markdown(f"""
 pts = st.session_state.user_points
 if pts >= 650:
     level_str = "👑 數位資產素養大師 (Lv.5)"
-    rank_str = "全國排名 Top 1% (校內榮譽殿堂)"
+    rank_str = "Top 1%"
 elif pts >= 450:
     level_str = "🏆 資安防禦專家 (Lv.4)"
-    rank_str = "全國排名 Top 5% (校內排名前 3名)"
+    rank_str = "Top 5%"
 elif pts >= 250:
     level_str = "🥈 資安進階防護生 (Lv.3)"
-    rank_str = "全國排名 Top 18% (校內排名前 12名)"
+    rank_str = "Top 18%"
 elif pts >= 100:
     level_str = "🥉 資安防護新手 (Lv.2)"
-    rank_str = "全國排名 Top 45% (持續累積防護經驗)"
+    rank_str = "Top 45%"
 else:
     level_str = "🌱 資安見習生 (Lv.1)"
-    rank_str = "剛加入平台，快透過微學習測驗、通報網址或幸運餅乾賺取積分！"
+    rank_str = "Lv.1"
 
 col_s1, col_s2, col_s3 = st.columns(3)
 with col_s1:
@@ -1979,11 +2404,9 @@ with col_s3:
 st.write("")
 with st.expander(t["expander_rank"]):
     st.markdown(f"""
-    * **訪客專屬代號**：`{st.session_state.user_id}`
-    * **累積學習積分**：`{st.session_state.user_points} 點 Coins`
-    * **當前資安素養階級**：`{level_str}`
-    * **即時同儕防禦排名**：`{rank_str}`
-    * **積分獲取攻略**：完成 10 關短影音隨堂測驗（`+50 點`/關，共 500 點）、提交防詐網址／截圖審核通報（`+100 點`/次）、開啟幸運餅乾盲盒（`+30 點`/次，每日 3 次）
+    * **ID**: `{st.session_state.user_id}`
+    * **Coins**: `{st.session_state.user_points} {t['pts_unit']}`
+    * **Tier**: `{level_str}` ({rank_str})
     """)
 
 st.markdown("---")
@@ -2006,51 +2429,29 @@ with st.sidebar.expander(t["vision_expander"]):
 # 1. 核心總覽
 # ==========================================
 if menu_idx == 0:
-    st.header("🏠 新興數位資產素養平台設計與教育核心總覽")
-    st.write("""
-    本專題針對大專院校學生與青年世代，打造兼具**「數位資產素養教育」**、**「10 關視覺化防詐短片微學習」**、**「社群同儕防詐互助」**與**「成就證照兌換」**的 Web3 資安教育生態系。
-    """)
+    st.header(t["overview_header"])
+    st.write(t["overview_intro"])
 
     st.markdown("---")
-    st.subheader("📖 深度專論：現代青年如何使用新興數位資產與建立素養？")
-    st.write("""
-    在 Web3、區塊鏈與去中心化金融（DeFi）迅速發展的時代，現代青年世代參與和使用新興數位資產的模式已高度多樣化：
-    * **多元應用參與**：青年族群普遍透過加密貨幣與穩定幣（如 USDT）進行跨境理財、參與 NFT 數位收藏品鑄造、體驗去中心化金融（DeFi）質押挖礦，或透過 Discord / Telegram 參與各類社群空投（Airdrop）活動。
-    * **資安自主與風險**：個人享有完全自主管理資產的權利（Self-Sovereignty），但這也伴隨著絕對的個人資安責任。在傳統集中式金融（CeFi）中，如銀行帳戶遭盜領可透過客服凍結；但在區塊鏈上，交易一旦透過私鑰簽章送出即**絕對不可逆（Irreversibility）**。
-
-    因此，本專題將「數位資產素養」深化拆解為以下三大核心防禦構面：
-    """)
+    st.subheader(t["overview_essay_title"])
+    st.write(t["overview_essay_body"])
 
     col_d1, col_d2, col_d3 = st.columns(3)
     with col_d1:
-        st.info("🧠 **1. 技術認知構面 (Technical)**\n\n* **核心內涵**：理解區塊鏈底層心智模型、公私鑰加密原理。\n* **防禦重點**：明確區分冷熱錢包管理差異，牢記「助記詞/私鑰絕對不上雲端」之鐵律。")
+        st.info(t["p1_title"] + t["p1_body"])
     with col_d2:
-        st.warning("🛡️ **2. 風險防護構面 (Protection)**\n\n* **核心內涵**：落實零信任（Zero Trust）原則。\n* **防禦重點**：識別釣魚網站（Punycode 網域偽造）、假空投誘餌與 Permit2 無限授權合約陷阱。")
+        st.warning(t["p2_title"] + t["p2_body"])
     with col_d3:
-        st.success("🤝 **3. 資訊審核構面 (Verification)**\n\n* **核心內涵**：運用群眾智慧與同儕審查（Peer Verification）。\n* **防禦重點**：透過白名單與鏈上數據交叉核查，聯手建構去中心化防詐警報網。")
-
-    st.markdown("---")
-    st.subheader("🌟 平台核心互動模組架構")
-    col_c1, col_c2 = st.columns(2)
-    with col_c1:
-        st.markdown("### 🎬 模組一：10 關視覺化防詐短片微學習")
-        st.info("每一關皆有專屬自動循環播放的防詐重點短片播放器，搭配隨堂測驗與防刷分機制。")
-        st.markdown("### 🔍 模組二：社群防詐網址與截圖智慧審核牆")
-        st.warning("支援網址與現場截圖雙軌分析！自動辨識網站用途與畫面文字，若截圖線索不足還會主動引導補充資訊。")
-    with col_c2:
-        st.markdown("### 🥠 模組三：Web3 幸運餅乾盲盒開箱")
-        st.info("兩段式全螢幕心跳開獎體驗，每位訪客每日享有 3 次抽獎機會，獲得專屬防禦護身符卡片與積分獎勵。")
-        st.markdown("### 🎓 模組四：積分兌換成就證照中心")
-        st.warning("累積的學習積分可兌換 4 款不同階級的防詐成就證書，支援自訂姓名並一鍵下載高畫質 PNG 證照圖檔。")
+        st.success(t["p3_title"] + t["p3_body"])
 
 # ==========================================
-# 2. 短影音微學習專區（10 關＋每題專屬簡單易懂視覺短片）
+# 2. 短影音微學習專區（10 關多語系＋專屬視覺短片）
 # ==========================================
 elif menu_idx == 1:
-    st.header("🎬 短影音微學習與隨堂測驗專區（共 10 關）")
-    st.write("每一關都有專屬的**易懂防詐短片**（自動分鏡播放＋進度條＋可點選切換段落／暫停／重播）與**隨堂測驗**，答對即可領取 **+50 Coins** 並解鎖下一關！")
+    st.header(t["video_header"])
+    st.write(t["video_desc"])
 
-    st.markdown("### 🗺️ 10 關闖關地圖（點擊可自由切換關卡）")
+    st.markdown(t["video_map_title"])
     row1_cols = st.columns(5)
     row2_cols = st.columns(5)
     all_nav_cols = row1_cols + row2_cols
@@ -2059,9 +2460,9 @@ elif menu_idx == 1:
         is_done = u["key"] in st.session_state.completed_units
         is_curr = (i == st.session_state.current_unit_idx)
         prefix = "✅" if is_done else ("▶" if is_curr else "🎯")
-        btn_label = f"{prefix} {u['short_label']}"
+        s_lbl = u["short_label"].get(active_lang, u["short_label"]["zh-TW"])
         with all_nav_cols[i]:
-            if st.button(btn_label, key=f"nav_unit_{i}", use_container_width=True):
+            if st.button(f"{prefix} {s_lbl}", key=f"nav_unit_{i}", use_container_width=True):
                 st.session_state.current_unit_idx = i
                 st.session_state.just_passed_unit = None
                 st.rerun()
@@ -2073,27 +2474,34 @@ elif menu_idx == 1:
         curr_idx = st.session_state.current_unit_idx
         curr_unit = UNITS_DATA[curr_idx]
         u_key = curr_unit["key"]
+        u_title = curr_unit["title"].get(active_lang, curr_unit["title"]["zh-TW"])
+        u_concept = curr_unit["concept"].get(active_lang, curr_unit["concept"]["zh-TW"])
+        u_praise = curr_unit["praise"].get(active_lang, curr_unit["praise"]["zh-TW"])
+        u_q_title = curr_unit["q_title"].get(active_lang, curr_unit["q_title"]["zh-TW"])
+        u_options = curr_unit["options"].get(active_lang, curr_unit["options"]["zh-TW"])
+        u_correct = curr_unit["correct"].get(active_lang, curr_unit["correct"]["zh-TW"])
 
         st.markdown(f"""
         <div class="stage-header-card">
-            <div class="stage-badge">📌 第 {curr_idx + 1} 關 / 共 {len(UNITS_DATA)} 關</div>
-            <div class="stage-title">{curr_unit['badge_icon']} {curr_unit['title']}</div>
-            <div class="stage-desc">💡 <b>核心防詐觀念：</b>{curr_unit['concept']}</div>
+            <div class="stage-badge">{curr_idx + 1} / {len(UNITS_DATA)}</div>
+            <div class="stage-title">{curr_unit['badge_icon']} {u_title}</div>
+            <div class="stage-desc">{t['video_concept_prefix']}{u_concept}</div>
         </div>
         """, unsafe_allow_html=True)
 
-        render_unit_mini_video_player(curr_unit, curr_idx + 1)
+        render_unit_mini_video_player(curr_unit, curr_idx + 1, active_lang)
 
         if u_key in st.session_state.completed_units:
             if st.session_state.just_passed_unit == u_key:
-                render_quiz_win_effect(curr_idx + 1, curr_unit["title"], curr_unit["praise"])
+                render_quiz_win_effect(curr_idx + 1, u_title, u_praise)
             else:
-                st.success(f"✅ **【本關測驗已通關】** {curr_unit['praise']}")
+                st.success(f"{t['video_passed_msg']}{u_praise}")
 
             if curr_idx < len(UNITS_DATA) - 1:
                 next_unit = UNITS_DATA[curr_idx + 1]
+                next_title = next_unit["title"].get(active_lang, next_unit["title"]["zh-TW"])
                 if st.button(
-                    f"➡️ 前往下一題（第 {curr_idx + 2} 關：{next_unit['title']}）",
+                    f"{t['video_next_prefix']}{curr_idx + 2}: {next_title})",
                     key=f"next_btn_{u_key}",
                     use_container_width=True
                 ):
@@ -2101,32 +2509,27 @@ elif menu_idx == 1:
                     st.session_state.just_passed_unit = None
                     st.rerun()
             else:
-                st.info("🏆 **太棒了！您已經完成全部 10 關短影音微學習闖關（共 500 Coins）！** 快去「積分兌換證照中心」領取專屬證照吧！")
+                st.info(t["video_all_done"])
         else:
-            st.markdown(f"#### 📝 {curr_unit['q_title']}")
-            user_choice = st.radio("請選擇您的答案：", curr_unit["options"], key=f"radio_{u_key}")
+            st.markdown(f"#### {u_q_title}")
+            user_choice = st.radio(t["video_choose_label"], u_options, key=f"radio_{u_key}_{active_lang}")
 
-            if st.button("🚀 提交答案（答對賺取 +50 Coins）", key=f"submit_{u_key}"):
-                if user_choice == curr_unit["correct"]:
+            if st.button(t["video_submit_btn"], key=f"submit_{u_key}"):
+                if user_choice == u_correct:
                     st.session_state.user_points += 50
                     st.session_state.completed_units.append(u_key)
                     st.session_state.just_passed_unit = u_key
                     st.balloons()
                     st.rerun()
                 else:
-                    st.error("❌ **差一點就對了！** 再看一眼上方的防詐短片重點與核心觀念，你一定可以守住防線！")
+                    st.error(t["video_wrong_msg"])
 
     with col_v2:
-        st.markdown("### 📊 10 關闖關進度儀表板")
+        st.markdown(t["video_dash_title"])
         completed_count = len(st.session_state.completed_units)
-        st.metric(label="🏆 已解鎖通關單元數", value=f"{completed_count} / {len(UNITS_DATA)} 關")
+        st.metric(label=t["video_dash_metric"], value=f"{completed_count}{t['video_dash_unit']}")
         st.progress(completed_count / len(UNITS_DATA))
-
-        st.info(
-            "🧠 **10 關防詐短片與測驗說明**：\n\n"
-            "• **10 題全覆蓋**：涵蓋假投資群組、助記詞保護、假空投、Permit2 授權、仿冒網域、假客服、資金盤、假交友、分層錢包與查證通報。\n\n"
-            "• **簡單易懂分鏡短片**：每題都用「情境 → 風險 → 做法 → 口訣」4 段自動播放，支援點選進度條跳段、暫停與重播。"
-        )
+        st.info(t["video_dash_info"])
 
 # ==========================================
 # 3. 防詐動態牆
@@ -2290,49 +2693,40 @@ elif menu_idx == 3:
             if st.button(t["cookie_btn"], use_container_width=True):
                 fortunes = [
                     {
-                        "tier": "SSR 傳說金卡 ★★★★★",
+                        "tier": "SSR ★★★★★",
                         "icon": "🌟",
                         "grad": "linear-gradient(135deg, #b45309 0%, #f59e0b 55%, #ea580c 100%)",
                         "glow": "rgba(245, 158, 11, 0.55)",
-                        "title": "【極品大吉】神級資安防禦護盾！",
-                        "buff": "防禦加成 +100% ｜ 詐騙絕緣體質",
-                        "desc": "今日您的資產結界穩如泰山！面對任何假冒老師帶單、高報酬空投誘惑都能一眼識破，守住每一分數位資產！"
+                        "title": "【SSR】Shield +100%",
+                        "buff": "+30 Coins",
+                        "desc": "Stay sharp against guaranteed-profit & fake airdrop traps!"
                     },
                     {
-                        "tier": "SR 史詩翡翠卡 ★★★★☆",
+                        "tier": "SR ★★★★☆",
                         "icon": "🍀",
                         "grad": "linear-gradient(135deg, #065f46 0%, #10b981 55%, #0d9488 100%)",
                         "glow": "rgba(16, 185, 129, 0.5)",
-                        "title": "【大吉】空投釣魚免疫達人！",
-                        "buff": "釣魚識別力 +85% ｜ 零信任大師",
-                        "desc": "遇到 Discord、Telegram 陌生私訊送免費代幣時，您冷靜核對官方網域並直接檢舉，成功躲過惡意授權陷阱！"
+                        "title": "【SR】Airdrop Radar +85%",
+                        "buff": "+30 Coins",
+                        "desc": "Always verify official channels before connecting a wallet!"
                     },
                     {
-                        "tier": "SR 史詩翡翠卡 ★★★★☆",
+                        "tier": "SR ★★★★☆",
                         "icon": "🎯",
                         "grad": "linear-gradient(135deg, #047857 0%, #34d399 55%, #059669 100%)",
                         "glow": "rgba(52, 211, 153, 0.5)",
-                        "title": "【中吉】冷錢包守護神降臨！",
-                        "buff": "私鑰安全值 +90% ｜ 離線金庫級",
-                        "desc": "助記詞實體手抄並妥善保管、絕不截圖上傳雲端，這就是 Web3 世界裡最頂級的資產保命符！"
+                        "title": "【SR】Offline Key Guard +90%",
+                        "buff": "+30 Coins",
+                        "desc": "Keep seed phrases offline and never in cloud photo rolls!"
                     },
                     {
-                        "tier": "R 稀有星耀卡 ★★★☆☆",
+                        "tier": "R ★★★☆☆",
                         "icon": "💡",
                         "grad": "linear-gradient(135deg, #3730a3 0%, #6366f1 55%, #8b5cf6 100%)",
                         "glow": "rgba(99, 102, 241, 0.5)",
-                        "title": "【小吉】合約授權檢視專家！",
-                        "buff": "警覺心 +70% ｜ 精準授權控制",
-                        "desc": "每次連接錢包簽署前，記得先確認授權額度是否合理，拒絕無腦按確認（盲簽）！"
-                    },
-                    {
-                        "tier": "⚠️ 特別警戒卡 ★★★☆☆",
-                        "icon": "🔥",
-                        "grad": "linear-gradient(135deg, #9f1239 0%, #e11d48 55%, #db2777 100%)",
-                        "glow": "rgba(225, 29, 72, 0.5)",
-                        "title": "【防詐提醒】當心仿冒投資與釣魚連結！",
-                        "buff": "防護預警啟動 ｜ 務必雙重查證",
-                        "desc": "近期常出現偽造券商、交易所與假冒空投網站，點擊任何連結前請先丟進本平台的『防詐網址審核牆』驗明正身！"
+                        "title": "【R】Approval Check +70%",
+                        "buff": "+30 Coins",
+                        "desc": "Check token approval limits carefully before signing!"
                     }
                 ]
                 chosen = random.choice(fortunes)
@@ -2352,7 +2746,7 @@ elif menu_idx == 3:
             render_cookie_result_card(
                 st.session_state.latest_cookie,
                 st.session_state.cookie_count,
-                label_prefix="🎉 最新開出籤卡"
+                label_prefix="🎉"
             )
         else:
             st.info(t["cookie_no_draw"])
@@ -2362,21 +2756,21 @@ elif menu_idx == 3:
             total_draws = st.session_state.cookie_count
             for idx, item in enumerate(st.session_state.cookie_history[1:], 1):
                 draw_num = total_draws - idx
-                st.info(f"**第 {draw_num} 次｜{item['icon']} {item['title']}**（{item['tier']}）\n\n{item['desc']}")
+                st.info(f"**#{draw_num} · {item['icon']} {item['title']}** ({item['tier']})\n\n{item['desc']}")
 
     with col_g2:
         st.markdown(t["cookie_pool_header"])
         st.info(t["cookie_pool_body"])
 
 # ==========================================
-# 5. 積分兌換證照中心（4 款證照＋清晰 PNG 下載）
+# 5. 積分兌換證照中心（4 階證照圖＋動態疊印＋PNG 下載）
 # ==========================================
 elif menu_idx == 4:
-    st.header("🎓 積分兌換成就證照中心")
-    st.write(f"您目前擁有 **{st.session_state.user_points} Coins**！可輸入想印在證照上的姓名或暱稱，兌換不同階級的防詐成就證書，並直接下載高畫質 PNG 證照圖檔保存。")
+    st.header(t["cert_header"])
+    st.write(t["cert_desc_top"].format(pts=st.session_state.user_points))
 
     holder_input = st.text_input(
-        "✍️ 證照顯示姓名／暱稱（可自由輸入，例如評審或你的名字）：",
+        t["cert_name_label"],
         value=st.session_state.user_id,
         max_chars=24
     ).strip() or st.session_state.user_id
@@ -2385,19 +2779,21 @@ elif menu_idx == 4:
 
     for cert in CERTIFICATES_CATALOG:
         c_id = cert["id"]
+        c_name = cert["name"].get(active_lang, cert["name"]["zh-TW"])
+        c_desc = cert["desc"].get(active_lang, cert["desc"]["zh-TW"])
         already_redeemed = c_id in st.session_state.redeemed_certs
         can_afford = st.session_state.user_points >= cert["cost"]
 
         with st.container():
             col_c_info, col_c_act = st.columns([1.45, 0.55])
             with col_c_info:
-                st.markdown(f"### {cert['name']} — 需 `{cert['cost']} Coins`")
-                st.write(cert["desc"])
+                st.markdown(f"### {c_name} — `{cert['cost']} Coins`")
+                st.write(c_desc)
             with col_c_act:
                 if already_redeemed:
-                    st.success("✅ 已兌換解鎖")
+                    st.success(t["cert_redeemed_badge"])
                 elif can_afford:
-                    if st.button(f"🏅 兌換證照 (-{cert['cost']} Coins)", key=f"redeem_{c_id}", use_container_width=True):
+                    if st.button(t["cert_redeem_btn"].format(cost=cert["cost"]), key=f"redeem_{c_id}", use_container_width=True):
                         st.session_state.user_points -= cert["cost"]
                         short_hash = hashlib.sha1(f"{c_id}-{st.session_state.user_id}-{datetime.now().isoformat()}".encode()).hexdigest()[:8].upper()
                         st.session_state.redeemed_certs[c_id] = {
@@ -2408,7 +2804,7 @@ elif menu_idx == 4:
                         st.rerun()
                 else:
                     diff = cert["cost"] - st.session_state.user_points
-                    st.warning(f"還差 {diff} Coins")
+                    st.warning(t["cert_need_more"].format(diff=diff))
 
             if already_redeemed:
                 rec = st.session_state.redeemed_certs[c_id]
@@ -2420,17 +2816,15 @@ elif menu_idx == 4:
                     issued_at=rec["issued_at"]
                 )
                 if png_bytes:
-                    st.image(png_bytes, caption=f"{cert['name']}（編號：{rec['code']}）", use_container_width=True)
+                    st.image(png_bytes, caption=f"{c_name} ({rec['code']})", use_container_width=True)
                     st.download_button(
-                        label=f"⬇️ 下載 {cert['name']} 高畫質 PNG 證照",
+                        label=t["cert_dl_btn"].format(name=c_name),
                         data=png_bytes,
                         file_name=f"{c_id}_{rec['code']}.png",
                         mime="image/png",
                         key=f"dl_{c_id}_{holder_input}",
                         use_container_width=True
                     )
-                else:
-                    st.info(f"🏅 證照已兌換！編號：`{rec['code']}`，簽發時間：`{rec['issued_at']}`（安裝 `pillow` 後可產生 PNG 圖檔下載）。")
 
             st.markdown("---")
 
@@ -2438,13 +2832,5 @@ elif menu_idx == 4:
 # 6. 團隊分工
 # ==========================================
 elif menu_idx == 5:
-    st.header("👥 專題團隊成員與 WBS 工作分配")
-    st.markdown("""
-    * **指導老師**：杜建志 老師
-    * **執行單位**：元培醫事科技大學 資訊管理系 (115學年度)
-    * **團隊成員與職責分工**：
-      1. **林俊磊** (學號：1121408006，電話：0908586559) — 專題總籌、需求分析與防詐指標設定
-      2. **吳品毅** (學號：1121408004，電話：0905486080) — 系統介面與影音企劃
-      3. **林建愷** (學號：1121408005，電話：0976230162) — 社群防詐動態牆與同儕驗證機制設計
-      4. **楊杰斯** (學號：1121408026，電話：0975399476) — 官網與互動模擬系統實作
-    """)
+    st.header(t["team_header"])
+    st.markdown(t["team_body"])
