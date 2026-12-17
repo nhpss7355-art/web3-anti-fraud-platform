@@ -872,7 +872,7 @@ UNITS_DATA = [
         "options": {
             "zh-TW": ["聽從對方指示下載指定 App 或連結入金", "保持警覺，切勿輕信網友推薦的陌生交易管道", "把身分證正反面傳給對方幫忙開戶"],
             "en": ["Follow their link/app and deposit funds", "Stay cautious and avoid unfamiliar trading channels pushed online", "Send ID photos so they can open an account for you"],
-            "ja": ["言われた通りにアプリやURLから入金する", "警戒心を持ち、見慣れない取引先への入金は控える", "口座開設のために本人確認書類を送る"],
+            "ja": ["言われた通りにアプリやURLから入金する", "警戒心を持ち、見慣れない取引先への入金は控える", "口座開設のため本人確認書類を送る"],
         },
         "correct": {
             "zh-TW": "保持警覺，切勿輕信網友推薦的陌生交易管道",
@@ -1228,7 +1228,7 @@ def render_unit_mini_video_player(unit: dict, stage_num: int, lang: str):
 CERTIFICATES_CATALOG = [
     {
         "id": "cert_basic_150",
-        "asset_file": "cert_tier1.png",
+        "asset_file": "cert_tier1.jpeg",
         "cost": 150,
         "tier_label": "第一階 基礎級",
         "name": {
@@ -1248,7 +1248,7 @@ CERTIFICATES_CATALOG = [
     },
     {
         "id": "cert_wallet_300",
-        "asset_file": "cert_tier2.png",
+        "asset_file": "cert_tier2.jpeg",
         "cost": 300,
         "tier_label": "第二階 進階級",
         "name": {
@@ -1268,7 +1268,7 @@ CERTIFICATES_CATALOG = [
     },
     {
         "id": "cert_scout_450",
-        "asset_file": "cert_tier3.png",
+        "asset_file": "cert_tier3.jpeg",
         "cost": 450,
         "tier_label": "第三階 專家級",
         "name": {
@@ -1288,7 +1288,7 @@ CERTIFICATES_CATALOG = [
     },
     {
         "id": "cert_master_650",
-        "asset_file": "cert_tier4.png",
+        "asset_file": "cert_tier4.jpeg",
         "cost": 650,
         "tier_label": "第四階 最高榮譽大師級",
         "name": {
@@ -1307,6 +1307,20 @@ CERTIFICATES_CATALOG = [
         "paper_bot": (253, 230, 138),
     },
 ]
+
+
+def resolve_cert_asset_path(filename: str) -> str | None:
+    if not filename:
+        return None
+    candidates = [
+        filename,
+        os.path.join(".", filename),
+        os.path.join(ASSET_DIR, filename),
+    ]
+    for p in candidates:
+        if os.path.exists(p):
+            return p
+    return None
 
 
 def ensure_cjk_font_path(bold: bool = False) -> str | None:
@@ -1388,8 +1402,8 @@ def build_certificate_png(
     if not HAS_PIL:
         return None
 
-    asset_path = os.path.join(ASSET_DIR, cert.get("asset_file", ""))
-    if os.path.exists(asset_path):
+    asset_path = resolve_cert_asset_path(cert.get("asset_file", ""))
+    if asset_path and os.path.exists(asset_path):
         try:
             img = Image.open(asset_path).convert("RGB")
             W, H = img.size
@@ -1424,7 +1438,7 @@ def build_certificate_png(
             while (
                 draw.textbbox((0, 0), holder_text, font=cur_font)[2]
                 - draw.textbbox((0, 0), holder_text, font=cur_font)[0]
-            ) > box_w - 36 and cur_font.size > 20:
+            ) > box_w - 36 and getattr(cur_font, "size", 20) > 20:
                 cur_font = load_font(cur_font.size - 2, bold=True)
 
             nb = draw.textbbox((0, 0), holder_text, font=cur_font)
@@ -2630,9 +2644,9 @@ with col_s3:
 st.write("")
 with st.expander(t["expander_rank"]):
     st.markdown(f"""
-    * **ID**: `{st.session_state.user_id}`
-    * **Coins**: `{st.session_state.user_points} {t['pts_unit']}`
-    * **Tier**: `{level_str}` ({rank_str})
+- **ID**: `{st.session_state.user_id}`
+- **Coins**: `{st.session_state.user_points} {t['pts_unit']}`
+- **Tier**: `{level_str}` ({rank_str})
     """)
 
 st.markdown("---")
@@ -2778,9 +2792,9 @@ elif menu_idx == 2:
 
     with st.expander("ℹ️ 查看大範圍審核涵蓋項目與指標說明"):
         st.markdown("""
-        * **雙軌輸入模式**：可同時輸入網址＋截圖，也可**只上傳截圖（網址留空）**直接進行圖片內容與情境分析。
-        * **圖片解析與主動追問機制**：系統會檢查截圖清晰度並萃取畫面文字（或透過側邊欄選填的 Gemini API Key 進行視覺理解）；若畫面線索不足以判斷，會列出具體問題引導補充。
-        * **多維度風險指標**：涵蓋政府查詢（`.gov.tw`）、台美股券商、加密貨幣交易所、短網址、仿冒網域與高風險話術比對。
+        - **雙軌輸入模式**：可同時輸入網址＋截圖，也可**只上傳截圖（網址留空）**直接進行圖片內容與情境分析。
+        - **圖片解析與主動追問機制**：系統會檢查截圖清晰度並萃取畫面文字（或透過側邊欄選填的 Gemini API Key 進行視覺理解）；若畫面線索不足以判斷，會列出具體問題引導補充。
+        - **多維度風險指標**：涵蓋政府查詢（`.gov.tw`）、台美股券商、加密貨幣交易所、短網址、仿冒網域與高風險話術比對。
         """)
 
     with st.form("report_form", clear_on_submit=True):
@@ -2982,8 +2996,8 @@ elif menu_idx == 4:
         c_desc = cert["desc"].get(active_lang, cert["desc"]["zh-TW"])
         already_redeemed = c_id in st.session_state.redeemed_certs
         can_afford = st.session_state.user_points >= cert["cost"]
-        staged_path = cert["asset_file"]
-        has_staged_img = os.path.exists(staged_path)
+        staged_path = resolve_cert_asset_path(cert["asset_file"])
+        has_staged_img = bool(staged_path)
 
         with st.container():
             col_c_info, col_c_act = st.columns([1.45, 0.55])
@@ -3016,23 +3030,17 @@ elif menu_idx == 4:
 
             if already_redeemed:
                 rec = st.session_state.redeemed_certs[c_id]
-
-                if has_staged_img:
-                    st.image(
-                        staged_path,
-                        caption=f"{c_name} ({rec['code']})",
-                        use_container_width=True,
-                    )
-                else:
-                    base_png = build_certificate_png(
-                        cert=cert,
-                        holder_name=st.session_state.user_id,
-                        visitor_id=st.session_state.user_id,
-                        cert_code=rec["code"],
-                        issued_at=rec["issued_at"],
-                    )
-                    if base_png:
-                        st.image(base_png, caption=f"{c_name} ({rec['code']})", use_container_width=True)
+                base_png = build_certificate_png(
+                    cert=cert,
+                    holder_name=st.session_state.user_id,
+                    visitor_id=st.session_state.user_id,
+                    cert_code=rec["code"],
+                    issued_at=rec["issued_at"],
+                )
+                if base_png:
+                    st.image(base_png, caption=f"{c_name} ({rec['code']})", use_container_width=True)
+                elif staged_path:
+                    st.image(staged_path, caption=f"{c_name} ({rec['code']})", use_container_width=True)
 
                 with st.expander(f"⬇️ 填寫姓名並下載 {c_name}", expanded=False):
                     dl_name_input = st.text_input(
