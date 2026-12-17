@@ -185,10 +185,6 @@ init_session_defaults()
 
 
 def sync_browser_environment():
-    """
-    透過查詢參數接收前端自動偵測的瀏覽器語系與螢幕寬度，
-    只在「自動 (Auto)」模式下自動適應，不覆蓋使用者手動選擇。
-    """
     qp = st.query_params
     if "auto_lang" in qp:
         raw_lang = str(qp["auto_lang"]).lower()
@@ -267,61 +263,61 @@ t = I18N.get(active_lang, I18N["zh-TW"])
 # ==========================================
 # 🎨 全局生動活潑 CSS 視覺設計（動態字級變數 + 圓角漸層 + 懸浮動效）
 # ==========================================
-st.markdown(f"""
+st.markdown("""
 <style>
-    :root {{
-        --base-font-size: {base_px}px;
-    }}
+    :root {
+        --base-font-size: __BASE_PX__px;
+    }
 
-    .stApp {{
+    .stApp {
         background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
         color: #f8fafc;
         font-size: var(--base-font-size) !important;
-    }}
+    }
 
-    p, li, label, .stMarkdown, .stText, div[data-testid="stMarkdownContainer"] p, div[data-testid="stMarkdownContainer"] li {{
+    p, li, label, .stMarkdown, .stText, div[data-testid="stMarkdownContainer"] p, div[data-testid="stMarkdownContainer"] li {
         font-size: var(--base-font-size) !important;
         line-height: 1.72 !important;
         overflow-wrap: break-word !important;
-    }}
+    }
 
-    h1 {{
+    h1 {
         font-size: calc(var(--base-font-size) * 1.35) !important;
-    }}
-    h2, .stHeading h2 {{
+    }
+    h2, .stHeading h2 {
         font-size: calc(var(--base-font-size) * 1.12) !important;
-    }}
-    h3, .stHeading h3 {{
+    }
+    h3, .stHeading h3 {
         font-size: calc(var(--base-font-size) * 0.92) !important;
-    }}
+    }
 
-    section[data-testid="stSidebar"] * {{
+    section[data-testid="stSidebar"] * {
         font-size: calc(var(--base-font-size) * 0.95) !important;
-    }}
+    }
     section[data-testid="stSidebar"] .stMarkdown h1,
     section[data-testid="stSidebar"] .stMarkdown h2,
-    section[data-testid="stSidebar"] .stMarkdown h3 {{
+    section[data-testid="stSidebar"] .stMarkdown h3 {
         font-size: calc(var(--base-font-size) * 0.9) !important;
-    }}
+    }
 
-    input, textarea, div[data-baseweb="select"] > div {{
+    input, textarea, div[data-baseweb="select"] > div {
         border-radius: 14px !important;
         font-size: var(--base-font-size) !important;
-    }}
+    }
 
-    div[data-testid="stAlert"] {{
+    div[data-testid="stAlert"] {
         border-radius: 18px !important;
         border: 1px solid rgba(255, 255, 255, 0.12) !important;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
         transition: transform 0.25s ease, box-shadow 0.25s ease !important;
         overflow-wrap: break-word !important;
-    }}
-    div[data-testid="stAlert"]:hover {{
+    }
+    div[data-testid="stAlert"]:hover {
         transform: translateY(-3px);
         box-shadow: 0 12px 28px rgba(99, 102, 241, 0.25) !important;
-    }}
+    }
 
-    .stButton > button, div[data-testid="stFormSubmitButton"] > button {{
+    .stButton > button, div[data-testid="stFormSubmitButton"] > button {
         background: linear-gradient(90deg, #6366f1 0%, #ec4899 100%) !important;
         color: white !important;
         border: none !important;
@@ -332,46 +328,46 @@ st.markdown(f"""
         letter-spacing: 0.4px !important;
         box-shadow: 0 6px 20px rgba(236, 72, 153, 0.35) !important;
         transition: all 0.25s ease !important;
-    }}
-    .stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover {{
+    }
+    .stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover {
         transform: scale(1.03) translateY(-2px) !important;
         box-shadow: 0 10px 26px rgba(99, 102, 241, 0.55) !important;
-    }}
+    }
 
-    div[data-testid="stForm"] {{
+    div[data-testid="stForm"] {
         border-radius: 22px !important;
         border: 1px solid rgba(148, 163, 184, 0.2) !important;
         background: rgba(30, 41, 59, 0.65) !important;
         backdrop-filter: blur(10px);
         padding: 1.6rem !important;
-    }}
+    }
 
-    section[data-testid="stSidebar"] {{
+    section[data-testid="stSidebar"] {
         background: linear-gradient(180deg, #111827 0%, #1e1b4b 100%) !important;
         border-right: 1px solid rgba(255, 255, 255, 0.08);
-    }}
+    }
 
-    .hero-banner {{
+    .hero-banner {
         background: linear-gradient(120deg, #312e81 0%, #6d28d9 50%, #be185d 100%);
         padding: 26px 32px;
         border-radius: 24px;
         box-shadow: 0 14px 36px rgba(109, 40, 217, 0.35);
         border: 1px solid rgba(255, 255, 255, 0.18);
         margin-bottom: 20px;
-    }}
-    .hero-title {{
+    }
+    .hero-title {
         font-size: calc(var(--base-font-size) * 1.32);
         font-weight: 800;
         color: #ffffff;
         margin: 0 0 8px 0;
         text-shadow: 0 2px 10px rgba(0,0,0,0.3);
-    }}
-    .hero-sub {{
+    }
+    .hero-sub {
         font-size: calc(var(--base-font-size) * 0.72);
         color: #e0e7ff;
         margin: 0 0 14px 0;
-    }}
-    .hero-tag {{
+    }
+    .hero-tag {
         display: inline-block;
         background: rgba(255, 255, 255, 0.18);
         backdrop-filter: blur(6px);
@@ -380,9 +376,9 @@ st.markdown(f"""
         font-size: calc(var(--base-font-size) * 0.62);
         color: #fff;
         font-weight: 600;
-    }}
+    }
 
-    .stat-card {{
+    .stat-card {
         background: rgba(30, 41, 59, 0.72);
         border: 1px solid rgba(255, 255, 255, 0.14);
         border-radius: 20px;
@@ -390,30 +386,30 @@ st.markdown(f"""
         text-align: center;
         box-shadow: 0 8px 24px rgba(0,0,0,0.25);
         transition: transform 0.25s ease;
-    }}
-    .stat-card:hover {{
+    }
+    .stat-card:hover {
         transform: translateY(-4px);
-    }}
-    .stat-label {{
+    }
+    .stat-label {
         font-size: calc(var(--base-font-size) * 0.65);
         color: #cbd5e1;
         margin-bottom: 8px;
-    }}
-    .stat-value {{
+    }
+    .stat-value {
         font-size: calc(var(--base-font-size) * 0.95);
         font-weight: 800;
         color: #ffffff;
-    }}
+    }
 
-    .stage-header-card {{
+    .stage-header-card {
         background: linear-gradient(135deg, rgba(49, 46, 129, 0.85) 0%, rgba(30, 41, 59, 0.9) 100%);
         border: 1px solid rgba(129, 140, 248, 0.45);
         border-radius: 20px;
         padding: 18px 22px;
         margin: 14px 0 18px 0;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-    }}
-    .stage-badge {{
+    }
+    .stage-badge {
         display: inline-block;
         background: rgba(99, 102, 241, 0.35);
         border: 1px solid rgba(165, 180, 252, 0.45);
@@ -423,20 +419,20 @@ st.markdown(f"""
         font-size: 0.95rem;
         font-weight: 700;
         margin-bottom: 8px;
-    }}
-    .stage-title {{
+    }
+    .stage-title {
         font-size: 1.38rem;
         font-weight: 800;
         color: #ffffff;
         margin-bottom: 6px;
-    }}
-    .stage-desc {{
+    }
+    .stage-desc {
         font-size: 1.05rem;
         color: #cbd5e1;
         line-height: 1.65;
-    }}
+    }
 </style>
-""", unsafe_allow_html=True)
+""".replace("__BASE_PX__", str(base_px)), unsafe_allow_html=True)
 
 
 def render_quiz_win_effect(stage_num: int, unit_title: str, praise_msg: str):
@@ -444,73 +440,73 @@ def render_quiz_win_effect(stage_num: int, unit_title: str, praise_msg: str):
     u_title = html.escape(unit_title)
     praise = html.escape(praise_msg)
 
-    html_code = f"""
+    html_code = """
     <!DOCTYPE html>
     <html>
     <head>
     <meta charset="utf-8">
     <style>
-        * {{ box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }}
-        body {{ margin: 0; padding: 8px 4px; background: transparent; color: #fff; overflow: hidden; }}
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { margin: 0; padding: 8px 4px; background: transparent; color: #fff; overflow: hidden; }
 
-        @keyframes winBounce {{
-            0% {{ opacity: 0; transform: scale(0.6) translateY(16px); }}
-            55% {{ opacity: 1; transform: scale(1.04) translateY(-3px); }}
-            80% {{ transform: scale(0.99) translateY(0px); }}
-            100% {{ opacity: 1; transform: scale(1) translateY(0px); }}
-        }}
+        @keyframes winBounce {
+            0% { opacity: 0; transform: scale(0.6) translateY(16px); }
+            55% { opacity: 1; transform: scale(1.04) translateY(-3px); }
+            80% { transform: scale(0.99) translateY(0px); }
+            100% { opacity: 1; transform: scale(1) translateY(0px); }
+        }
 
-        @keyframes haloExpand {{
-            0% {{ transform: scale(0.94); opacity: 0.9; }}
-            100% {{ transform: scale(1.22); opacity: 0; }}
-        }}
+        @keyframes haloExpand {
+            0% { transform: scale(0.94); opacity: 0.9; }
+            100% { transform: scale(1.22); opacity: 0; }
+        }
 
-        @keyframes trophyBob {{
-            0%, 100% {{ transform: translateY(0px) rotate(-4deg); }}
-            50% {{ transform: translateY(-6px) rotate(5deg); }}
-        }}
+        @keyframes trophyBob {
+            0%, 100% { transform: translateY(0px) rotate(-4deg); }
+            50% { transform: translateY(-6px) rotate(5deg); }
+        }
 
-        .win-wrap {{
+        .win-wrap {
             position: relative;
             animation: winBounce 0.6s cubic-bezier(0.22, 1.3, 0.36, 1) forwards;
-        }}
+        }
 
-        .win-halo {{
+        .win-halo {
             position: absolute;
             inset: -5px;
             border-radius: 24px;
             border: 3px solid rgba(52, 211, 153, 0.85);
             animation: haloExpand 0.95s ease-out forwards;
             pointer-events: none;
-        }}
+        }
 
-        .win-card {{
+        .win-card {
             background: linear-gradient(135deg, #065f46 0%, #059669 55%, #0d9488 100%);
             border: 2px solid rgba(167, 243, 208, 0.7);
             border-radius: 22px;
             padding: 18px 22px;
             box-shadow: 0 12px 30px rgba(16, 185, 129, 0.38);
-        }}
+        }
 
-        .win-top {{
+        .win-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 10px;
             margin-bottom: 8px;
-        }}
+        }
 
-        .win-pill {{
+        .win-pill {
             background: rgba(0, 0, 0, 0.25);
             padding: 4px 13px;
             border-radius: 999px;
             font-size: 14px;
             font-weight: 700;
             color: #ecfdf5;
-        }}
+        }
 
-        .coin-pill {{
+        .coin-pill {
             background: linear-gradient(90deg, #f59e0b, #fbbf24);
             color: #1e293b;
             padding: 4px 14px;
@@ -518,31 +514,31 @@ def render_quiz_win_effect(stage_num: int, unit_title: str, praise_msg: str):
             font-size: 14.5px;
             font-weight: 800;
             box-shadow: 0 4px 12px rgba(251, 191, 36, 0.45);
-        }}
+        }
 
-        .win-body {{
+        .win-body {
             display: flex;
             align-items: center;
             gap: 14px;
-        }}
+        }
 
-        .trophy {{
+        .trophy {
             font-size: 40px;
             line-height: 1;
             animation: trophyBob 1.5s ease-in-out infinite;
-        }}
+        }
 
-        .win-title {{
+        .win-title {
             font-size: 20px;
             font-weight: 800;
             margin-bottom: 4px;
-        }}
+        }
 
-        .win-sub {{
+        .win-sub {
             font-size: 15.5px;
             color: #ecfdf5;
             line-height: 1.5;
-        }}
+        }
     </style>
     </head>
     <body>
@@ -550,73 +546,76 @@ def render_quiz_win_effect(stage_num: int, unit_title: str, praise_msg: str):
             <div class="win-halo"></div>
             <div class="win-card">
                 <div class="win-top">
-                    <span class="win-pill">🛡️ 第 {s_num} 關防禦達成・{u_title}</span>
+                    <span class="win-pill">🛡️ 第 __S_NUM__ 關防禦達成・__U_TITLE__</span>
                     <span class="coin-pill">⭐ 榮譽入帳 +50 Coins</span>
                 </div>
                 <div class="win-body">
                     <div class="trophy">🏆</div>
                     <div>
                         <div class="win-title">太帥了！你成功守住數位資產防線！</div>
-                        <div class="win-sub">{praise}</div>
+                        <div class="win-sub">__PRAISE__</div>
                     </div>
                 </div>
             </div>
         </div>
     </body>
     </html>
-    """
+    """.replace("__S_NUM__", s_num).replace("__U_TITLE__", u_title).replace("__PRAISE__", praise)
     components.html(html_code, height=165)
 
 
 def trigger_full_screen_heartbeat_draw(draw_seq: int):
-    html_code = f"""
+    overlay_id = f"lucky-heartbeat-overlay-{draw_seq}"
+    style_id = f"lucky-heartbeat-style-{draw_seq}"
+
+    html_code = """
     <!DOCTYPE html>
     <html>
     <head>
     <meta charset="utf-8">
     <style>
-        html, body {{ margin: 0; padding: 0; width: 0; height: 0; overflow: visible; background: transparent; }}
+        html, body { margin: 0; padding: 0; width: 0; height: 0; overflow: visible; background: transparent; }
     </style>
     </head>
     <body>
         <script>
-            (function() {{
+            (function() {
                 const doc = window.parent.document;
-                const overlayId = "lucky-heartbeat-overlay-{draw_seq}";
-                const styleId = "lucky-heartbeat-style-{draw_seq}";
+                const overlayId = "__OVERLAY_ID__";
+                const styleId = "__STYLE_ID__";
                 if (doc.getElementById(overlayId)) return;
 
                 const style = doc.createElement("style");
                 style.id = styleId;
                 style.textContent = `
-                    @keyframes hbPulse {{
-                        0%, 100% {{
+                    @keyframes hbPulse {
+                        0%, 100% {
                             box-shadow: inset 0 0 85px rgba(244, 63, 94, 0.35), inset 0 0 160px rgba(245, 158, 11, 0.18);
-                        }}
-                        50% {{
+                        }
+                        50% {
                             box-shadow: inset 0 0 135px rgba(244, 63, 94, 0.72), inset 0 0 240px rgba(251, 191, 36, 0.34);
-                        }}
-                    }}
-                    @keyframes hbShake {{
-                        0%, 100% {{ transform: translateX(0) rotate(0deg) scale(1); }}
-                        20% {{ transform: translateX(-14px) rotate(-18deg) scale(1.1); }}
-                        40% {{ transform: translateX(14px) rotate(18deg) scale(1.16); }}
-                        60% {{ transform: translateX(-12px) rotate(-15deg) scale(1.22); }}
-                        80% {{ transform: translateX(12px) rotate(15deg) scale(1.28); }}
-                    }}
-                    @keyframes hbPing {{
-                        0% {{ transform: scale(0.55); opacity: 0.95; }}
-                        100% {{ transform: scale(2.8); opacity: 0; }}
-                    }}
-                    @keyframes hbTextBlink {{
-                        0%, 100% {{ opacity: 1; transform: scale(1); }}
-                        50% {{ opacity: 0.72; transform: scale(1.04); }}
-                    }}
-                    @keyframes hbFadeOut {{
-                        0% {{ opacity: 1; }}
-                        100% {{ opacity: 0; visibility: hidden; }}
-                    }}
-                    #{overlayId} {{
+                        }
+                    }
+                    @keyframes hbShake {
+                        0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }
+                        20% { transform: translateX(-14px) rotate(-18deg) scale(1.1); }
+                        40% { transform: translateX(14px) rotate(18deg) scale(1.16); }
+                        60% { transform: translateX(-12px) rotate(-15deg) scale(1.22); }
+                        80% { transform: translateX(12px) rotate(15deg) scale(1.28); }
+                    }
+                    @keyframes hbPing {
+                        0% { transform: scale(0.55); opacity: 0.95; }
+                        100% { transform: scale(2.8); opacity: 0; }
+                    }
+                    @keyframes hbTextBlink {
+                        0%, 100% { opacity: 1; transform: scale(1); }
+                        50% { opacity: 0.72; transform: scale(1.04); }
+                    }
+                    @keyframes hbFadeOut {
+                        0% { opacity: 1; }
+                        100% { opacity: 0; visibility: hidden; }
+                    }
+                    #__OVERLAY_ID__ {
                         position: fixed;
                         inset: 0;
                         z-index: 999999;
@@ -630,23 +629,23 @@ def trigger_full_screen_heartbeat_draw(draw_seq: int):
                         animation: hbPulse 0.48s ease-in-out 4, hbFadeOut 0.35s ease-out 1.65s forwards;
                         pointer-events: none;
                         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-                    }}
-                    #{overlayId} .hb-ring {{
+                    }
+                    #__OVERLAY_ID__ .hb-ring {
                         position: absolute;
                         width: 150px;
                         height: 150px;
                         border-radius: 50%;
                         border: 3px solid rgba(251, 191, 36, 0.75);
                         animation: hbPing 0.65s ease-out infinite;
-                    }}
-                    #{overlayId} .hb-cookie {{
+                    }
+                    #__OVERLAY_ID__ .hb-cookie {
                         position: relative;
                         font-size: 98px;
                         filter: drop-shadow(0 0 28px rgba(244, 63, 94, 0.75)) drop-shadow(0 0 42px rgba(251, 191, 36, 0.6));
                         animation: hbShake 0.24s ease-in-out infinite;
                         z-index: 2;
-                    }}
-                    #{overlayId} .hb-label {{
+                    }
+                    #__OVERLAY_ID__ .hb-label {
                         position: relative;
                         z-index: 2;
                         font-size: 24px;
@@ -657,15 +656,15 @@ def trigger_full_screen_heartbeat_draw(draw_seq: int):
                         animation: hbTextBlink 0.36s ease-in-out infinite;
                         text-align: center;
                         padding: 0 16px;
-                    }}
-                    #{overlayId} .hb-sub {{
+                    }
+                    #__OVERLAY_ID__ .hb-sub {
                         position: relative;
                         z-index: 2;
                         font-size: 16px;
                         font-weight: 700;
                         color: #fda4af;
                         letter-spacing: 1px;
-                    }}
+                    }
                 `;
                 doc.head.appendChild(style);
 
@@ -679,17 +678,18 @@ def trigger_full_screen_heartbeat_draw(draw_seq: int):
                 `;
                 doc.body.appendChild(overlay);
 
-                setTimeout(() => {{
+                setTimeout(() => {
                     const el = doc.getElementById(overlayId);
                     const st = doc.getElementById(styleId);
                     if (el) el.remove();
                     if (st) st.remove();
-                }}, 2050);
-            }})();
+                }, 2050);
+            })();
         </script>
     </body>
     </html>
-    """
+    """.replace("__OVERLAY_ID__", overlay_id).replace("__STYLE_ID__", style_id)
+
     components.html(html_code, height=0, width=0)
 
 
@@ -703,41 +703,41 @@ def render_cookie_result_card(card: dict, draw_seq: int, label_prefix: str = "�
     grad = card["grad"]
     glow = card["glow"]
 
-    html_code = f"""
+    html_code = """
     <!DOCTYPE html>
     <html>
     <head>
     <meta charset="utf-8">
     <style>
-        * {{ box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }}
-        body {{ margin: 0; padding: 6px 4px; background: transparent; color: #fff; overflow: hidden; }}
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { margin: 0; padding: 6px 4px; background: transparent; color: #fff; overflow: hidden; }
 
-        @keyframes settleIn {{
-            0% {{ opacity: 0; transform: translateY(22px) scale(0.96); }}
-            100% {{ opacity: 1; transform: translateY(0) scale(1); }}
-        }}
+        @keyframes settleIn {
+            0% { opacity: 0; transform: translateY(22px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
 
-        @keyframes shineSweep {{
-            0% {{ left: -120%; }}
-            55%, 100% {{ left: 165%; }}
-        }}
+        @keyframes shineSweep {
+            0% { left: -120%; }
+            55%, 100% { left: 165%; }
+        }
 
-        @keyframes floatIcon {{
-            0%, 100% {{ transform: translateY(0px) scale(1); }}
-            50% {{ transform: translateY(-5px) scale(1.08); }}
-        }}
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-5px) scale(1.08); }
+        }
 
-        .card {{
+        .card {
             position: relative;
             overflow: hidden;
-            background: {grad};
+            background: __GRAD__;
             border-radius: 22px;
             padding: 20px 24px;
             border: 2px solid rgba(255,255,255,0.45);
-            box-shadow: 0 12px 30px {glow};
+            box-shadow: 0 12px 30px __GLOW__;
             animation: settleIn 0.45s ease-out forwards;
-        }}
-        .shine {{
+        }
+        .shine {
             position: absolute;
             top: 0;
             left: -120%;
@@ -747,70 +747,70 @@ def render_cookie_result_card(card: dict, draw_seq: int, label_prefix: str = "�
             transform: skewX(-22deg);
             animation: shineSweep 2.5s ease-in-out infinite;
             pointer-events: none;
-        }}
-        .top-row {{
+        }
+        .top-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
             flex-wrap: wrap;
             margin-bottom: 10px;
-        }}
-        .badge {{
+        }
+        .badge {
             background: rgba(0, 0, 0, 0.32);
             padding: 5px 14px;
             border-radius: 999px;
             font-size: 14.5px;
             font-weight: 700;
-        }}
-        .crack-tag {{
+        }
+        .crack-tag {
             background: rgba(255, 255, 255, 0.24);
             padding: 4px 13px;
             border-radius: 999px;
             font-size: 13.5px;
             font-weight: 700;
-        }}
-        .main-line {{
+        }
+        .main-line {
             display: flex;
             align-items: center;
             gap: 14px;
             margin: 8px 0 12px 0;
-        }}
-        .big-icon {{
+        }
+        .big-icon {
             font-size: 44px;
             line-height: 1;
             animation: floatIcon 1.8s ease-in-out infinite;
-        }}
-        .title {{
+        }
+        .title {
             font-size: 21px;
             font-weight: 800;
             text-shadow: 0 2px 8px rgba(0,0,0,0.25);
-        }}
-        .desc {{
+        }
+        .desc {
             background: rgba(255, 255, 255, 0.16);
             padding: 12px 16px;
             border-radius: 14px;
             font-size: 15.5px;
             line-height: 1.6;
-        }}
+        }
     </style>
     </head>
     <body>
         <div class="card">
             <div class="shine"></div>
             <div class="top-row">
-                <span class="badge">{tier} ｜ {buff}</span>
-                <span class="crack-tag">{prefix} #{draw_seq}</span>
+                <span class="badge">__TIER__ ｜ __BUFF__</span>
+                <span class="crack-tag">__PREFIX__ #__DRAW_SEQ__</span>
             </div>
             <div class="main-line">
-                <div class="big-icon">{icon}</div>
-                <div class="title">{title}</div>
+                <div class="big-icon">__ICON__</div>
+                <div class="title">__TITLE__</div>
             </div>
-            <div class="desc">📜 <b>防詐錦囊：</b>{desc}</div>
+            <div class="desc">📜 <b>防詐錦囊：</b>__DESC__</div>
         </div>
     </body>
     </html>
-    """
+    """.replace("__GRAD__", grad).replace("__GLOW__", glow).replace("__TIER__", tier).replace("__BUFF__", buff).replace("__PREFIX__", prefix).replace("__DRAW_SEQ__", str(draw_seq)).replace("__ICON__", icon).replace("__TITLE__", title).replace("__DESC__", desc)
     components.html(html_code, height=225)
 
 
